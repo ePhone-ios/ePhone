@@ -1219,6 +1219,14 @@ enum InstallFit: Equatable {
         }
     }
 
+    /// Short text for the space a brand needs, without the fit verdict. Used
+    /// when the free space on the iPhone is not known yet.
+    static func neededText(for brand: PhoneBrand) -> String? {
+        let needed = requiredBytes(for: brand)
+        guard needed > 0 else { return nil }
+        return "Needs \(bytes(needed))"
+    }
+
     /// Symbol for the fit banner.
     var symbolName: String {
         switch self {

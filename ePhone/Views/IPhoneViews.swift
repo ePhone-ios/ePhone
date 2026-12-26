@@ -26,7 +26,7 @@ struct IPhoneSetupView: View {
     @State private var showPicker = false
     @State private var savedInstanceID: UUID?
     @State private var saveError: String?
-    @State private var freeBytes: Int64 = 0
+    @State private var freeBytes: Int64 = AppPaths.freeSpaceBytes()
     @State private var spaceWarning: FreeSpaceAlert?
 
     var body: some View {
@@ -42,7 +42,7 @@ struct IPhoneSetupView: View {
                     setupRow("Storage", "About 900 MB after setup")
                     if !installer.isBusy, installer.phase != .finished {
                         let fit = InstallFit.check(brand: .iphone, freeBytes: freeBytes)
-                        if let text = fit.detailText {
+                        if let text = fit.detailText ?? InstallFit.neededText(for: .iphone) {
                             setupRow("This iPhone", text, valueColor: fitColor(fit))
                         }
                     }
@@ -158,6 +158,9 @@ struct IPhoneSetupView: View {
             }
         }
         .onChange(of: installer.phase) { phase in
+            if !installer.isBusy {
+                freeBytes = AppPaths.freeSpaceBytes()
+            }
             guard phase == .finished, let instance = installer.createdInstance else { return }
             guard savedInstanceID != instance.id else { return }
             attemptSaveIPhone(instance)
@@ -196,7 +199,9 @@ struct IPhoneSetupView: View {
     private var iphoneFitBanner: some View {
         if !installer.isBusy, installer.phase != .finished {
             let fit = InstallFit.check(brand: .iphone, freeBytes: freeBytes)
-            if let text = fit.detailText {
+            // Without a free-space value the banner still shows the need, so
+            // the row never starts as an empty row.
+            if let text = fit.detailText ?? InstallFit.neededText(for: .iphone) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Image(systemName: fit.symbolName)
                         .font(.footnote.weight(.semibold))

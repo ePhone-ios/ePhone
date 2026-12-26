@@ -27,7 +27,7 @@ struct BrandSetupView: View {
     @State private var coreInstalled = true
     @State private var isLinuxImport = false
     @State private var saveError: String?
-    @State private var freeBytes: Int64 = 0
+    @State private var freeBytes: Int64 = AppPaths.freeSpaceBytes()
     @State private var spaceWarning: FreeSpaceAlert?
 
     private let accent = Color.blue
@@ -195,6 +195,9 @@ struct BrandSetupView: View {
             freeBytes = AppPaths.freeSpaceBytes()
         }
         .onChange(of: provisioner.phase) { phase in
+            if !provisioner.isBusy {
+                freeBytes = AppPaths.freeSpaceBytes()
+            }
             guard phase == .completed, let instance = provisioner.createdInstance else { return }
             guard savedInstanceID != instance.id else { return }
             savedInstanceID = instance.id
@@ -477,7 +480,9 @@ struct BrandSetupView: View {
         // the row never shows the free space from before the download.
         if !provisioner.isBusy, provisioner.phase != .completed {
             let fit = InstallFit.check(brand: brand, freeBytes: freeBytes)
-            if let text = fit.detailText {
+            // Without a free-space value the row still shows the need, so the
+            // row is in the List from the first frame.
+            if let text = fit.detailText ?? InstallFit.neededText(for: brand) {
                 setupRow("Download fit", text, valueColor: fitColor(fit))
             }
         }
@@ -511,7 +516,9 @@ struct BrandSetupView: View {
     private var firmwareFitBanner: some View {
         if !isImportedLinux, !provisioner.isBusy, provisioner.phase != .completed {
             let fit = InstallFit.check(brand: brand, freeBytes: freeBytes)
-            if let text = fit.detailText {
+            // Without a free-space value the banner still shows the need, so
+            // the row never starts as an empty row.
+            if let text = fit.detailText ?? InstallFit.neededText(for: brand) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Image(systemName: fit.symbolName)
                         .font(.footnote.weight(.semibold))
