@@ -132,14 +132,14 @@
     <p>The README uses real pictures of the app and of phone systems.</p>
     <ul>
       <li><strong>ePhone Library:</strong> a real screenshot of the app, taken in the iOS Simulator by the <strong>App screenshots</strong> GitHub Actions workflow (<code>scripts/capture-app-screenshots.sh</code>).</li>
-      <li><strong>New ePhone tiles:</strong> the New ePhone screen with all 16 brand tiles, from the same workflow.</li>
-      <li><strong>Xubit setup:</strong> the Xubit setup screen scrolled to its Firmware section, with the Download button, from the same workflow.</li>
-      <li><strong>Settings:</strong> the Settings tab with RAM tuning and the Emulation switches, from the same workflow.</li>
+      <li><strong>New ePhone tiles:</strong> the New ePhone screen with all 16 brand tiles and their fit badges (the space each phone needs and whether it fits), from the same workflow.</li>
+      <li><strong>Xubit setup:</strong> the Xubit setup screen scrolled to its Firmware section, with the fit banner and the Download button, from the same workflow.</li>
+      <li><strong>Settings:</strong> the Settings tab with User customisation (Light, Dark, System), RAM tuning and the Emulation switches, from the same workflow.</li>
       <li><strong>Xubit home:</strong> a real capture of the QuantumOS image running in QEMU (<code>docs/assets/quantumos-home.png</code>).</li>
       <li><strong>Windows 10 Mobile Start screen:</strong> a real screenshot from a Lumia phone on Windows 10 Mobile, by Wikipedia user Paowee (<a href="https://en.wikipedia.org/wiki/File:Windows_10_Mobile_homescreen.png">File:Windows 10 Mobile homescreen.png</a>). Microsoft owns the system; Wikipedia marks the file as fair use.</li>
       <li><strong>Ubuntu Touch app list:</strong> a real screenshot of Ubuntu Touch 24.04 (Beta 2) by UltrasonicMadness (<a href="https://commons.wikimedia.org/wiki/File:Ubuntu_Touch_applications_list,_24.04-1.0_Beta_2.png">Wikimedia Commons</a>), GPL-3.0.</li>
     </ul>
-    <p>The workflow launches the app with <code>-ephone-screenshot</code> and <code>-ephone-screenshot-screen</code> (library, tiles, setup or settings). That mode leaves out the new-build notice and the rows that only reflect the Simulator: this iPhone facts, the signing rows and the missing Simulator engine.</p>
+    <p>The workflow launches the app with <code>-ephone-screenshot</code> and <code>-ephone-screenshot-screen</code> (library, tiles, setup or settings). That mode leaves out the new-build notice and the rows that only reflect the Simulator: this iPhone facts, the signing rows and the missing Simulator engine. The workflow sets the Simulator to dark appearance, so the app's System setting shows the dark look in the pictures.</p>
     <p>The demo video in the docs is an animated drawing (a simulation) of how ePhone works. It is not a recording of the app.</p>
 
     <h2 id="why">Why not include every image in the app?</h2>

@@ -21,6 +21,7 @@ struct SettingsView: View {
     @State private var activeSheet: SettingsSheet?
     @AppStorage(AppPreferences.fullScreenEmulationKey) private var fullScreenEmulation = false
     @AppStorage(AppPreferences.soundEnabledKey) private var guestSound = true
+    @AppStorage(AppPreferences.appearanceKey) private var appearance = AppAppearance.system.rawValue
 
     /// True for the CI screenshots. The rows that read this iPhone (or, in
     /// the Simulator, the Mac it runs on) and the code-signing rows are left
@@ -35,6 +36,7 @@ struct SettingsView: View {
                 if !isScreenshotRun {
                     myIPhoneSection
                 }
+                customisationSection
                 ramSection
                 emulationSection
                 if !isScreenshotRun {
@@ -75,6 +77,23 @@ struct SettingsView: View {
             }
         }
         .navigationViewStyle(StackNavigationViewStyle())
+    }
+
+    // MARK: - User customisation
+
+    private var customisationSection: some View {
+        Section {
+            Picker("Appearance", selection: $appearance) {
+                ForEach(AppAppearance.allCases) { option in
+                    Text(option.title).tag(option.rawValue)
+                }
+            }
+            .pickerStyle(.segmented)
+        } header: {
+            Text("User customisation")
+        } footer: {
+            Text("Light and Dark change the app screens. System follows the Light or Dark setting on this iPhone. The emulator screen stays dark so the phone picture does not change.")
+        }
     }
 
     // MARK: - My iPhone
@@ -216,7 +235,7 @@ struct SettingsView: View {
         } header: {
             Text("Emulation")
         } footer: {
-            Text("Full-screen emulation shows only the phone screen when a phone runs, without the phone frame. A Controls button at the top of the screen brings up the emulator controls. Applies at the next boot.\n\nSound plays audio from QEMU phones on the iPhone speakers when the phone system uses its sound card. Applies at the next boot. The iPhone OS 3.1.3 tile has no sound. The ring/silent switch mutes it.")
+            Text("Full-screen emulation shows only the phone screen when a phone runs, without the phone frame. A Controls button at the top of the screen brings up the emulator controls, and a tap on the screen hides them again. The same switch is in the three-dot menu of every phone. The status bar hides in full-screen mode. Changes apply right away.\n\nSound plays audio from QEMU phones on the iPhone speakers when the phone system uses its sound card. Applies at the next boot. The iPhone OS 3.1.3 tile has no sound. The ring/silent switch mutes it.")
         }
     }
 

@@ -64,6 +64,9 @@ fi
 echo "== Boot the simulator =="
 xcrun simctl boot "$UDID" >/dev/null 2>&1 || true
 xcrun simctl bootstatus "$UDID" -b
+# The app follows the system appearance by default. Keep the docs pictures
+# dark, as before.
+xcrun simctl ui "$UDID" appearance dark >/dev/null 2>&1 || true
 xcrun simctl status_bar "$UDID" override \
   --time "9:41" \
   --batteryState charged \

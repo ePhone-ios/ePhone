@@ -27,6 +27,7 @@ struct IPhoneSetupView: View {
     @State private var savedInstanceID: UUID?
     @State private var saveError: String?
     @State private var freeBytes: Int64 = 0
+    @State private var spaceWarning: FreeSpaceAlert?
 
     var body: some View {
         NavigationView {
@@ -41,7 +42,7 @@ struct IPhoneSetupView: View {
                     setupRow("Storage", "About 900 MB after setup")
                     if !installer.isBusy, installer.phase != .finished {
                         let fit = InstallFit.check(brand: .iphone, freeBytes: freeBytes)
-                        if let text = fit.text {
+                        if let text = fit.detailText {
                             setupRow("This iPhone", text, valueColor: fitColor(fit))
                         }
                     }
@@ -57,7 +58,9 @@ struct IPhoneSetupView: View {
                 }
 
                 Section {
-                    Button(action: { startInstall() }) {
+                    iphoneFitBanner
+
+                    Button(action: requestDownload) {
                         Label("Download iPhone OS 3.1.3", systemImage: "arrow.down.circle.fill")
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
@@ -139,7 +142,7 @@ struct IPhoneSetupView: View {
             }
         }
         .navigationViewStyle(StackNavigationViewStyle())
-        .preferredColorScheme(.dark)
+        .appAppearance()
         .onAppear {
             freeBytes = AppPaths.freeSpaceBytes()
             guard !didPrepare else { return }
@@ -159,6 +162,11 @@ struct IPhoneSetupView: View {
             guard savedInstanceID != instance.id else { return }
             attemptSaveIPhone(instance)
         }
+        .alert(item: $spaceWarning) { warning in
+            Alert(title: Text(warning.title),
+                  message: Text(warning.message),
+                  dismissButton: .default(Text("OK")))
+        }
         .sheet(isPresented: $showPicker) {
             IPSWDocumentPicker(onPick: { url in
                 showPicker = false
@@ -166,6 +174,41 @@ struct IPhoneSetupView: View {
             }, onCancel: {
                 showPicker = false
             })
+        }
+    }
+
+    /// Starts the Apple firmware download, or explains why it cannot fit
+    /// first.
+    private func requestDownload() {
+        guard !installer.isBusy, installer.phase != .finished else { return }
+        freeBytes = AppPaths.freeSpaceBytes()
+        let fit = InstallFit.check(brand: .iphone, freeBytes: freeBytes)
+        if let message = fit.downloadWarning {
+            spaceWarning = FreeSpaceAlert(title: "Not enough free space", message: message)
+            return
+        }
+        startInstall()
+    }
+
+    /// Fit banner right above the Download button, so the storage need and
+    /// the free space stay next to the button that starts setup.
+    @ViewBuilder
+    private var iphoneFitBanner: some View {
+        if !installer.isBusy, installer.phase != .finished {
+            let fit = InstallFit.check(brand: .iphone, freeBytes: freeBytes)
+            if let text = fit.detailText {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Image(systemName: fit.symbolName)
+                        .font(.footnote.weight(.semibold))
+                        .foregroundColor(fitColor(fit))
+                    Text(text)
+                        .font(.footnote.weight(.semibold))
+                        .foregroundColor(fitColor(fit))
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                }
+                .accessibilityElement(children: .combine)
+            }
         }
     }
 
@@ -259,6 +302,7 @@ struct IPhoneScreenView: View {
             }
         }
         .preferredColorScheme(.dark)
+        .emulatorSystemChrome(fullScreen: fullScreenEmulation)
         .onAppear { engine.boot() }
         .onDisappear { engine.powerOff() }
         .sheet(isPresented: $showLog) { logSheet }
@@ -399,6 +443,14 @@ struct IPhoneScreenView: View {
                     Label(isCopyingText ? "Copying…" : "Copy text from phone screen", systemImage: "text.viewfinder")
                 }
                 .disabled(engine.state != .running || !engine.hasFrame || isCopyingText)
+                Divider()
+                Button(action: {
+                    fullScreenControlsVisible = false
+                    fullScreenEmulation.toggle()
+                }) {
+                    Label(fullScreenEmulation ? "Turn off full-screen" : "Turn on full-screen",
+                          systemImage: "arrow.up.left.and.arrow.down.right")
+                }
             } label: {
                 Image(systemName: "ellipsis")
                     .font(.system(size: 12, weight: .bold))

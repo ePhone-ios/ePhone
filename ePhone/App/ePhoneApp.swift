@@ -16,7 +16,7 @@ struct EPhoneApp: App {
     var body: some Scene {
         WindowGroup {
             RootTabView(store: store)
-                .preferredColorScheme(.dark)
+                .appAppearance()
                 .onAppear {
                     store.reload()
                 }

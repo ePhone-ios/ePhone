@@ -28,6 +28,7 @@ struct BrandSetupView: View {
     @State private var isLinuxImport = false
     @State private var saveError: String?
     @State private var freeBytes: Int64 = 0
+    @State private var spaceWarning: FreeSpaceAlert?
 
     private let accent = Color.blue
 
@@ -122,7 +123,9 @@ struct BrandSetupView: View {
                 }
 
                 Section {
-                    Button(action: { startCreation(localFile: nil) }) {
+                    firmwareFitBanner
+
+                    Button(action: requestDownload) {
                         Label("Download \(systemTitle)", systemImage: "arrow.down.circle.fill")
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
@@ -186,7 +189,7 @@ struct BrandSetupView: View {
             }
         }
         .navigationViewStyle(StackNavigationViewStyle())
-        .preferredColorScheme(.dark)
+        .appAppearance()
         .onAppear(perform: prepareInitialState)
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
             freeBytes = AppPaths.freeSpaceBytes()
@@ -209,6 +212,11 @@ struct BrandSetupView: View {
                     presentationMode.wrappedValue.dismiss()
                 }
             }
+        }
+        .alert(item: $spaceWarning) { warning in
+            Alert(title: Text(warning.title),
+                  message: Text(warning.message),
+                  dismissButton: .default(Text("OK")))
         }
         .sheet(item: $activeSheet) { sheet in
             switch sheet {
@@ -469,7 +477,7 @@ struct BrandSetupView: View {
         // the row never shows the free space from before the download.
         if !provisioner.isBusy, provisioner.phase != .completed {
             let fit = InstallFit.check(brand: brand, freeBytes: freeBytes)
-            if let text = fit.text {
+            if let text = fit.detailText {
                 setupRow("Download fit", text, valueColor: fitColor(fit))
             }
         }
@@ -484,6 +492,40 @@ struct BrandSetupView: View {
     }
 
     // MARK: - Actions
+
+    /// Starts the one-tap download, or explains why it cannot fit first.
+    private func requestDownload() {
+        guard !provisioner.isBusy, provisioner.phase != .completed else { return }
+        freeBytes = AppPaths.freeSpaceBytes()
+        let fit = InstallFit.check(brand: brand, freeBytes: freeBytes)
+        if let message = fit.downloadWarning {
+            spaceWarning = FreeSpaceAlert(title: "Not enough free space", message: message)
+            return
+        }
+        startCreation(localFile: nil)
+    }
+
+    /// Fit banner right above the Download button, so the storage need and
+    /// the free space stay next to the button that starts setup.
+    @ViewBuilder
+    private var firmwareFitBanner: some View {
+        if !isImportedLinux, !provisioner.isBusy, provisioner.phase != .completed {
+            let fit = InstallFit.check(brand: brand, freeBytes: freeBytes)
+            if let text = fit.detailText {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Image(systemName: fit.symbolName)
+                        .font(.footnote.weight(.semibold))
+                        .foregroundColor(fitColor(fit))
+                    Text(text)
+                        .font(.footnote.weight(.semibold))
+                        .foregroundColor(fitColor(fit))
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
+    }
 
     private func prepareInitialState() {
         guard !didPrepare else { return }

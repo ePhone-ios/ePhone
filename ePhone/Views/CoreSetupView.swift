@@ -40,7 +40,7 @@ struct CoreSetupSheet: View {
     var body: some View {
         NavigationView {
             ZStack {
-                Color(hex: "07090C").ignoresSafeArea()
+                Color.appBackground.ignoresSafeArea()
                 ScrollView {
                     VStack(alignment: .leading, spacing: 18) {
                         header
@@ -68,7 +68,7 @@ struct CoreSetupSheet: View {
             }
         }
         .navigationViewStyle(StackNavigationViewStyle())
-        .preferredColorScheme(.dark)
+        .appAppearance()
         .interactiveDismissDisabled(isTesting)
         .sheet(item: $activeSheet) { sheet in
             switch sheet {
@@ -102,7 +102,7 @@ struct CoreSetupSheet: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(report.statusTitle)
                     .font(.system(size: 20, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white)
+                    .foregroundColor(.appText)
                 Text(report.isFileFound
                      ? (report.foundFileName ?? "Core file found")
                      : (!brand.hasShippedCore
@@ -124,7 +124,7 @@ struct CoreSetupSheet: View {
                 .foregroundColor(messageIsError ? .orange : .green)
             Text(text)
                 .font(.system(size: 11, weight: .medium, design: .rounded))
-                .foregroundColor(.white.opacity(0.8))
+                .foregroundColor(.appText.opacity(0.8))
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(11)
@@ -138,14 +138,14 @@ struct CoreSetupSheet: View {
             Text("CORE STATUS")
                 .font(.system(size: 9, weight: .bold, design: .rounded))
                 .tracking(1.4)
-                .foregroundColor(.white.opacity(0.35))
+                .foregroundColor(.appText.opacity(0.35))
             Text(coreExplanation)
                 .font(.system(size: 12, weight: .regular, design: .rounded))
-                .foregroundColor(.white.opacity(0.68))
+                .foregroundColor(.appText.opacity(0.68))
                 .fixedSize(horizontal: false, vertical: true)
             Text(coreExplanationDetail)
                 .font(.system(size: 11, weight: .regular, design: .rounded))
-                .foregroundColor(.white.opacity(0.45))
+                .foregroundColor(.appText.opacity(0.45))
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -190,13 +190,13 @@ struct CoreSetupSheet: View {
             Text("FILES ePhone LOOKS FOR")
                 .font(.system(size: 9, weight: .bold, design: .rounded))
                 .tracking(1.4)
-                .foregroundColor(.white.opacity(0.35))
+                .foregroundColor(.appText.opacity(0.35))
             ForEach(Array(report.expectedFileNames.indices), id: \.self) { index in
                 expectedFileRow(name: report.expectedFileNames[index], index: index)
             }
             Text("The \(brand.displayName) build uses \(report.binaryName). JIT is \(report.jitEnabled ? "ON" : "OFF") right now. When JIT is ON, ePhone tries the JIT core first (reusing this session's JIT memory after StikDebug grants it) and falls back to the interpreter core if no JIT memory is available. When JIT is OFF, it uses the interpreter core.")
                 .font(.system(size: 9, weight: .medium, design: .rounded))
-                .foregroundColor(.white.opacity(0.35))
+                .foregroundColor(.appText.opacity(0.35))
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -205,7 +205,7 @@ struct CoreSetupSheet: View {
         HStack(spacing: 7) {
             Text(name)
                 .font(.system(size: 10, weight: .regular, design: .monospaced))
-                .foregroundColor(.white.opacity(0.8))
+                .foregroundColor(.appText.opacity(0.8))
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
             Spacer(minLength: 4)
@@ -219,7 +219,7 @@ struct CoreSetupSheet: View {
         .padding(10)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: 10, style: .continuous)
-            .fill(Color.white.opacity(0.04)))
+            .fill(Color.appCard))
     }
 
     private var actions: some View {
@@ -238,11 +238,11 @@ struct CoreSetupSheet: View {
             Button(action: { activeSheet = .picker }) {
                 Label("Add a core file (TrollStore only)", systemImage: "square.and.arrow.down")
                     .font(.system(size: 11, weight: .bold, design: .rounded))
-                    .foregroundColor(.white)
+                    .foregroundColor(.appText)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 12)
-                    .background(Capsule().fill(Color.white.opacity(0.08)))
-                    .overlay(Capsule().stroke(Color.white.opacity(0.12), lineWidth: 0.7))
+                    .background(Capsule().fill(Color.appFill(0.08)))
+                    .overlay(Capsule().stroke(Color.appStroke, lineWidth: 0.7))
             }
             .buttonStyle(PlainButtonStyle())
             .disabled(isTesting)
@@ -251,20 +251,20 @@ struct CoreSetupSheet: View {
                 Button(action: { refresh(); message = nil }) {
                     Label("Check again", systemImage: "arrow.clockwise")
                         .font(.system(size: 11, weight: .semibold, design: .rounded))
-                        .foregroundColor(.white.opacity(0.75))
+                        .foregroundColor(.appText.opacity(0.75))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 10)
-                        .background(Capsule().fill(Color.white.opacity(0.06)))
+                        .background(Capsule().fill(Color.appFill(0.06)))
                 }
                 .buttonStyle(PlainButtonStyle())
 
                 Button(action: { activeSheet = .jit }) {
                     Label("JIT & signing", systemImage: "bolt.fill")
                         .font(.system(size: 11, weight: .semibold, design: .rounded))
-                        .foregroundColor(.white.opacity(0.75))
+                        .foregroundColor(.appText.opacity(0.75))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 10)
-                        .background(Capsule().fill(Color.white.opacity(0.06)))
+                        .background(Capsule().fill(Color.appFill(0.06)))
                 }
                 .buttonStyle(PlainButtonStyle())
             }
@@ -280,10 +280,10 @@ struct CoreSetupSheet: View {
                     Text("FOLDERS ePhone SEARCHES")
                         .font(.system(size: 9, weight: .bold, design: .rounded))
                         .tracking(1.4)
-                        .foregroundColor(.white.opacity(0.35))
+                        .foregroundColor(.appText.opacity(0.35))
                     Image(systemName: showPaths ? "chevron.up" : "chevron.down")
                         .font(.system(size: 7, weight: .bold))
-                        .foregroundColor(.white.opacity(0.3))
+                        .foregroundColor(.appText.opacity(0.3))
                 }
             }
             .buttonStyle(PlainButtonStyle())
@@ -292,7 +292,7 @@ struct CoreSetupSheet: View {
                 ForEach(report.searchDirectories, id: \.absoluteString) { directory in
                     Text(shortPath(directory.path))
                         .font(.system(size: 9, weight: .regular, design: .monospaced))
-                        .foregroundColor(.white.opacity(0.45))
+                        .foregroundColor(.appText.opacity(0.45))
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
                 }
@@ -305,7 +305,7 @@ struct CoreSetupSheet: View {
             Text("NOTES")
                 .font(.system(size: 9, weight: .bold, design: .rounded))
                 .tracking(1.4)
-                .foregroundColor(.white.opacity(0.35))
+                .foregroundColor(.appText.opacity(0.35))
             note("The core must be built for arm64 iOS, export qemu_main (or ephone_qemu_main) and ephone_qemu_copy_frame, and be signed with the same certificate as ePhone. A core without the frame copy hook is unloaded.")
             note("A stock qemu-ios build uses a different loader interface and library name. It will not load unless it is built with these hooks.")
             note("A core is only the CPU emulator. A bootable firmware image is still required. The iPhone tile does not use QEMU: it runs the bundled S5LBox S5L8900 engine.")
@@ -316,12 +316,12 @@ struct CoreSetupSheet: View {
     private func note(_ text: String) -> some View {
         HStack(alignment: .top, spacing: 6) {
             Circle()
-                .fill(Color.white.opacity(0.25))
+                .fill(Color.appText.opacity(0.25))
                 .frame(width: 3, height: 3)
                 .padding(.top, 5)
             Text(text)
                 .font(.system(size: 10, weight: .regular, design: .rounded))
-                .foregroundColor(.white.opacity(0.42))
+                .foregroundColor(.appText.opacity(0.42))
                 .fixedSize(horizontal: false, vertical: true)
         }
     }

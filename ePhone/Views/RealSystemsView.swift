@@ -42,12 +42,12 @@ struct RealSystemsView: View {
             }
         }
         .navigationViewStyle(StackNavigationViewStyle())
-        .preferredColorScheme(.dark)
+        .appAppearance()
     }
 
     private var background: some View {
         ZStack {
-            Color(hex: "07090C")
+            Color.appBackground
             RadialGradient(colors: [Color.orange.opacity(0.12), Color.clear],
                            center: .topTrailing, startRadius: 10, endRadius: 520)
         }
@@ -67,12 +67,12 @@ struct RealSystemsView: View {
 
             Text("The real image, and where it lives")
                 .font(.system(size: 20, weight: .heavy, design: .rounded))
-                .foregroundColor(.white)
+                .foregroundColor(.appText)
                 .fixedSize(horizontal: false, vertical: true)
 
             Text("Every brand here has a real system. This list opens the page that publishes each one, so you can read about its source and licence.")
                 .font(.system(size: 11, weight: .medium, design: .rounded))
-                .foregroundColor(.white.opacity(0.5))
+                .foregroundColor(.appText.opacity(0.5))
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -92,7 +92,7 @@ struct RealSystemsView: View {
                 }
                 Text(brand.displayName)
                     .font(.system(size: 13, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white.opacity(0.92))
+                    .foregroundColor(.appText.opacity(0.92))
                 Spacer(minLength: 0)
             }
 
@@ -100,11 +100,11 @@ struct RealSystemsView: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(note.headline)
                         .font(.system(size: 11, weight: .bold, design: .rounded))
-                        .foregroundColor(.white.opacity(0.85))
+                        .foregroundColor(.appText.opacity(0.85))
                         .fixedSize(horizontal: false, vertical: true)
                     Text(note.note)
                         .font(.system(size: 9.5, weight: .medium, design: .rounded))
-                        .foregroundColor(.white.opacity(0.45))
+                        .foregroundColor(.appText.opacity(0.45))
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -121,7 +121,7 @@ struct RealSystemsView: View {
             HStack(alignment: .top, spacing: 6) {
                 Text(source.system)
                     .font(.system(size: 11, weight: .bold, design: .rounded))
-                    .foregroundColor(.white.opacity(0.9))
+                    .foregroundColor(.appText.opacity(0.9))
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 4)
                 Text(source.status.label.uppercased())
@@ -135,12 +135,12 @@ struct RealSystemsView: View {
 
             Text("\(source.sourceName) · \(source.license)")
                 .font(.system(size: 8.5, weight: .semibold, design: .rounded))
-                .foregroundColor(.white.opacity(0.42))
+                .foregroundColor(.appText.opacity(0.42))
                 .fixedSize(horizontal: false, vertical: true)
 
             Text(source.detail)
                 .font(.system(size: 9.5, weight: .medium, design: .rounded))
-                .foregroundColor(.white.opacity(0.5))
+                .foregroundColor(.appText.opacity(0.5))
                 .fixedSize(horizontal: false, vertical: true)
 
             if let url = source.url {
@@ -151,7 +151,7 @@ struct RealSystemsView: View {
                         Image(systemName: "arrow.up.right")
                             .font(.system(size: 8, weight: .bold))
                     }
-                    .foregroundColor(.cyan.opacity(0.9))
+                    .foregroundColor(.appLink)
                 }
             }
         }
@@ -159,10 +159,10 @@ struct RealSystemsView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: 13, style: .continuous)
-                .fill(Color.white.opacity(0.035))
+                .fill(Color.appCard)
                 .overlay(
                     RoundedRectangle(cornerRadius: 13, style: .continuous)
-                        .stroke(Color.white.opacity(0.06), lineWidth: 0.7)
+                        .stroke(Color.appStroke, lineWidth: 0.7)
                 )
         )
     }
@@ -172,23 +172,23 @@ struct RealSystemsView: View {
             Text("WHY THIS LIST IS SHORT")
                 .font(.system(size: 9, weight: .bold, design: .rounded))
                 .tracking(1.5)
-                .foregroundColor(.white.opacity(0.35))
+                .foregroundColor(.appText.opacity(0.35))
 
             Text("Every phone system expects the hardware it was built for. ePhone gives each brand its own real system files: QuantumOS on Xubit; LineageOS 24 on Pixel; One UI 8, HyperOS 2, OxygenOS 16, ColorOS 16, HiOS 15 and XOS 14 GSIs on the Galaxy, Redmi, OnePlus, OPPO, Tecno and Infinix tiles; OpenHarmony 7.0 on Huawei; Ubuntu Touch on Linux; LuneOS webOS on Palm; BlackBerry 10 on BlackBerry; Windows 10 Mobile 14393 on Windows Phone; iPhone OS 3.1.3 on the iPhone; Firefox OS 1.3 on Alcatel; Fire OS 8.3.3.8 on the Fire tile. Every QEMU tile, including Alcatel and the Fire tile, has its own Guest RAM slider.")
                 .font(.system(size: 9.5, weight: .medium, design: .rounded))
-                .foregroundColor(.white.opacity(0.45))
+                .foregroundColor(.appText.opacity(0.45))
                 .fixedSize(horizontal: false, vertical: true)
 
             Text("Links checked 22 December 2026. ePhone opens these pages and never mirrors the files.")
                 .font(.system(size: 8.5, weight: .medium, design: .rounded))
-                .foregroundColor(.white.opacity(0.3))
+                .foregroundColor(.appText.opacity(0.3))
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(Color.orange.opacity(0.04))
+                .fill(Color.appCard)
                 .overlay(
                     RoundedRectangle(cornerRadius: 14, style: .continuous)
                         .stroke(Color.orange.opacity(0.12), lineWidth: 0.7)

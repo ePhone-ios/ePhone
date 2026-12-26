@@ -82,15 +82,21 @@ enum AppPaths {
         try? target.setResourceValues(values)
     }
 
-    /// Free space on the device in bytes.
+    /// Free space on the device in bytes. Uses the free space iOS reports
+    /// first, then falls back to the plain volume capacity, because the
+    /// Simulator returns no "important usage" capacity.
     static func freeSpaceBytes() -> Int64 {
-        do {
-            let values = try documents.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey])
-            if let capacity = values.volumeAvailableCapacityForImportantUsage {
-                return Int64(capacity)
-            }
-        } catch {
-            return 0
+        if let values = try? documents.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]),
+           let capacity = values.volumeAvailableCapacityForImportantUsage, capacity > 0 {
+            return Int64(capacity)
+        }
+        if let values = try? documents.resourceValues(forKeys: [.volumeAvailableCapacityKey]),
+           let capacity = values.volumeAvailableCapacity, capacity > 0 {
+            return Int64(capacity)
+        }
+        if let attributes = try? FileManager.default.attributesOfFileSystem(forPath: NSHomeDirectory()),
+           let free = attributes[.systemFreeSize] as? NSNumber, free.int64Value > 0 {
+            return free.int64Value
         }
         return 0
     }

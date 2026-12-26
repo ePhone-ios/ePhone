@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import SwiftUI
 
 enum AppPreferences {
     /// UserDefaults key for the Settings toggle that hides the phone frame
@@ -14,4 +15,61 @@ enum AppPreferences {
     /// UserDefaults key for the Settings toggle that plays sound from QEMU
     /// phones on the iPhone speakers. On by default.
     static let soundEnabledKey = "ephone.guestSound"
+    /// UserDefaults key for the Settings appearance choice: light, dark or
+    /// system.
+    static let appearanceKey = "ephone.appearance"
+}
+
+/// Appearance choices in Settings -> User customisation.
+enum AppAppearance: String, CaseIterable, Identifiable {
+    case light
+    case dark
+    case system
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .light: return "Light"
+        case .dark: return "Dark"
+        case .system: return "System"
+        }
+    }
+
+    /// The colour scheme to force, or nil to follow the iPhone setting.
+    var colorScheme: ColorScheme? {
+        switch self {
+        case .light: return .light
+        case .dark: return .dark
+        case .system: return nil
+        }
+    }
+}
+
+/// Applies the appearance choice to a screen or a sheet.
+private struct AppAppearanceModifier: ViewModifier {
+    @AppStorage(AppPreferences.appearanceKey) private var appearance = AppAppearance.system.rawValue
+
+    func body(content: Content) -> some View {
+        content.preferredColorScheme(AppAppearance(rawValue: appearance)?.colorScheme)
+    }
+}
+
+extension View {
+    /// Follows Settings -> User customisation -> Appearance.
+    func appAppearance() -> some View {
+        modifier(AppAppearanceModifier())
+    }
+
+    /// Hides the status bar and the home indicator while a phone runs in
+    /// full-screen emulation.
+    @ViewBuilder
+    func emulatorSystemChrome(fullScreen: Bool) -> some View {
+        if #available(iOS 16.0, *) {
+            self.statusBar(hidden: fullScreen)
+                .persistentSystemOverlays(fullScreen ? .hidden : .automatic)
+        } else {
+            self.statusBar(hidden: fullScreen)
+        }
+    }
 }

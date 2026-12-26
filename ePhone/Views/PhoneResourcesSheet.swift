@@ -71,16 +71,16 @@ struct PhoneResourcesSheet: View {
     var body: some View {
         NavigationView {
             ZStack {
-                Color(hex: "07090C").ignoresSafeArea()
+                Color.appBackground.ignoresSafeArea()
                 ScrollView {
                     VStack(alignment: .leading, spacing: 18) {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(instance.name)
                                 .font(.system(size: 20, weight: .heavy, design: .rounded))
-                                .foregroundColor(.white)
+                                .foregroundColor(.appText)
                             Text(instance.presetName)
                                 .font(.system(size: 10, weight: .medium, design: .rounded))
-                                .foregroundColor(.white.opacity(0.45))
+                                .foregroundColor(.appText.opacity(0.45))
                                 .fixedSize(horizontal: false, vertical: true)
                         }
 
@@ -88,7 +88,7 @@ struct PhoneResourcesSheet: View {
                             HStack {
                                 Text("Guest RAM")
                                     .font(.system(size: 12, weight: .bold, design: .rounded))
-                                    .foregroundColor(.white.opacity(0.85))
+                                    .foregroundColor(.appText.opacity(0.85))
                                 Spacer()
                                 Text(SystemMetrics.ramText(clampedRAM))
                                     .font(.system(size: 12, weight: .heavy, design: .rounded))
@@ -101,7 +101,7 @@ struct PhoneResourcesSheet: View {
                                         ? "Fixed at 128 MB: iPhone OS 3 runs on the S5LBox S5L8900 machine, which has 128 MB of RAM."
                                         : "Fixed at \(SystemMetrics.ramText(limits.maximumMB)): the current iOS memory headroom leaves no other value."))
                                     .font(.system(size: 10, weight: .semibold, design: .rounded))
-                                    .foregroundColor(.white.opacity(0.6))
+                                    .foregroundColor(.appText.opacity(0.6))
                                     .fixedSize(horizontal: false, vertical: true)
                             } else {
                                 Slider(value: Binding<Double>(get: { Double(clampedRAM) },
@@ -114,16 +114,16 @@ struct PhoneResourcesSheet: View {
                                  ? "iPhone OS 3 uses the fixed 128 MB of RAM of the iPhone 3G's S5L8900 chip. The S5LBox engine sets this automatically."
                                  : "The guest uses this memory only while it runs. Lower values leave more memory for iOS and other apps. Recommended for this iPhone: \(SystemMetrics.ramText(recommendedRAM)). Memory headroom now: up to \(SystemMetrics.ramText(headroomCapMB)) after the 512 MB iOS overhead; a value above the headroom is not used.")
                                 .font(.system(size: 9.5, weight: .medium, design: .rounded))
-                                .foregroundColor(.white.opacity(0.5))
+                                .foregroundColor(.appText.opacity(0.5))
                                 .fixedSize(horizontal: false, vertical: true)
                             HStack(spacing: 8) {
                                 Text("\(limits.minimumMB) MB")
                                     .font(.system(size: 8, weight: .semibold, design: .rounded))
-                                    .foregroundColor(.white.opacity(0.35))
+                                    .foregroundColor(.appText.opacity(0.35))
                                 Spacer()
                                 Text("\(limits.maximumMB) MB")
                                     .font(.system(size: 8, weight: .semibold, design: .rounded))
-                                    .foregroundColor(.white.opacity(0.35))
+                                    .foregroundColor(.appText.opacity(0.35))
                             }
                             if !isPlainFiles && !isIPhone {
                                 Button(action: { ramMB = recommendedRAM }) {
@@ -147,10 +147,10 @@ struct PhoneResourcesSheet: View {
                         .padding(14)
                         .background(
                             RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                .fill(Color.white.opacity(0.045))
+                                .fill(Color.appCard)
                                 .overlay(
                                     RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                        .stroke(Color.white.opacity(0.08), lineWidth: 0.8)
+                                        .stroke(Color.appStroke, lineWidth: 0.8)
                                 )
                         )
 
@@ -173,7 +173,7 @@ struct PhoneResourcesSheet: View {
                         .padding(14)
                         .background(
                             RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                .fill(Color.white.opacity(0.035))
+                                .fill(Color.appCard)
                         )
 
                         if isPlainFiles {
@@ -193,7 +193,7 @@ struct PhoneResourcesSheet: View {
                              ? "iPhone OS 3 runs with the iPhone 3G's fixed 128 MB of RAM. There is no RAM setting to save for this phone."
                              : "Memory is set per phone. The value you save is stored in instance.json, and at the next boot QEMU gets it as its -m argument. RAM above the iPhone headroom can make iOS stop the app, so the range is capped at the headroom.")
                             .font(.system(size: 9, weight: .medium, design: .rounded))
-                            .foregroundColor(.white.opacity(0.35))
+                            .foregroundColor(.appText.opacity(0.35))
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     .padding(18)
@@ -213,7 +213,7 @@ struct PhoneResourcesSheet: View {
             }
         }
         .navigationViewStyle(StackNavigationViewStyle())
-        .preferredColorScheme(.dark)
+        .appAppearance()
     }
 
     private func save() {
@@ -229,11 +229,11 @@ struct PhoneResourcesSheet: View {
         HStack(alignment: .top) {
             Text(title)
                 .font(.system(size: 10.5, weight: .semibold, design: .rounded))
-                .foregroundColor(.white.opacity(0.6))
+                .foregroundColor(.appText.opacity(0.6))
             Spacer(minLength: 8)
             Text(value)
                 .font(.system(size: 10.5, weight: .bold, design: .rounded))
-                .foregroundColor(.white.opacity(0.9))
+                .foregroundColor(.appText.opacity(0.9))
                 .multilineTextAlignment(.trailing)
         }
     }

@@ -39,12 +39,12 @@ struct FirmwareRulesView: View {
             }
         }
         .navigationViewStyle(StackNavigationViewStyle())
-        .preferredColorScheme(.dark)
+        .appAppearance()
     }
 
     private var background: some View {
         ZStack {
-            Color(hex: "07090C")
+            Color.appBackground
             RadialGradient(colors: [Color.cyan.opacity(0.14), Color.clear],
                            center: .topTrailing, startRadius: 10, endRadius: 520)
         }
@@ -64,12 +64,12 @@ struct FirmwareRulesView: View {
 
             Text("Not every phone image can ship in an app")
                 .font(.system(size: 20, weight: .heavy, design: .rounded))
-                .foregroundColor(.white)
+                .foregroundColor(.appText)
                 .fixedSize(horizontal: false, vertical: true)
 
             Text("ePhone uses four simple rules. They keep the app legal and keep your files private.")
                 .font(.system(size: 11, weight: .medium, design: .rounded))
-                .foregroundColor(.white.opacity(0.5))
+                .foregroundColor(.appText.opacity(0.5))
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -115,10 +115,10 @@ struct FirmwareRulesView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(title)
                     .font(.system(size: 12, weight: .bold, design: .rounded))
-                    .foregroundColor(.white.opacity(0.92))
+                    .foregroundColor(.appText.opacity(0.92))
                 Text(text)
                     .font(.system(size: 10, weight: .medium, design: .rounded))
-                    .foregroundColor(.white.opacity(0.46))
+                    .foregroundColor(.appText.opacity(0.46))
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
@@ -126,7 +126,7 @@ struct FirmwareRulesView: View {
         .padding(13)
         .background(
             RoundedRectangle(cornerRadius: 15, style: .continuous)
-                .fill(Color.white.opacity(0.04))
+                .fill(Color.appCard)
                 .overlay(
                     RoundedRectangle(cornerRadius: 15, style: .continuous)
                         .stroke(color.opacity(0.14), lineWidth: 0.7)
@@ -139,7 +139,7 @@ struct FirmwareRulesView: View {
             Text("CURRENT CATALOGUE")
                 .font(.system(size: 9, weight: .bold, design: .rounded))
                 .tracking(1.5)
-                .foregroundColor(.white.opacity(0.35))
+                .foregroundColor(.appText.opacity(0.35))
 
             VStack(spacing: 7) {
                 ForEach(items) { item in
@@ -164,7 +164,7 @@ struct FirmwareRulesView: View {
                 HStack(spacing: 5) {
                     Text(item.title)
                         .font(.system(size: 10.5, weight: .bold, design: .rounded))
-                        .foregroundColor(.white.opacity(0.9))
+                        .foregroundColor(.appText.opacity(0.9))
                         .lineLimit(2)
                     Spacer(minLength: 3)
                     Text(item.availability.displayName.uppercased())
@@ -177,21 +177,21 @@ struct FirmwareRulesView: View {
                 }
                 Text("\(item.version) · \(item.sizeText)")
                     .font(.system(size: 8.5, weight: .medium, design: .rounded))
-                    .foregroundColor(.white.opacity(0.35))
+                    .foregroundColor(.appText.opacity(0.35))
                     .lineLimit(1)
                 Text(note(for: item))
                     .font(.system(size: 9, weight: .medium, design: .rounded))
-                    .foregroundColor(.white.opacity(0.4))
+                    .foregroundColor(.appText.opacity(0.4))
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(10)
         .background(
             RoundedRectangle(cornerRadius: 13, style: .continuous)
-                .fill(Color.white.opacity(0.035))
+                .fill(Color.appCard)
                 .overlay(
                     RoundedRectangle(cornerRadius: 13, style: .continuous)
-                        .stroke(Color.white.opacity(0.06), lineWidth: 0.7)
+                        .stroke(Color.appStroke, lineWidth: 0.7)
                 )
         )
     }
@@ -208,7 +208,7 @@ struct FirmwareRulesView: View {
                     .foregroundColor(.orange.opacity(0.85))
                 Text("A file being online does not give ePhone the right to redistribute it. Apple and Microsoft system images are not bundled.")
                     .font(.system(size: 9.5, weight: .medium, design: .rounded))
-                    .foregroundColor(.white.opacity(0.48))
+                    .foregroundColor(.appText.opacity(0.48))
                     .fixedSize(horizontal: false, vertical: true)
             }
 
@@ -220,7 +220,7 @@ struct FirmwareRulesView: View {
                         Image(systemName: "arrow.up.right")
                             .font(.system(size: 9, weight: .bold))
                     }
-                    .foregroundColor(.cyan.opacity(0.9))
+                    .foregroundColor(.appLink)
                 }
             }
         }
@@ -228,7 +228,7 @@ struct FirmwareRulesView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(Color.orange.opacity(0.04))
+                .fill(Color.appCard)
                 .overlay(
                     RoundedRectangle(cornerRadius: 14, style: .continuous)
                         .stroke(Color.orange.opacity(0.12), lineWidth: 0.7)

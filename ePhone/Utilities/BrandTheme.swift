@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import UIKit
 
 extension Color {
     /// Creates a colour from "RRGGBB" or "AARRGGBB".
@@ -33,6 +34,53 @@ extension Color {
         }
 
         self.init(.sRGB, red: red, green: green, blue: blue, opacity: alpha)
+    }
+}
+
+extension Color {
+    /// Background of the custom ePhone screens: near-black in Dark, light
+    /// grey in Light.
+    static let appBackground = Color(UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(red: 7.0 / 255.0, green: 9.0 / 255.0, blue: 12.0 / 255.0, alpha: 1)
+            : UIColor(red: 242.0 / 255.0, green: 243.0 / 255.0, blue: 247.0 / 255.0, alpha: 1)
+    })
+
+    /// Card fill: 4% white in Dark, white in Light.
+    static let appCard = Color(UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor.white.withAlphaComponent(0.04)
+            : UIColor.white
+    })
+
+    /// Card outline: 7% white in Dark, 8% black in Light.
+    static let appStroke = Color(UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor.white.withAlphaComponent(0.07)
+            : UIColor.black.withAlphaComponent(0.08)
+    })
+
+    /// Text on app backgrounds: white in Dark, near-black in Light.
+    static let appText = Color(UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor.white
+            : UIColor(red: 13.0 / 255.0, green: 16.0 / 255.0, blue: 23.0 / 255.0, alpha: 1)
+    })
+
+    /// Link text: bright cyan in Dark, deep blue in Light.
+    static let appLink = Color(UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(red: 0.0, green: 0.85, blue: 1.0, alpha: 0.9)
+            : UIColor(red: 0.0, green: 0.36, blue: 0.72, alpha: 1)
+    })
+
+    /// Soft fill for chips, fields and pills.
+    static func appFill(_ alpha: Double) -> Color {
+        Color(UIColor { traits in
+            traits.userInterfaceStyle == .dark
+                ? UIColor.white.withAlphaComponent(CGFloat(alpha))
+                : UIColor.black.withAlphaComponent(CGFloat(min(alpha * 1.2, 0.12)))
+        })
     }
 }
 

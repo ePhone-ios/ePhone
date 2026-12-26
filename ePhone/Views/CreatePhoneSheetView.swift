@@ -48,7 +48,7 @@ struct CreatePhoneSheetView: View {
             }
         }
         .navigationViewStyle(StackNavigationViewStyle())
-        .preferredColorScheme(.dark)
+        .appAppearance()
         .onAppear {
             freeBytes = AppPaths.freeSpaceBytes()
             // The screenshot job can mark the tiles ready, or open one
@@ -100,7 +100,7 @@ struct CreatePhoneSheetView: View {
 
     private var background: some View {
         ZStack {
-            Color(hex: "07090C")
+            Color.appBackground
             RadialGradient(colors: [accent.opacity(0.18), Color.clear],
                            center: .topTrailing, startRadius: 10, endRadius: 520)
         }
@@ -118,7 +118,7 @@ struct CreatePhoneSheetView: View {
             }
             Text("Tap a tile to set up its phone. Fit badges use the free space on this iPhone now.")
                 .font(.system(size: 9, weight: .medium, design: .rounded))
-                .foregroundColor(.white.opacity(0.4))
+                .foregroundColor(.appText.opacity(0.4))
 
             Button(action: { activeSheet = .rules }) {
                 HStack(spacing: 10) {
@@ -133,22 +133,22 @@ struct CreatePhoneSheetView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Image rules")
                             .font(.system(size: 11, weight: .bold, design: .rounded))
-                            .foregroundColor(.white.opacity(0.9))
+                            .foregroundColor(.appText.opacity(0.9))
                         Text("What ePhone can host, link, or read from your device.")
                             .font(.system(size: 9, weight: .medium, design: .rounded))
-                            .foregroundColor(.white.opacity(0.45))
+                            .foregroundColor(.appText.opacity(0.45))
                             .lineLimit(2)
                     }
                     Spacer(minLength: 6)
                     Image(systemName: "chevron.right")
                         .font(.system(size: 10, weight: .bold))
-                        .foregroundColor(.white.opacity(0.3))
+                        .foregroundColor(.appText.opacity(0.3))
                 }
                 .padding(.horizontal, 11)
                 .padding(.vertical, 9)
                 .background(
                     RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .fill(Color.cyan.opacity(0.04))
+                        .fill(Color.appCard)
                         .overlay(
                             RoundedRectangle(cornerRadius: 14, style: .continuous)
                                 .stroke(Color.cyan.opacity(0.14), lineWidth: 0.7)
@@ -170,22 +170,22 @@ struct CreatePhoneSheetView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Real systems")
                             .font(.system(size: 11, weight: .bold, design: .rounded))
-                            .foregroundColor(.white.opacity(0.9))
+                            .foregroundColor(.appText.opacity(0.9))
                         Text("Where One UI, HyperOS, Fire OS, HarmonyOS and Windows Phone live.")
                             .font(.system(size: 9, weight: .medium, design: .rounded))
-                            .foregroundColor(.white.opacity(0.45))
+                            .foregroundColor(.appText.opacity(0.45))
                             .lineLimit(2)
                     }
                     Spacer(minLength: 6)
                     Image(systemName: "chevron.right")
                         .font(.system(size: 10, weight: .bold))
-                        .foregroundColor(.white.opacity(0.3))
+                        .foregroundColor(.appText.opacity(0.3))
                 }
                 .padding(.horizontal, 11)
                 .padding(.vertical, 9)
                 .background(
                     RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .fill(Color.orange.opacity(0.04))
+                        .fill(Color.appCard)
                         .overlay(
                             RoundedRectangle(cornerRadius: 14, style: .continuous)
                                 .stroke(Color.orange.opacity(0.14), lineWidth: 0.7)
@@ -215,11 +215,11 @@ struct CreatePhoneSheetView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(brand.displayName)
                         .font(.system(size: 12, weight: .bold, design: .rounded))
-                        .foregroundColor(.white)
+                        .foregroundColor(.appText)
                         .lineLimit(1)
                     Text(isAvailable ? brand.platformLine : "Core not in this build")
                         .font(.system(size: 8, weight: .medium, design: .rounded))
-                        .foregroundColor(isAvailable ? .white.opacity(0.4) : .orange.opacity(0.85))
+                        .foregroundColor(isAvailable ? .appText.opacity(0.4) : .orange.opacity(0.85))
                         .lineLimit(1)
                     if isAvailable, let fitText = fit.text {
                         Text(fitText)
@@ -233,7 +233,7 @@ struct CreatePhoneSheetView: View {
                 if isAvailable {
                     Image(systemName: "chevron.right")
                         .font(.system(size: 10, weight: .bold))
-                        .foregroundColor(.white.opacity(0.35))
+                        .foregroundColor(.appText.opacity(0.35))
                 } else {
                     Image(systemName: "lock.fill")
                         .font(.system(size: 9, weight: .bold))
@@ -244,11 +244,11 @@ struct CreatePhoneSheetView: View {
             .padding(.vertical, 9)
             .background(
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(Color.white.opacity(0.04))
+                    .fill(Color.appCard)
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .stroke(Color.white.opacity(0.07), lineWidth: 0.7)
+                    .stroke(Color.appStroke, lineWidth: 0.7)
             )
             .opacity(isAvailable ? 1 : 0.55)
         }
@@ -262,7 +262,7 @@ struct CreatePhoneSheetView: View {
         switch fit {
         case .short: return .orange.opacity(0.95)
         case .fits: return .green.opacity(0.95)
-        case .unknown: return .white.opacity(0.4)
+        case .unknown: return .appText.opacity(0.4)
         }
     }
 
@@ -272,7 +272,7 @@ struct CreatePhoneSheetView: View {
             Text(title.uppercased())
                 .font(.system(size: 9, weight: .bold, design: .rounded))
                 .tracking(1.5)
-                .foregroundColor(.white.opacity(0.35))
+                .foregroundColor(.appText.opacity(0.35))
             content()
         }
     }

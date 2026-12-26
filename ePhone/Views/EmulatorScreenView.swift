@@ -58,6 +58,8 @@ struct EmulatorScreenView: View {
             }
             engine.powerOff()
         }
+        .preferredColorScheme(.dark)
+        .emulatorSystemChrome(fullScreen: fullScreenEmulation)
         .sheet(item: $activeSheet, onDismiss: { engine.refreshJITStatus() }) { sheet in
             switch sheet {
             case .bootLog:
@@ -202,6 +204,10 @@ struct EmulatorScreenView: View {
                 }
                 .disabled(!canUseClipboard)
                 Divider()
+                Button(action: toggleFullScreen) {
+                    Label(fullScreenEmulation ? "Turn off full-screen" : "Turn on full-screen",
+                          systemImage: "arrow.up.left.and.arrow.down.right")
+                }
                 Button(action: { restart() }) {
                     Label("Restart", systemImage: "arrow.triangle.2.circlepath")
                 }
@@ -299,6 +305,13 @@ struct EmulatorScreenView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    /// Switches full-screen emulation from the phone's own menu, without
+    /// going back to Settings.
+    private func toggleFullScreen() {
+        fullScreenControlsVisible = false
+        fullScreenEmulation.toggle()
     }
 
     private func showFullScreenControls() {

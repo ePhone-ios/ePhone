@@ -54,7 +54,7 @@ struct DeviceOptimizerSheet: View {
     var body: some View {
         NavigationView {
             ZStack {
-                Color(hex: "07090C").ignoresSafeArea()
+                Color.appBackground.ignoresSafeArea()
                 ScrollView {
                     VStack(alignment: .leading, spacing: 18) {
                         header
@@ -64,7 +64,7 @@ struct DeviceOptimizerSheet: View {
                         applyCard
                         Text("The recommendation comes from the memory iOS reports and the phone's tested defaults. It lowers the risk of a low-memory stop, but it cannot promise that iOS will never stop the app. Close other apps before a boot to free the most memory.")
                             .font(.system(size: 9, weight: .medium, design: .rounded))
-                            .foregroundColor(.white.opacity(0.35))
+                            .foregroundColor(.appText.opacity(0.35))
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     .padding(18)
@@ -80,7 +80,7 @@ struct DeviceOptimizerSheet: View {
             }
         }
         .navigationViewStyle(StackNavigationViewStyle())
-        .preferredColorScheme(.dark)
+        .appAppearance()
         .onAppear { profile = DeviceProfile.current() }
     }
 
@@ -88,14 +88,14 @@ struct DeviceOptimizerSheet: View {
         VStack(alignment: .leading, spacing: 4) {
             Text(profile.modelName)
                 .font(.system(size: 22, weight: .heavy, design: .rounded))
-                .foregroundColor(.white)
+                .foregroundColor(.appText)
                 .fixedSize(horizontal: false, vertical: true)
             Text([profile.chipName, "iOS \(profile.systemVersion)"].compactMap { $0 }.joined(separator: " · "))
                 .font(.system(size: 11, weight: .medium, design: .rounded))
-                .foregroundColor(.white.opacity(0.5))
+                .foregroundColor(.appText.opacity(0.5))
             Text("ePhone reads this iPhone each time you open this page.")
                 .font(.system(size: 9.5, weight: .medium, design: .rounded))
-                .foregroundColor(.white.opacity(0.35))
+                .foregroundColor(.appText.opacity(0.35))
         }
     }
 
@@ -104,7 +104,7 @@ struct DeviceOptimizerSheet: View {
             Text("THIS IPHONE")
                 .font(.system(size: 10, weight: .bold, design: .rounded))
                 .tracking(1.6)
-                .foregroundColor(.white.opacity(0.4))
+                .foregroundColor(.appText.opacity(0.4))
             factRow("Model", profile.modelName)
             factRow("Identifier", profile.modelIdentifier)
             factRow("Chip", profile.chipName ?? "Not in ePhone's list")
@@ -117,10 +117,10 @@ struct DeviceOptimizerSheet: View {
         .padding(14)
         .background(
             RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(Color.white.opacity(0.045))
+                .fill(Color.appCard)
                 .overlay(
                     RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .stroke(Color.white.opacity(0.08), lineWidth: 0.8)
+                        .stroke(Color.appStroke, lineWidth: 0.8)
                 )
         )
     }
@@ -130,21 +130,21 @@ struct DeviceOptimizerSheet: View {
             Text("RECOMMENDED FOR THIS IPHONE")
                 .font(.system(size: 10, weight: .bold, design: .rounded))
                 .tracking(1.6)
-                .foregroundColor(.white.opacity(0.4))
+                .foregroundColor(.appText.opacity(0.4))
             ForEach(recommendations) { item in
                 recommendationRow(item)
                 if item.id != recommendations.last?.id {
-                    Divider().background(Color.white.opacity(0.06))
+                    Divider().background(Color.appStroke)
                 }
             }
         }
         .padding(14)
         .background(
             RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(Color.white.opacity(0.045))
+                .fill(Color.appCard)
                 .overlay(
                     RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .stroke(Color.white.opacity(0.08), lineWidth: 0.8)
+                        .stroke(Color.appStroke, lineWidth: 0.8)
                 )
         )
     }
@@ -162,13 +162,13 @@ struct DeviceOptimizerSheet: View {
         return VStack(alignment: .leading, spacing: 2) {
             Text(item.name)
                 .font(.system(size: 11.5, weight: .bold, design: .rounded))
-                .foregroundColor(.white.opacity(0.9))
+                .foregroundColor(.appText.opacity(0.9))
             Text("\(SystemMetrics.ramText(ram)) RAM · \(cores) core\(cores == 1 ? "" : "s") · range \(SystemMetrics.ramText(limits.minimumMB)) to \(SystemMetrics.ramText(limits.maximumMB))")
                 .font(.system(size: 10, weight: .semibold, design: .rounded))
                 .foregroundColor(accent)
             Text(item.detail)
                 .font(.system(size: 9, weight: .medium, design: .rounded))
-                .foregroundColor(.white.opacity(0.4))
+                .foregroundColor(.appText.opacity(0.4))
         }
     }
 
@@ -180,16 +180,16 @@ struct DeviceOptimizerSheet: View {
             Text("YOUR PHONES")
                 .font(.system(size: 10, weight: .bold, design: .rounded))
                 .tracking(1.6)
-                .foregroundColor(.white.opacity(0.4))
+                .foregroundColor(.appText.opacity(0.4))
             if store.instances.isEmpty {
                 Text("No phones yet.")
                     .font(.system(size: 10, weight: .medium, design: .rounded))
-                    .foregroundColor(.white.opacity(0.5))
+                    .foregroundColor(.appText.opacity(0.5))
             } else {
                 ForEach(store.instances) { instance in
                     phoneRow(instance)
                     if instance.id != store.instances.last?.id {
-                        Divider().background(Color.white.opacity(0.06))
+                        Divider().background(Color.appStroke)
                     }
                 }
             }
@@ -197,10 +197,10 @@ struct DeviceOptimizerSheet: View {
         .padding(14)
         .background(
             RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(Color.white.opacity(0.045))
+                .fill(Color.appCard)
                 .overlay(
                     RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .stroke(Color.white.opacity(0.08), lineWidth: 0.8)
+                        .stroke(Color.appStroke, lineWidth: 0.8)
                 )
         )
     }
@@ -217,15 +217,15 @@ struct DeviceOptimizerSheet: View {
         return VStack(alignment: .leading, spacing: 2) {
             Text(instance.name)
                 .font(.system(size: 11.5, weight: .bold, design: .rounded))
-                .foregroundColor(.white.opacity(0.9))
+                .foregroundColor(.appText.opacity(0.9))
             if plainFiles {
                 Text("Plain files · no QEMU boot disk · RAM not used")
                     .font(.system(size: 10, weight: .semibold, design: .rounded))
-                    .foregroundColor(.white.opacity(0.45))
+                    .foregroundColor(.appText.opacity(0.45))
             } else if fixedIPhone {
                 Text("Fixed 128 MB · S5LBox engine · Optimise skips it")
                     .font(.system(size: 10, weight: .semibold, design: .rounded))
-                    .foregroundColor(.white.opacity(0.45))
+                    .foregroundColor(.appText.opacity(0.45))
             } else {
                 Text("Stored \(SystemMetrics.ramText(instance.ramMB)) · QEMU gets \(SystemMetrics.ramText(resolved.ramMB)) now · recommended \(SystemMetrics.ramText(recommended))")
                     .font(.system(size: 10, weight: .semibold, design: .rounded))
@@ -234,7 +234,7 @@ struct DeviceOptimizerSheet: View {
                 if resolved.ramMB != instance.ramMB {
                     Text("At boot ePhone uses \(SystemMetrics.ramText(resolved.ramMB)) instead of the stored \(SystemMetrics.ramText(instance.ramMB)) (profile limits and iOS headroom).")
                         .font(.system(size: 9, weight: .medium, design: .rounded))
-                        .foregroundColor(.white.opacity(0.4))
+                        .foregroundColor(.appText.opacity(0.4))
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -246,7 +246,7 @@ struct DeviceOptimizerSheet: View {
             if store.instances.isEmpty {
                 Text("No phones yet. Each new phone starts at the recommended RAM for this iPhone.")
                     .font(.system(size: 10, weight: .medium, design: .rounded))
-                    .foregroundColor(.white.opacity(0.55))
+                    .foregroundColor(.appText.opacity(0.55))
                     .fixedSize(horizontal: false, vertical: true)
             } else {
                 Button(action: applyToAll) {
@@ -264,7 +264,7 @@ struct DeviceOptimizerSheet: View {
                 .buttonStyle(PlainButtonStyle())
                 Text("Sets the recommended RAM on every QEMU phone in your library. Only the fixed-RAM iPhone 3G is skipped.")
                     .font(.system(size: 9.5, weight: .medium, design: .rounded))
-                    .foregroundColor(.white.opacity(0.45))
+                    .foregroundColor(.appText.opacity(0.45))
                     .fixedSize(horizontal: false, vertical: true)
             }
             if let resultMessage = resultMessage {
@@ -277,10 +277,10 @@ struct DeviceOptimizerSheet: View {
         .padding(14)
         .background(
             RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(Color.white.opacity(0.045))
+                .fill(Color.appCard)
                 .overlay(
                     RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .stroke(Color.white.opacity(0.08), lineWidth: 0.8)
+                        .stroke(Color.appStroke, lineWidth: 0.8)
                 )
         )
     }
@@ -314,11 +314,11 @@ struct DeviceOptimizerSheet: View {
         HStack(alignment: .top) {
             Text(title)
                 .font(.system(size: 10.5, weight: .semibold, design: .rounded))
-                .foregroundColor(.white.opacity(0.6))
+                .foregroundColor(.appText.opacity(0.6))
             Spacer(minLength: 8)
             Text(value)
                 .font(.system(size: 10.5, weight: .bold, design: .rounded))
-                .foregroundColor(.white.opacity(0.9))
+                .foregroundColor(.appText.opacity(0.9))
                 .multilineTextAlignment(.trailing)
         }
     }

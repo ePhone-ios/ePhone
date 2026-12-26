@@ -30,7 +30,7 @@ There are 16 tiles: Xubit, iPhone, Android, Linux, Xiaomi, Samsung, OnePlus, OPP
 
 | ePhone Library | New ePhone tiles | Xubit setup | Settings |
 | --- | --- | --- | --- |
-| <img src="docs/assets/app-library.png" alt="ePhone Library screen with four phones" width="200"> | <img src="docs/assets/app-tiles.png" alt="New ePhone screen with all 16 brand tiles" width="200"> | <img src="docs/assets/app-setup.png" alt="Xubit setup screen with the Download button" width="200"> | <img src="docs/assets/app-settings.png" alt="ePhone Settings screen with the Sound switch" width="200"> |
+| <img src="docs/assets/app-library.png" alt="ePhone Library screen with four phones" width="200"> | <img src="docs/assets/app-tiles.png" alt="New ePhone screen with all 16 brand tiles and their fit badges" width="200"> | <img src="docs/assets/app-setup.png" alt="Xubit setup screen with the fit banner and the Download button" width="200"> | <img src="docs/assets/app-settings.png" alt="ePhone Settings screen with User customisation and the Emulation switches" width="200"> |
 
 | Xubit home | Windows 10 Mobile Start | Ubuntu Touch |
 | --- | --- | --- |
@@ -45,6 +45,9 @@ ePhone does not carry any phone system inside the app. When you create a phone, 
 
 - **Setup:** tap +, tap a brand tile, set the name and Guest RAM, then tap Download or Import a file…. A progress bar shows each step.
 - **Boot:** on every tile, a real emulator starts inside the phone body with live screen output, touch and the phone's buttons. The ARM and x86 engines are bundled in the IPA, so booting works with or without JIT, as often as you like. The S5LBox engine for iPhone OS is bundled too.
+- **Full-screen:** turn on Settings → Emulation → Full-screen emulation, or tap Turn on full-screen in the three-dot menu of a running phone, to hide the phone frame and the status bar. A Controls button shows the emulator controls, and a tap hides them again. It works for every phone, including the iPhone tile.
+- **Space fit:** every brand tile shows how much space the phone needs and whether it fits on this iPhone now, or how much more free space it needs. The setup screen repeats it in a banner over the Download button, and Download warns you first when the phone does not fit.
+- **Appearance:** Settings → User customisation → Appearance has Light, Dark and System. System follows the Light or Dark setting on the iPhone. The emulator screen stays dark.
 - **RAM:** every QEMU tile has a Guest RAM slider in its setup screen and in Settings → RAM tuning. Alcatel and Amazon take 512 MB to 4 GB (2 GB by default); the iPhone 3G keeps a fixed 128 MB.
 - **JIT is optional:** a helper app called StikDebug can prepare faster JIT memory on supported iPhones. Without it, phones run in a slower interpreter and still work.
 - **Memory:** ePhone reads your iPhone model and recommends safe RAM values, so iOS is less likely to stop the app when a phone starts.

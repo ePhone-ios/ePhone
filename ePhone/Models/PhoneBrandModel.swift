@@ -1173,17 +1173,17 @@ enum FirmwareCatalog {
 /// is not known before the user picks a file.
 enum InstallFit: Equatable {
     case unknown
-    case fits(freeBytes: Int64)
-    case short(missingBytes: Int64)
+    case fits(freeBytes: Int64, neededBytes: Int64)
+    case short(freeBytes: Int64, neededBytes: Int64)
 
     static func check(brand: PhoneBrand, freeBytes: Int64) -> InstallFit {
         guard freeBytes > 0 else { return .unknown }
         let needed = requiredBytes(for: brand)
         guard needed > 0 else { return .unknown }
         if freeBytes >= needed {
-            return .fits(freeBytes: freeBytes)
+            return .fits(freeBytes: freeBytes, neededBytes: needed)
         }
-        return .short(missingBytes: needed - freeBytes)
+        return .short(freeBytes: freeBytes, neededBytes: needed)
     }
 
     /// Free space the brand's default setup needs, including its margin.
@@ -1199,14 +1199,50 @@ enum InstallFit: Equatable {
         switch self {
         case .unknown:
             return nil
-        case .fits(let freeBytes):
-            return "Fits · \(Self.bytes(freeBytes)) free"
-        case .short(let missingBytes):
-            return "Needs \(Self.bytes(missingBytes)) more"
+        case .fits(_, let neededBytes):
+            return "Fits · needs \(Self.bytes(neededBytes))"
+        case .short(let freeBytes, let neededBytes):
+            return "Needs \(Self.bytes(neededBytes)) · \(Self.bytes(neededBytes - freeBytes)) short"
         }
+    }
+
+    /// Longer text for the setup screen and the banner over the Download
+    /// button: the need, the free space and the fit in one line.
+    var detailText: String? {
+        switch self {
+        case .unknown:
+            return nil
+        case .fits(let freeBytes, let neededBytes):
+            return "Fits · \(Self.bytes(freeBytes)) free · needs \(Self.bytes(neededBytes))"
+        case .short(let freeBytes, let neededBytes):
+            return "Needs \(Self.bytes(neededBytes)) · \(Self.bytes(neededBytes - freeBytes)) short · \(Self.bytes(freeBytes)) free"
+        }
+    }
+
+    /// Symbol for the fit banner.
+    var symbolName: String {
+        switch self {
+        case .fits: return "checkmark.circle.fill"
+        case .short: return "exclamationmark.triangle.fill"
+        case .unknown: return "internaldrive"
+        }
+    }
+
+    /// Warning shown before a download that does not fit in the free space
+    /// on this iPhone, or nil when the download may start.
+    var downloadWarning: String? {
+        guard case .short(let freeBytes, let neededBytes) = self else { return nil }
+        return "This phone needs about \(Self.bytes(neededBytes)) free. This iPhone has \(Self.bytes(freeBytes)) free. Free up \(Self.bytes(neededBytes - freeBytes)) and tap Download again."
     }
 
     private static func bytes(_ value: Int64) -> String {
         ByteCountFormatter.string(fromByteCount: max(0, value), countStyle: .file)
     }
+}
+
+/// Alert text shown before a download that does not fit on this iPhone.
+struct FreeSpaceAlert: Identifiable {
+    let id = UUID()
+    let title: String
+    let message: String
 }

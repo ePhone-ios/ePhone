@@ -45,7 +45,7 @@ struct JITStatusSheet: View {
     var body: some View {
         NavigationView {
             ZStack {
-                Color(hex: "07090C").ignoresSafeArea()
+                Color.appBackground.ignoresSafeArea()
                 ScrollView {
                     VStack(alignment: .leading, spacing: 18) {
                         header
@@ -78,7 +78,7 @@ struct JITStatusSheet: View {
             }
         }
         .navigationViewStyle(StackNavigationViewStyle())
-        .preferredColorScheme(.dark)
+        .appAppearance()
         .onAppear {
             refresh(notify: false)
         }
@@ -99,7 +99,7 @@ struct JITStatusSheet: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(status.titleText)
                     .font(.system(size: 20, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white)
+                    .foregroundColor(.appText)
                 Text(status.subtitleText)
                     .font(.system(size: 12, weight: .semibold, design: .rounded))
                     .foregroundColor(status.isActive ? .green.opacity(0.9) : .orange.opacity(0.9))
@@ -110,32 +110,32 @@ struct JITStatusSheet: View {
     private var statusRows: some View {
         VStack(spacing: 0) {
             row("Debugger attached", value: status.isDebugged ? "Yes" : "No",
-                color: status.isDebugged ? .green : .white.opacity(0.45))
+                color: status.isDebugged ? .green : .appText.opacity(0.45))
             divider
             row("JIT core in this build", value: status.hasJITCore ? "Yes" : "No",
-                color: status.hasJITCore ? .green : .white.opacity(0.45))
+                color: status.hasJITCore ? .green : .appText.opacity(0.45))
             divider
             row("Executable memory writable",
                 value: status.hasJitRegion ? "Ready for this session" : (status.hasExecutableMemory ? "Yes" : (status.usesStikDebugGrant ? "Not granted yet — tap Enable JIT in StikDebug, then Boot" : "No")),
-                color: (status.hasJitRegion || status.hasExecutableMemory) ? .green : (status.usesStikDebugGrant ? .orange.opacity(0.9) : .white.opacity(0.45)))
+                color: (status.hasJitRegion || status.hasExecutableMemory) ? .green : (status.usesStikDebugGrant ? .orange.opacity(0.9) : .appText.opacity(0.45)))
             divider
             row("get-task-allow", value: status.signing.getTaskAllow.label,
                 color: status.signing.getTaskAllow == .present ? .green : .orange)
             divider
             row("Provisioning profile", value: status.signing.profileSummary,
-                color: status.signing.hasProvisioningProfile ? .white.opacity(0.8) : .orange.opacity(0.9))
+                color: status.signing.hasProvisioningProfile ? .appText.opacity(0.8) : .orange.opacity(0.9))
             divider
             row("Secure kernel", value: status.secureKernelEnabled ? "On" : "Off",
                 color: status.secureKernelEnabled ? .orange : .green)
         }
         .background(RoundedRectangle(cornerRadius: 14, style: .continuous)
-            .fill(Color.white.opacity(0.04)))
+            .fill(Color.appCard))
         .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
-            .stroke(Color.white.opacity(0.08), lineWidth: 0.7))
+            .stroke(Color.appStroke, lineWidth: 0.7))
     }
 
     private var divider: some View {
-        Divider().background(Color.white.opacity(0.08))
+        Divider().background(Color.appStroke)
     }
 
     private var activeNote: some View {
@@ -146,7 +146,7 @@ struct JITStatusSheet: View {
                 .foregroundColor(.green.opacity(0.8))
             Text(status.detailText)
                 .font(.system(size: 12, weight: .regular, design: .rounded))
-                .foregroundColor(.white.opacity(0.65))
+                .foregroundColor(.appText.opacity(0.65))
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -156,10 +156,10 @@ struct JITStatusSheet: View {
             Text("WHY JIT IS OFF")
                 .font(.system(size: 9, weight: .bold, design: .rounded))
                 .tracking(1.4)
-                .foregroundColor(.white.opacity(0.35))
+                .foregroundColor(.appText.opacity(0.35))
             Text(status.detailText)
                 .font(.system(size: 12, weight: .regular, design: .rounded))
-                .foregroundColor(.white.opacity(0.68))
+                .foregroundColor(.appText.opacity(0.68))
                 .fixedSize(horizontal: false, vertical: true)
             if status.signing.getTaskAllow != .present {
                 Text(status.signing.entitlementDetail)
@@ -175,14 +175,14 @@ struct JITStatusSheet: View {
             Text("EMULATOR CORE")
                 .font(.system(size: 9, weight: .bold, design: .rounded))
                 .tracking(1.4)
-                .foregroundColor(.white.opacity(0.35))
+                .foregroundColor(.appText.opacity(0.35))
             HStack(spacing: 6) {
                 Image(systemName: coreInstalled ? "checkmark.seal.fill" : "exclamationmark.triangle.fill")
                     .font(.system(size: 11, weight: .bold))
-                    .foregroundColor(coreInstalled ? (coreIsJIT ? .green : .white.opacity(0.7)) : .orange)
+                    .foregroundColor(coreInstalled ? (coreIsJIT ? .green : .appText.opacity(0.7)) : .orange)
                 Text(coreInstalled ? coreSummary : "No core is in this app build.")
                     .font(.system(size: 11, weight: .medium, design: .rounded))
-                    .foregroundColor(.white.opacity(0.65))
+                    .foregroundColor(.appText.opacity(0.65))
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -193,7 +193,7 @@ struct JITStatusSheet: View {
             Text("STIKDEBUG STEPS")
                 .font(.system(size: 9, weight: .bold, design: .rounded))
                 .tracking(1.4)
-                .foregroundColor(.white.opacity(0.35))
+                .foregroundColor(.appText.opacity(0.35))
 
             if #available(iOS 17.4, *) {
                 step(1, "Install ePhone with AltStore, SideStore, Sideloadly, Feather or Scarlet and a development certificate.")
@@ -210,12 +210,12 @@ struct JITStatusSheet: View {
 
             Text("StikDebug can only attach to an app signed with a development certificate. A distribution or enterprise certificate never works.")
                 .font(.system(size: 10, weight: .medium, design: .rounded))
-                .foregroundColor(.white.opacity(0.4))
+                .foregroundColor(.appText.opacity(0.4))
                 .fixedSize(horizontal: false, vertical: true)
 
             Text("With JIT ON, the JIT core first tries its own executable mapping, which covers Xcode or another debugger without TXM. On TXM devices it asks StikDebug for a 128 MiB executable region through the universal.js script. StikDebug detaches once the region is ready, and ePhone reuses that region for later boots until the app restarts. If no mapping can be made, ePhone falls back to the interpreter core.")
                 .font(.system(size: 10, weight: .medium, design: .rounded))
-                .foregroundColor(.white.opacity(0.4))
+                .foregroundColor(.appText.opacity(0.4))
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -229,7 +229,7 @@ struct JITStatusSheet: View {
                 .background(Circle().fill(Color.orange.opacity(0.9)))
             Text(text)
                 .font(.system(size: 11, weight: .medium, design: .rounded))
-                .foregroundColor(.white.opacity(0.7))
+                .foregroundColor(.appText.opacity(0.7))
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -239,10 +239,10 @@ struct JITStatusSheet: View {
             Text("PROBE SUMMARY")
                 .font(.system(size: 9, weight: .bold, design: .rounded))
                 .tracking(1.4)
-                .foregroundColor(.white.opacity(0.35))
+                .foregroundColor(.appText.opacity(0.35))
             Text(status.summary)
                 .font(.system(size: 10, weight: .regular, design: .monospaced))
-                .foregroundColor(.white.opacity(0.6))
+                .foregroundColor(.appText.opacity(0.6))
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -263,11 +263,11 @@ struct JITStatusSheet: View {
                 Button(action: openStikDebug) {
                     Label("Enable JIT in StikDebug", systemImage: "arrow.up.forward.app")
                         .font(.system(size: 12, weight: .bold, design: .rounded))
-                        .foregroundColor(.white)
+                        .foregroundColor(.appText)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 12)
-                        .background(Capsule().fill(Color.white.opacity(0.08)))
-                        .overlay(Capsule().stroke(Color.white.opacity(0.12), lineWidth: 0.7))
+                        .background(Capsule().fill(Color.appFill(0.08)))
+                        .overlay(Capsule().stroke(Color.appStroke, lineWidth: 0.7))
                 }
                 .buttonStyle(PlainButtonStyle())
             }
@@ -276,20 +276,20 @@ struct JITStatusSheet: View {
                 Button(action: copyReport) {
                     Label(copied ? "Copied" : "Copy report", systemImage: copied ? "checkmark" : "doc.on.doc")
                         .font(.system(size: 11, weight: .semibold, design: .rounded))
-                        .foregroundColor(.white.opacity(0.75))
+                        .foregroundColor(.appText.opacity(0.75))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 10)
-                        .background(Capsule().fill(Color.white.opacity(0.06)))
+                        .background(Capsule().fill(Color.appFill(0.06)))
                 }
                 .buttonStyle(PlainButtonStyle())
 
                 Button(action: openStikDebugPage) {
                     Label("StikDebug", systemImage: "safari")
                         .font(.system(size: 11, weight: .semibold, design: .rounded))
-                        .foregroundColor(.white.opacity(0.75))
+                        .foregroundColor(.appText.opacity(0.75))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 10)
-                        .background(Capsule().fill(Color.white.opacity(0.06)))
+                        .background(Capsule().fill(Color.appFill(0.06)))
                 }
                 .buttonStyle(PlainButtonStyle())
             }
@@ -302,7 +302,7 @@ struct JITStatusSheet: View {
         HStack(alignment: .top, spacing: 10) {
             Text(title)
                 .font(.system(size: 12, weight: .medium, design: .rounded))
-                .foregroundColor(.white.opacity(0.75))
+                .foregroundColor(.appText.opacity(0.75))
             Spacer(minLength: 6)
             Text(value)
                 .font(.system(size: 11, weight: .semibold, design: .rounded))
