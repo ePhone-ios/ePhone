@@ -165,17 +165,28 @@ print("Seeded", len(phones), "sample phones in", root)
 PY
 
 # Takes one screenshot of the app. -ephone-screenshot-screen tells the
-# app which screen to show: library, tiles, setup or settings.
+# app which screen to show: library, tiles, setup or settings. The app
+# writes a ready file in Documents when that screen is on display, so a
+# slow cold launch never takes the picture too early.
 capture_screen() {
   local screen="$1"
   local file="$2"
-  local delay="$3"
+  local ready="$DATA/Documents/ephone-screenshot-ready.txt"
   echo "== Screenshot: $screen -> $file =="
   xcrun simctl terminate "$UDID" "$BUNDLE_ID" >/dev/null 2>&1 || true
+  rm -f "$ready"
   xcrun simctl launch "$UDID" "$BUNDLE_ID" \
     -ephone-screenshot YES \
     -ephone-screenshot-screen "$screen" 2>&1 | tee -a "$BUILD_LOG"
-  sleep "$delay"
+  local waited=0
+  while [ ! -f "$ready" ] && [ "$waited" -lt 45 ]; do
+    sleep 1
+    waited=$((waited + 1))
+  done
+  if [ ! -f "$ready" ]; then
+    echo "warning: the app did not report the $screen screen ready after ${waited}s; taking the screenshot anyway." | tee -a "$BUILD_LOG" >&2
+  fi
+  sleep 2
   xcrun simctl io "$UDID" screenshot "$OUT/$file" 2>&1 | tee -a "$BUILD_LOG"
   if [ ! -s "$OUT/$file" ]; then
     echo "The screenshot $file was not written." >&2
@@ -184,10 +195,10 @@ capture_screen() {
 }
 
 echo "== Launch ePhone and take the screenshots =="
-capture_screen library app-library.png 6
-capture_screen tiles app-tiles.png 8
-capture_screen setup app-setup.png 9
-capture_screen settings app-settings.png 6
+capture_screen library app-library.png
+capture_screen tiles app-tiles.png
+capture_screen setup app-setup.png
+capture_screen settings app-settings.png
 
 # Keep a short simulator log next to the screenshots for failures.
 xcrun simctl spawn "$UDID" log show --last 3m --style compact \

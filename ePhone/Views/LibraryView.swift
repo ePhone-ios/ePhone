@@ -122,11 +122,19 @@ struct HomeLibraryView: View {
             store.applyRecommendedRAMOnce()
             refreshRuntimeState()
             // The screenshot job can open the brand tiles or one tile's
-            // setup screen by itself. The short delay lets the Library
-            // appear first so the sheet presents cleanly.
-            if isScreenshotRun && (ScreenshotMode.screen == "tiles" || ScreenshotMode.screen == "setup") {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                    activeSheet = .create
+            // setup screen by itself, and tells the capture script when
+            // the Library is ready. The short delay lets the Library
+            // appear first so sheets present cleanly.
+            if isScreenshotRun {
+                switch ScreenshotMode.screen {
+                case "tiles", "setup":
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                        activeSheet = .create
+                    }
+                default:
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+                        ScreenshotMode.markReady()
+                    }
                 }
             }
         }

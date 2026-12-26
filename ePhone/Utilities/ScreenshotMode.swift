@@ -26,4 +26,18 @@ enum ScreenshotMode {
         }
         return "library"
     }
+
+    /// File the app writes in Documents when the requested screen is on
+    /// display. The capture script waits for it before the screenshot, so
+    /// a slow first launch never takes a picture too early.
+    static var readyFlagURL: URL? {
+        FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first?
+            .appendingPathComponent("ephone-screenshot-ready.txt")
+    }
+
+    /// Tells the capture script that the screen is ready.
+    static func markReady() {
+        guard isActive, let url = readyFlagURL else { return }
+        try? Data("ready".utf8).write(to: url)
+    }
 }

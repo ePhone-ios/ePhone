@@ -51,11 +51,18 @@ struct CreatePhoneSheetView: View {
         .preferredColorScheme(.dark)
         .onAppear {
             freeBytes = AppPaths.freeSpaceBytes()
-            // The screenshot job can open one tile's setup screen (Xubit,
-            // the first tile) after the chooser has finished sliding in.
-            if ScreenshotMode.screen == "setup" {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
-                    setupBrand = .quantumOS
+            // The screenshot job can mark the tiles ready, or open one
+            // tile's setup screen (Xubit, the first tile) after the
+            // chooser has finished sliding in.
+            if ScreenshotMode.isActive {
+                if ScreenshotMode.screen == "setup" {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+                        setupBrand = .quantumOS
+                    }
+                } else if ScreenshotMode.screen == "tiles" {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+                        ScreenshotMode.markReady()
+                    }
                 }
             }
         }

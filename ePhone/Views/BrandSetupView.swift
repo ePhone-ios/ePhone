@@ -78,6 +78,7 @@ struct BrandSetupView: View {
 
     var body: some View {
         NavigationView {
+            ScrollViewReader { proxy in
             List {
                 Section {
                     if isImportedLinux {
@@ -128,6 +129,7 @@ struct BrandSetupView: View {
                     .buttonStyle(.borderedProminent)
                     .tint(accent)
                     .disabled(provisioner.isBusy || provisioner.phase == .completed)
+                    .id("screenshot-download")
 
                     Button(action: { activeSheet = .picker }) {
                         Label("Import a file…", systemImage: "square.and.arrow.down")
@@ -168,6 +170,19 @@ struct BrandSetupView: View {
                         presentationMode.wrappedValue.dismiss()
                     }
                 }
+            }
+            .onAppear {
+                // The CI setup picture scrolls to the Firmware section so
+                // the Download button is on screen, then reports ready.
+                if ScreenshotMode.isActive && ScreenshotMode.screen == "setup" {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+                        proxy.scrollTo("screenshot-download", anchor: .center)
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
+                            ScreenshotMode.markReady()
+                        }
+                    }
+                }
+            }
             }
         }
         .navigationViewStyle(StackNavigationViewStyle())

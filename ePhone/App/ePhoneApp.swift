@@ -27,9 +27,9 @@ struct EPhoneApp: App {
 struct RootTabView: View {
     @ObservedObject var store: LibraryStore
     @StateObject private var updateChecker = UpdateChecker()
-    /// 0 is Library, 1 is Settings. The screenshot job can open Settings
-    /// straight away with -ephone-screenshot-screen settings.
-    @State private var selectedTab = ScreenshotMode.screen == "settings" ? 1 : 0
+    /// 0 is Library, 1 is Settings. The screenshot job switches to Settings
+    /// shortly after launch with -ephone-screenshot-screen settings.
+    @State private var selectedTab = 0
 
     var body: some View {
         TabView(selection: $selectedTab) {
@@ -46,6 +46,13 @@ struct RootTabView: View {
         }
         .onAppear {
             updateChecker.checkForUpdates()
+            // The screenshot job opens Settings through the normal tab
+            // switch, a moment after the first screen is up.
+            if ScreenshotMode.screen == "settings" {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) {
+                    selectedTab = 1
+                }
+            }
         }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
             updateChecker.checkForUpdates()

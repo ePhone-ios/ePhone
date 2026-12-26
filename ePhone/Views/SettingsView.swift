@@ -46,7 +46,16 @@ struct SettingsView: View {
             }
             .listStyle(.insetGrouped)
             .navigationTitle("Settings")
-            .onAppear { refresh() }
+            .onAppear {
+                refresh()
+                // The screenshot job takes the picture once Settings is on
+                // screen.
+                if isScreenshotRun {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                        ScreenshotMode.markReady()
+                    }
+                }
+            }
             .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
                 refresh()
             }
