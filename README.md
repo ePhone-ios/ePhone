@@ -28,11 +28,15 @@ There are 16 tiles: Xubit, iPhone, Android, Linux, Xiaomi, Samsung, OnePlus, OPP
 
 ## Screenshots
 
-| ePhone Library | Xubit home | Windows 10 Mobile Start | Ubuntu Touch |
+| ePhone Library | New ePhone tiles | Xubit setup | Settings |
 | --- | --- | --- | --- |
-| <img src="docs/assets/app-library.png" alt="ePhone Library screen with four phones" width="230"> | <img src="docs/assets/quantumos-home.png" alt="Xubit home screen" width="230"> | <img src="docs/assets/windows-10-mobile-start.png" alt="Windows 10 Mobile Start screen" width="230"> | <img src="docs/assets/ubuntu-touch.png" alt="Ubuntu Touch app list" width="230"> |
+| <img src="docs/assets/app-library.png" alt="ePhone Library screen with four phones" width="200"> | <img src="docs/assets/app-tiles.png" alt="New ePhone screen with all 16 brand tiles" width="200"> | <img src="docs/assets/app-setup.png" alt="Xubit setup screen with the Download button" width="200"> | <img src="docs/assets/app-settings.png" alt="ePhone Settings screen with the Sound switch" width="200"> |
 
-The ePhone Library picture is a real screenshot of the app, taken from an iOS Simulator run in CI. The Xubit picture is a real capture of the QuantumOS home screen running in QEMU. The Windows 10 Mobile Start screen picture is a real screenshot from a Lumia phone on Windows 10 Mobile (credit: Microsoft, from Wikipedia). The Ubuntu Touch picture is a real screenshot of the Ubuntu Touch 24.04 app list (credit: UltrasonicMadness, Wikimedia Commons, GPL-3.0).
+| Xubit home | Windows 10 Mobile Start | Ubuntu Touch |
+| --- | --- | --- |
+| <img src="docs/assets/quantumos-home.png" alt="Xubit home screen" width="260"> | <img src="docs/assets/windows-10-mobile-start.png" alt="Windows 10 Mobile Start screen" width="260"> | <img src="docs/assets/ubuntu-touch.png" alt="Ubuntu Touch app list" width="260"> |
+
+The ePhone Library, New ePhone, Xubit setup and Settings pictures are real screenshots of the app, taken from an iOS Simulator run in CI. The screenshot mode leaves out rows that only reflect the Simulator, such as the missing Simulator engine and the Mac hardware facts. The Xubit picture is a real capture of the QuantumOS home screen running in QEMU. The Windows 10 Mobile Start screen picture is a real screenshot from a Lumia phone on Windows 10 Mobile (credit: Microsoft, from Wikipedia). The Ubuntu Touch picture is a real screenshot of the Ubuntu Touch 24.04 app list (credit: UltrasonicMadness, Wikimedia Commons, GPL-3.0).
 
 There is also a short [demo animation](https://ephone-ios.github.io/ePhone/#demo) in the docs. It is a drawing (a simulation), not a recording of the app.
 
