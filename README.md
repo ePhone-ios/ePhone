@@ -68,6 +68,8 @@ New to ePhone? The [getting started guide](https://ephone-ios.github.io/ePhone/g
 
 Join the [ePhone Discord server](https://discord.gg/W5KYmvntRf) for support, bug reports, feature requests and news about new builds. You can also open an issue on [GitHub](https://github.com/ePhone-ios/ePhone/issues).
 
+ePhone was featured in ryp0.
+
 ## Good to know
 
 - **Space:** totals include the ePhone app (about 386 MB installed). Xubit needs about 1.2 GB, Ubuntu Touch 7.1 GB, LuneOS 2.9 GB, BlackBerry 10 5.0 GB, LineageOS 24 4.0 GB, Windows 10 Mobile 6.2 GB and the GSI presets 10.6 to 22.2 GB. ePhone checks free space before the first download and tells you when to make room. The [space table](https://ephone-ios.github.io/ePhone/data/#space) lists every phone, including Alcatel and Amazon, and what stays on your iPhone.
