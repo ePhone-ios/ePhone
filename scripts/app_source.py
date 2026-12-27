@@ -88,7 +88,7 @@ def build_source(
     version = str(info["CFBundleShortVersionString"]).strip()
     build = str(info["CFBundleVersion"]).strip()
     digest = hashlib.sha256(ipa.read_bytes()).hexdigest()
-    notes = build_notes(build).strip() or f"ePhone {version}, build {build}. Notes: {SITE}/download/"
+    notes = build_notes(version, build).strip() or f"ePhone {version}, build {build}. Notes: {SITE}/download/"
     entry: dict = {
         "version": version,
         "buildVersion": build,

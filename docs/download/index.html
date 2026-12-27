@@ -4,19 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Download ePhone · ePhone Docs</title>
-  <meta name="description" content="Download ePhone 2.2.6 build 73 for iPhone and iPad. Get the IPA, its SHA-256, install steps and what is new, in plain language.">
+  <meta name="description" content="Download ePhone 2.2.6 for iPhone and iPad. Get the IPA, its SHA-256, install steps and what is new, in plain language.">
   <link rel="icon" type="image/png" href="/ePhone/assets/icon.png">
   <link rel="apple-touch-icon" href="/ePhone/assets/icon.png">
   <link rel="stylesheet" href="/ePhone/assets/style.css">
   <meta name="theme-color" content="#06080b">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Download ePhone · ePhone Docs">
-  <meta property="og:description" content="Download ePhone 2.2.6 build 73 for iPhone and iPad. Get the IPA, its SHA-256, install steps and what is new, in plain language.">
+  <meta property="og:description" content="Download ePhone 2.2.6 for iPhone and iPad. Get the IPA, its SHA-256, install steps and what is new, in plain language.">
   <meta property="og:image" content="https://ephone-ios.github.io/ePhone/assets/icon.png">
   <meta property="og:url" content="https://ephone-ios.github.io/ePhone/download/">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Download ePhone · ePhone Docs">
-  <meta name="twitter:description" content="Download ePhone 2.2.6 build 73 for iPhone and iPad. Get the IPA, its SHA-256, install steps and what is new, in plain language.">
+  <meta name="twitter:description" content="Download ePhone 2.2.6 for iPhone and iPad. Get the IPA, its SHA-256, install steps and what is new, in plain language.">
   <link rel="canonical" href="https://ephone-ios.github.io/ePhone/download/">
   <script src="/ePhone/assets/site.js" defer></script>
 </head>
@@ -59,20 +59,20 @@
     <a href="/ePhone/build/">Build from source</a>
     <a href="/ePhone/credits/">Credits and licenses</a>
     <a href="https://github.com/ePhone-ios/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v2.2.6 · build 73<br>iOS 15.0 or later</div>
+    <div class="side-meta">v2.2.6<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
   <main class="content" id="content">
 <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/ePhone/">Docs</a><span class="sep">/</span><span>Download</span></nav>
     <h1>Download ePhone</h1>
-    <p class="lead">Version 2.2.6, build 73. The free IPA for iPhone and iPad, with the app and the emulator engines inside.</p>
+    <p class="lead">Version 2.2.6. The free IPA for iPhone and iPad, with the app and the emulator engines inside.</p>
 
     <div class="download-card">
       <img class="dl-icon" src="/ePhone/assets/icon.png" alt="ePhone app icon">
       <div class="dl-main">
         <h3>ePhone 2.2.6</h3>
-        <p class="dl-sub">Ad-hoc IPA for iPhone and iPad. Build 73.</p>
+        <p class="dl-sub">Ad-hoc IPA for iPhone and iPad.</p>
         <div class="dl-meta"><span>iOS 15.0+</span><span>·</span><span>63.2 MB</span><span>·</span><span>arm64</span></div>
         <div class="sha"><span class="sha-label">SHA-256</span><code id="sha-value">ee7ef8e3be1b3159e2c7a7dc0fd055bbebe95597d4494f4952b367cb77743a8d</code><button type="button" data-copy="#sha-value">copy</button></div>
       </div>
@@ -89,8 +89,8 @@
 
     <p>Using AltStore or SideStore? Add the <a href="/ePhone/installation/#source">ePhone source</a> in your tool to install ePhone and get new builds without the manual download.</p>
 
-    <h2 id="new">What is new in build 73</h2>
-    <p>Build 73 adds full-screen emulation, guest sound, clipboard tools, zip phone backups with a Shared folder, a new-build notice and an appearance choice. It also fixes bugs found in a full review of the app: it makes phone data safer, makes Cancel work during unpacking, fixes Clone, the phone bezel and the setup screens, and adds a link to the ePhone Discord server.</p>
+    <h2 id="new">What is new in 2.2.6</h2>
+    <p>Version 2.2.6 adds full-screen emulation, guest sound, clipboard tools, zip phone backups with a Shared folder, a new-build notice and an appearance choice. It also fixes bugs found in a full review of the app: it makes phone data safer, makes Cancel work during unpacking, fixes Clone, the phone bezel and the setup screens, and adds a link to the ePhone Discord server.</p>
     <ul>
       <li><strong>Full-screen emulation.</strong> Turn on <strong>Settings → Emulation → Full-screen emulation</strong>, or tap <strong>Turn on full-screen</strong> in the three-dot menu of a running phone, to run it without its frame, like UTM: only the screen fills the display and the status bar hides. A small <strong>Controls</strong> button at the top shows the emulator controls when you need them, and a tap on the screen hides them again. It works for every phone, including the iPhone tile, and applies right away.</li>
       <li><strong>Community.</strong> The Library and Settings screens link to the <a href="https://discord.gg/W5KYmvntRf">ePhone Discord server</a> for support, bug reports, feature requests and update news.</li>
@@ -148,36 +148,6 @@
     <pre><code>shasum -a 256 ePhone-2.2.6-adhoc.ipa
 # ee7ef8e3be1b3159e2c7a7dc0fd055bbebe95597d4494f4952b367cb77743a8d</code></pre>
     <p>The file is 63,169,606 bytes. On Windows you can use <code>certutil -hashfile ePhone-2.2.6-adhoc.ipa SHA256</code>.</p>
-
-    <h2 id="record">Earlier versions</h2>
-    <p>Main changes from older builds. Full history: <a href="https://github.com/ePhone-ios/ePhone/commits/main">GitHub</a>. Every build with its IPA is on <a href="https://github.com/ePhone-ios/ePhone/releases">GitHub Releases</a>.</p>
-    <ul>
-      <li><strong>Build 72:</strong> Alcatel and Amazon boot on the ARM engine, every tile has a Guest RAM slider, Cancel stops setup checks and copies, Clone runs in the background, and library, emulator, iPhone and GSI fixes from a full review.</li>
-      <li><strong>Build 71:</strong> setup cancel returns to the ready screen, local imports remove their temporary copy, reopening a phone waits for the previous engine to stop, Restart works from every state, closed screens no longer boot or download later, phone rows show a real last-screen thumbnail, core import checks the architecture and refreshes JIT detection, archive and boot image parsing handle edge cases, and Optimise all phones skips the iPhone 3G.</li>
-      <li><strong>Build 70:</strong> every brand tile opens the same full-screen setup screen as the iPhone tile, with a Guest RAM slider and one-tap download or file import.</li>
-      <li><strong>Build 69:</strong> refreshed the README, the docs and the wording inside the app, with plain preset names and notes and the S5LBox engine kept built into the app.</li>
-      <li><strong>Build 68:</strong> real iPhone OS 3.1.3 on the iPhone tile with the bundled S5LBox engine, bug fixes and a docs rewrite.</li>
-      <li><strong>Build 67:</strong> native SwiftUI home screen with a Library and Settings tab bar, grouped phone list, Settings panel (this iPhone, RAM tuning, JIT and signing, core, storage, credits) and a Home button in the emulator top bar.</li>
-      <li><strong>Build 66:</strong> whole-app stability fixes: safer ZIP and tar.gz unpacking, clearer firmware install errors, display restart after switching back, download and GSI race fixes, better core and x86 BIOS checks, and path boundary checks.</li>
-      <li><strong>Build 65:</strong> the Linux, Palm and BlackBerry tiles boot on the x86 core, local BlackBerry simulator ZIP and <code>.vmdk</code> files work, the Create screen text follows the selected file or link, and the LuneOS boot notes are more exact.</li>
-      <li><strong>Build 64:</strong> the Linux, Palm and BlackBerry tiles boot on the x86 core: the Linux preset downloads a hosted Ubuntu Touch x86-64 image, Palm unpacks the official LuneOS emulator disk, and BlackBerry unpacks the simulator disk from its installer; imported Linux disks stay arm64 UEFI disks.</li>
-      <li><strong>Build 63:</strong> fixes the last old brand name inside the Xubit download and updates its checksum.</li>
-      <li><strong>Build 62:</strong> Compuxter renamed to Xubit in the app and docs, total free-space figures for every phone with the app included, and the Xubit free-space check now counts the unpacked kernel, initrd and 512 MB disk.</li>
-      <li><strong>Build 61:</strong> SourceForge presets stream from the download host, Linux imports boot through UEFI again, compressed Linux downloads keep their full suffix, and the old Linux phone scripts are removed.</li>
-      <li><strong>Build 60:</strong> direct SourceForge downloads, Linux imports routed through UEFI, the old Linux phone scripts removed, and the README and docs rewritten.</li>
-      <li><strong>Build 59:</strong> one working preset per tile, the Amazon Fire OS 8 download, Ubuntu Touch as the only Linux preset, and <code>/download</code> links recognized as direct files.</li>
-      <li><strong>Build 57:</strong> free-space check for one-tap setup, clear “Not enough free space” errors, streaming gzip unpack for LuneOS, and fresh engine copies in the temporary folder so booting without JIT has no 3-boot limit.</li>
-      <li><strong>Build 56:</strong> optional JIT engine for ARM and x86, a JIT panel with StikDebug help, and spare engine copies for repeat boots.</li>
-      <li><strong>Build 53:</strong> safer boots, cleaner downloads, better error messages, real Android Home key and several crash fixes.</li>
-      <li><strong>Build 52:</strong> QuantumOS v2 (no Linux wording on screen), one-time RAM tuning, spare engine copies so you can boot more than once per app launch, and failed downloads now clean up after themselves.</li>
-      <li><strong>Build 50:</strong> the <strong>My iPhone</strong> panel checks your device and recommends RAM and CPU cores for each phone. <strong>Optimise all phones</strong> applies it in one tap.</li>
-      <li><strong>Build 48:</strong> a one-tap Linux preset (removed in build 59), plus a RAM button on every phone card.</li>
-      <li><strong>Build 45:</strong> six new tiles: Palm (webOS), OPPO (ColorOS), Tecno (HiOS), Infinix (XOS), Alcatel (Firefox OS) and BlackBerry (BlackBerry 10).</li>
-      <li><strong>Build 42:</strong> the Windows 10 Mobile 14393 x86 preset and the x86 engine.</li>
-      <li><strong>Build 41:</strong> QuantumOS 1.0 on the Xubit tile, with its own kernel, shell, apps and local store.</li>
-      <li><strong>Build 29:</strong> the first one-tap LineageOS 24 phone on the Pixel tile.</li>
-      <li><strong>Build 21 was withdrawn</strong> because it included a copied third-party app. Do not use it.</li>
-    </ul>
 
     <div class="pager">
       <a href="/ePhone/installation/">

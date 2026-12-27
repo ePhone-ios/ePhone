@@ -433,6 +433,49 @@
     }
   });
 
+  /* ------------------------------------------------------------- GitHub stars and forks */
+
+  const repoStats = document.querySelector("[data-repo-stats]");
+  if (repoStats) {
+    const repo = repoStats.getAttribute("data-repo-stats");
+    const counters = {
+      stars: repoStats.querySelector('[data-repo-stat="stars"]'),
+      forks: repoStats.querySelector('[data-repo-stat="forks"]'),
+    };
+    const formatCount = (value) =>
+      typeof value === "number" && Number.isFinite(value) ? value.toLocaleString("en-US") : "";
+
+    const refreshRepoStats = () => {
+      if (document.hidden || !repo) {
+        return;
+      }
+      fetch("https://api.github.com/repos/" + repo, {
+        headers: { Accept: "application/vnd.github+json" },
+        cache: "no-store",
+      })
+        .then((response) => (response.ok ? response.json() : null))
+        .then((data) => {
+          if (!data) {
+            return;
+          }
+          const values = { stars: data.stargazers_count, forks: data.forks_count };
+          Object.keys(counters).forEach((key) => {
+            const text = formatCount(values[key]);
+            if (text && counters[key]) {
+              counters[key].textContent = text;
+            }
+          });
+        })
+        .catch(() => {
+          /* Keep the last shown counts when GitHub cannot be reached. */
+        });
+    };
+
+    refreshRepoStats();
+    window.setInterval(refreshRepoStats, 120000);
+    document.addEventListener("visibilitychange", refreshRepoStats);
+  }
+
   /* ------------------------------------------------------------- external links */
 
   document.querySelectorAll('a[href^="http"]').forEach((link) => {

@@ -68,6 +68,8 @@ New to ePhone? The [getting started guide](https://ephone-ios.github.io/ePhone/g
 
 Join the [ePhone Discord server](https://discord.gg/W5KYmvntRf) for support, bug reports, feature requests and news about new builds. You can also open an issue on [GitHub](https://github.com/ePhone-ios/ePhone/issues).
 
+If ePhone helps you, the easiest way to support the project is to [star the repository on GitHub](https://github.com/ePhone-ios/ePhone).
+
 ePhone was featured in ryp0.
 
 ## Good to know

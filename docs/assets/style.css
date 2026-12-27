@@ -390,12 +390,12 @@ button { font: inherit; }
 .page-meta .dot { opacity: 0.4; }
 .page-meta code { font-size: 10.5px; }
 
-.content a:not(.btn):not(.card):not(.download-card):not(.tile) {
+.content a:not(.btn):not(.card):not(.download-card):not(.tile):not(.repo-stat) {
   text-decoration: underline;
   text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent);
   text-underline-offset: 3px;
 }
-.content a:not(.btn):not(.card):not(.download-card):not(.tile):hover {
+.content a:not(.btn):not(.card):not(.download-card):not(.tile):not(.repo-stat):hover {
   text-decoration-color: var(--accent);
 }
 
@@ -422,6 +422,27 @@ button { font: inherit; }
 .pill.info { color: var(--info); border-color: rgba(114, 183, 255, 0.3); background: var(--info-soft); }
 .pill.bad { color: var(--danger); border-color: rgba(255, 123, 123, 0.3); background: var(--danger-soft); }
 .pill.plain::before { display: none; }
+
+.repo-stats { display: flex; flex-wrap: wrap; gap: 10px; margin: 2px 0 22px; }
+.content a.repo-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  line-height: 1.2;
+  text-decoration: none;
+  transition: border-color 0.15s, color 0.15s;
+}
+.content a.repo-stat:hover { border-color: var(--accent); color: var(--text); text-decoration: none; }
+.content a.repo-stat svg { flex: none; color: var(--accent); }
+.content a.repo-stat .repo-stat-value { color: var(--text); font-weight: 700; }
+.content a.repo-stat .repo-stat-label { font-size: 9.5px; letter-spacing: 0.06em; text-transform: uppercase; }
 
 .eyebrow {
   display: inline-flex;

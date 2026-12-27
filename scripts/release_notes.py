@@ -7,8 +7,8 @@ Usage:
       [--commit <sha>] [--run-url <url>]
 
 The version and build number come from Payload/ePhone.app/Info.plist inside
-the IPA. The build notes come from docs/download/index.html when that page has
-a "What is new in build N" section for this build. Values passed with
+the IPA. The release notes come from docs/download/index.html when that page
+has a "What is new in V" section for this version. Values passed with
 --github-output are written as key=value lines for the workflow.
 """
 
@@ -107,12 +107,21 @@ def read_ipa(path: Path) -> tuple[str, str]:
     return version, build
 
 
-def build_notes(build: str) -> str:
+def build_notes(version: str, build: str) -> str:
     if not DOWNLOAD_PAGE.exists():
         return ""
     page = DOWNLOAD_PAGE.read_text(encoding="utf-8")
-    heading = f'<h2 id="new">What is new in build {build}</h2>'
-    start = page.find(heading)
+    headings = (
+        f'<h2 id="new">What is new in {version}</h2>',
+        f'<h2 id="new">What is new in build {build}</h2>',
+    )
+    heading = ""
+    start = -1
+    for candidate in headings:
+        start = page.find(candidate)
+        if start >= 0:
+            heading = candidate
+            break
     if start < 0:
         return ""
     tail = page[start + len(heading):]
@@ -146,7 +155,7 @@ def release_body(
         "",
     ]
     if notes:
-        lines += [f"## What is new in build {build}", "", notes, ""]
+        lines += [f"## What is new in {version}", "", notes, ""]
     else:
         lines += [
             "## What is new",
@@ -188,7 +197,7 @@ def main() -> int:
     asset = f"ePhone-{version}-adhoc.ipa"
     tag = f"v{version}-build.{build}"
     title = f"ePhone {version} (build {build})"
-    notes = build_notes(build)
+    notes = build_notes(version, build)
     body = release_body(
         version, build, asset, size, digest, notes, args.commit, args.run_url
     )
