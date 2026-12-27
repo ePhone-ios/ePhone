@@ -177,7 +177,19 @@ final class UpdateChecker: ObservableObject {
 
     /// Strips common Markdown and returns the first sentence, limited in length.
     private static func firstSentence(of notes: String) -> String? {
-        var text = notes
+        // Skip Markdown headings, code fences and the signing boilerplate
+        // before the Markdown stripping, so the fallback notice shows the
+        // release notes instead of a heading or a signing note.
+        let skippedPrefixes = ["#", "```", "ad-hoc signed ipa", "sha-256", "sha256"]
+        let contentLines = notes.components(separatedBy: .newlines)
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { line in
+                guard !line.isEmpty else { return false }
+                let lower = line.lowercased()
+                return !skippedPrefixes.contains(where: { lower.hasPrefix($0) })
+            }
+        guard !contentLines.isEmpty else { return nil }
+        var text = contentLines.joined(separator: " ")
         // Markdown links [title](url) become their title.
         if let linkRegex = try? NSRegularExpression(pattern: "\\[([^\\]]+)\\]\\([^)]*\\)") {
             let range = NSRange(text.startIndex..., in: text)

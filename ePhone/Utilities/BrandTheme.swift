@@ -178,26 +178,82 @@ struct BezelPressButton<Label: View>: View {
         label()
             .contentShape(Rectangle())
             .scaleEffect(isPressed ? 0.96 : 1.0)
-            .gesture(
-                DragGesture(minimumDistance: 0)
-                    .onChanged { _ in
-                        if !isPressed {
-                            isPressed = true
-                            actionDown()
-                        }
-                    }
-                    .onEnded { _ in
+            .overlay(
+                BezelPressCapture(
+                    onDown: {
+                        isPressed = true
+                        actionDown()
+                    },
+                    onUp: {
                         isPressed = false
                         actionUp()
                     }
+                )
             )
             .onDisappear {
-                // A cancelled gesture never sends onEnded. Release the key so
-                // it cannot stay down after the view goes away.
+                // The view can leave the screen while the button is held.
+                // Send a release so the guest key cannot stay down.
                 if isPressed {
                     isPressed = false
                     actionUp()
                 }
             }
+    }
+}
+
+/// A transparent UIKit control that reports the exact press start and every
+/// press end, including a touch that the system cancels (Control Center, a
+/// call banner or a competing system gesture). A SwiftUI DragGesture skips
+/// onEnded in those cases, which left guest keys held down.
+private struct BezelPressCapture: UIViewRepresentable {
+    let onDown: () -> Void
+    let onUp: () -> Void
+
+    func makeUIView(context: Context) -> BezelPressControl {
+        let control = BezelPressControl()
+        control.backgroundColor = .clear
+        control.isOpaque = false
+        control.isUserInteractionEnabled = true
+        control.onDown = onDown
+        control.onUp = onUp
+        return control
+    }
+
+    func updateUIView(_ uiView: BezelPressControl, context: Context) {
+        uiView.onDown = onDown
+        uiView.onUp = onUp
+    }
+}
+
+private final class BezelPressControl: UIControl {
+    var onDown: (() -> Void)?
+    var onUp: (() -> Void)?
+    private var isDown = false
+
+    override func beginTracking(_ touch: UITouch, with event: UIEvent?) -> Bool {
+        if !isDown {
+            isDown = true
+            onDown?()
+        }
+        return true
+    }
+
+    override func endTracking(_ touch: UITouch?, with event: UIEvent?) {
+        release()
+    }
+
+    override func cancelTracking(with event: UIEvent?) {
+        release()
+    }
+
+    private func release() {
+        if isDown {
+            isDown = false
+            onUp?()
+        }
+    }
+
+    deinit {
+        if isDown { onUp?() }
     }
 }

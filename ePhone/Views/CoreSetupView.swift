@@ -28,6 +28,8 @@ struct CoreSetupSheet: View {
     @State private var message: String?
     @State private var messageIsError = false
     @State private var isTesting = false
+    @State private var isImporting = false
+    @State private var isShowing = true
 
     init(brand: PhoneBrand, architecture: PhoneArchitecture? = nil, onCoreLoaded: (() -> Void)? = nil) {
         self.brand = brand
@@ -63,19 +65,19 @@ struct CoreSetupSheet: View {
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button("Done") { presentationMode.wrappedValue.dismiss() }
-                        .disabled(isTesting)
+                        .disabled(isTesting || isImporting)
                 }
             }
         }
         .navigationViewStyle(StackNavigationViewStyle())
         .appAppearance()
-        .interactiveDismissDisabled(isTesting)
+        .interactiveDismissDisabled(isTesting || isImporting)
         .sheet(item: $activeSheet) { sheet in
             switch sheet {
             case .picker:
                 DocumentPicker(onPick: { url in
                     activeSheet = nil
-                    importCore(url)
+                    startImport(url)
                 }, onCancel: {
                     activeSheet = nil
                 })
@@ -84,6 +86,7 @@ struct CoreSetupSheet: View {
             }
         }
         .onAppear { refresh() }
+        .onDisappear { isShowing = false }
     }
 
     // MARK: - Header
@@ -233,7 +236,7 @@ struct CoreSetupSheet: View {
                     .background(Capsule().fill(Color.orange.opacity(isTesting ? 0.5 : 0.9)))
             }
             .buttonStyle(PlainButtonStyle())
-            .disabled(isTesting)
+            .disabled(isTesting || isImporting)
 
             Button(action: { activeSheet = .picker }) {
                 Label("Add a core file (TrollStore only)", systemImage: "square.and.arrow.down")
@@ -245,7 +248,7 @@ struct CoreSetupSheet: View {
                     .overlay(Capsule().stroke(Color.appStroke, lineWidth: 0.7))
             }
             .buttonStyle(PlainButtonStyle())
-            .disabled(isTesting)
+            .disabled(isTesting || isImporting)
 
             HStack(spacing: 9) {
                 Button(action: { refresh(); message = nil }) {
@@ -332,27 +335,43 @@ struct CoreSetupSheet: View {
         report = QEMUCoreSupport.report(for: brand, architecture: architecture)
     }
 
-    private func importCore(_ url: URL) {
-        do {
-            let destination = try QEMUCoreSupport.importCore(from: url, for: brand, architecture: architecture)
-            let refreshed = QEMUCoreSupport.report(for: brand, architecture: architecture)
-            report = refreshed
-            if refreshed.isFileFound {
-                message = "Added \(destination.lastPathComponent) to ePhone/cores. Boot loads it."
-                messageIsError = false
-                onCoreLoaded?()
-            } else {
-                message = "Added \(destination.lastPathComponent), but ePhone cannot use it right now. Expected \(refreshed.expectedFileName) or \(refreshed.fallbackFileName)."
-                messageIsError = true
+    /// Copies the picked core on a background queue so the sheet and the
+    /// main thread stay responsive while a large dylib is written.
+    private func startImport(_ url: URL) {
+        guard !isImporting, !isTesting else { return }
+        isImporting = true
+        message = "Adding the core file..."
+        messageIsError = false
+        let brand = self.brand
+        let architecture = self.architecture
+        DispatchQueue.global(qos: .userInitiated).async {
+            let result: Result<URL, Error> = Result {
+                try QEMUCoreSupport.importCore(from: url, for: brand, architecture: architecture)
             }
-        } catch {
-            message = error.localizedDescription
-            messageIsError = true
+            DispatchQueue.main.async {
+                isImporting = false
+                switch result {
+                case .success(let destination):
+                    let refreshed = QEMUCoreSupport.report(for: brand, architecture: architecture)
+                    report = refreshed
+                    if refreshed.isFileFound {
+                        message = "Added \(destination.lastPathComponent) to ePhone/cores. Boot loads it."
+                        messageIsError = false
+                        if isShowing { onCoreLoaded?() }
+                    } else {
+                        message = "Added \(destination.lastPathComponent), but ePhone cannot use it right now. Expected \(refreshed.expectedFileName) or \(refreshed.fallbackFileName)."
+                        messageIsError = true
+                    }
+                case .failure(let error):
+                    message = error.localizedDescription
+                    messageIsError = true
+                }
+            }
         }
     }
 
     private func testCore() {
-        guard !isTesting else { return }
+        guard !isTesting, !isImporting else { return }
         isTesting = true
         message = "Testing the core..."
         messageIsError = false
@@ -369,7 +388,7 @@ struct CoreSetupSheet: View {
                 refresh()
                 if result.success {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-                        onCoreLoaded?()
+                        if isShowing { onCoreLoaded?() }
                     }
                 }
             }

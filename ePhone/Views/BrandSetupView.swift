@@ -156,6 +156,12 @@ struct BrandSetupView: View {
                             .font(.footnote)
                             .foregroundColor(.orange)
                             .fixedSize(horizontal: false, vertical: true)
+                        if saveError != nil, let instance = provisioner.createdInstance,
+                           savedInstanceID != instance.id {
+                            Button(action: { saveProvisioned(instance) }) {
+                                Label("Save the phone again", systemImage: "arrow.clockwise")
+                            }
+                        }
                     } header: {
                         Text("Setup stopped")
                     }
@@ -198,23 +204,12 @@ struct BrandSetupView: View {
             if !provisioner.isBusy {
                 freeBytes = AppPaths.freeSpaceBytes()
             }
+            if phase == .failed || phase == .idle {
+                resetImportDisplay()
+            }
             guard phase == .completed, let instance = provisioner.createdInstance else { return }
             guard savedInstanceID != instance.id else { return }
-            savedInstanceID = instance.id
-            guard store.markProvisioned(instance) else {
-                // The phone files are on disk but instance.json could not be
-                // written. Stay on the screen and show why.
-                saveError = store.lastError ?? "The phone could not be saved. Free some space and try again."
-                return
-            }
-            saveError = nil
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
-                if let onDone = onDone {
-                    onDone()
-                } else {
-                    presentationMode.wrappedValue.dismiss()
-                }
-            }
+            saveProvisioned(instance)
         }
         .alert(item: $spaceWarning) { warning in
             Alert(title: Text(warning.title),
@@ -542,6 +537,37 @@ struct BrandSetupView: View {
         ramMB = DeviceProfile.current().recommendedRAM(for: limits)
         coreInstalled = QEMUCoreSupport.report(for: brand, architecture: setupArchitecture).isFileFound
         freeBytes = AppPaths.freeSpaceBytes()
+    }
+
+    /// Returns the rows and RAM limits to the selected preset after a failed
+    /// or cancelled import, so a stale imported-disk label never stays.
+    private func resetImportDisplay() {
+        guard isLinuxImport else { return }
+        isLinuxImport = false
+        let presetLimits = GuestResources.ramLimits(brand: brand, presetID: preset.id)
+        limits = presetLimits
+        ramMB = DeviceProfile.current().recommendedRAM(for: presetLimits)
+        coreInstalled = QEMUCoreSupport.report(for: brand, architecture: setupArchitecture).isFileFound
+    }
+
+    /// Saves the finished phone to the library, or shows why it failed. The
+    /// retry button in the error section calls this again.
+    private func saveProvisioned(_ instance: VirtualPhoneInstance) {
+        guard store.markProvisioned(instance) else {
+            // The phone files are on disk but instance.json could not be
+            // written. Stay on the screen and show why.
+            saveError = store.lastError ?? "The phone could not be saved. Free some space and try again."
+            return
+        }
+        savedInstanceID = instance.id
+        saveError = nil
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+            if let onDone = onDone {
+                onDone()
+            } else {
+                presentationMode.wrappedValue.dismiss()
+            }
+        }
     }
 
     private func startCreation(localFile: URL?) {

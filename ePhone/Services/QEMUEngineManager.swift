@@ -51,6 +51,13 @@ enum TouchPhase {
     case ended
 }
 
+/// One timestamped line in the boot log. A stable id lets the log sheet keep
+/// the right rows when older lines are dropped.
+struct QEMULogLine: Identifiable {
+    let id = UUID()
+    let text: String
+}
+
 final class QEMUEngineManager: ObservableObject {
 
     enum EngineState: Equatable {
@@ -99,7 +106,7 @@ final class QEMUEngineManager: ObservableObject {
     @Published private(set) var ramUsageMB: Int = SystemMetrics.residentMemoryMB()
     @Published private(set) var displaySize: CGSize
     @Published private(set) var hasFramebuffer = false
-    @Published private(set) var logLines: [String] = []
+    @Published private(set) var logLines: [QEMULogLine] = []
     @Published private(set) var coreReport: QEMUCoreReport
     @Published var isHUDVisible = true
 
@@ -235,12 +242,29 @@ final class QEMUEngineManager: ObservableObject {
     /// same phone again right away can arrive while the old core is shutting
     /// down. A failed wait is still reported after about six seconds.
     private func boot(waitAttempts: Int, token: Int) {
-        guard token == bootRequestToken, !state.isActive else { return }
-        if ephone_qemu_is_running() == 1 {
-            guard waitAttempts < 40 else {
+        guard token == bootRequestToken else { return }
+        // A newer request already owns this screen; only a stop in progress
+        // may be waited for and replaced.
+        if state == .preparing || state == .booting || state == .running { return }
+        if state == .stopping || ephone_qemu_is_running() == 1 {
+            guard waitAttempts < 80 else {
                 let reason = "The previous QEMU machine is still running. Wait for it to stop, or close ePhone completely from the app switcher and open it again."
                 state = .failed(reason)
                 appendLog("Boot blocked: a QEMU machine is still running.")
+                return
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { [weak self] in
+                self?.boot(waitAttempts: waitAttempts + 1, token: token)
+            }
+            return
+        }
+        // A cancelled system image import may still be restoring the old
+        // gsi.img. Wait for it before the manifest and disks are read.
+        if GSIImporter.isBusy(for: instance) {
+            guard waitAttempts < 40 else {
+                let reason = "A system image import is still finishing. Wait a moment and tap Boot again."
+                state = .failed(reason)
+                appendLog("Boot blocked: the system image import is still finishing.")
                 return
             }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { [weak self] in
@@ -379,11 +403,14 @@ final class QEMUEngineManager: ObservableObject {
                 throw EngineError.startFailed(result, String(cString: ephone_qemu_last_error()))
             }
             appendLog("QEMU core started.")
-            // Sound is on when the arguments point QEMU at a WAV file.
-            if let wavPath = audioWavPath {
+            // Sound is on when the arguments point QEMU at a WAV file. A stop
+            // or a newer boot may have arrived while the core was starting;
+            // never start audio for a machine that is already stopping.
+            if let wavPath = audioWavPath, isCurrentBoot(generation) {
                 audioStream.start(wavPath: wavPath)
                 appendLog("Sound is on.")
             } else {
+                audioStream.stop()
                 appendLog("Sound is off.")
             }
 
@@ -470,6 +497,9 @@ final class QEMUEngineManager: ObservableObject {
         controlQueue.async { [weak self] in
             ephone_qemu_stop()
             let stillRunning = ephone_qemu_is_running() == 1
+            // Stop the speakers here, after any audio start that the finishing
+            // preparation queued, so sound can never outlive the machine.
+            self?.audioStream.stop()
             DispatchQueue.main.async {
                 guard let self = self, self.state == .stopping else { return }
                 if stillRunning {
@@ -480,13 +510,16 @@ final class QEMUEngineManager: ObservableObject {
                         guard let self = self, self.state == .stopping else { return }
                         self.fps = 0
                         if ephone_qemu_is_running() == 1 {
+                            self.audioStream.stop()
                             self.state = .failed("The QEMU core did not stop. Close ePhone completely from the app switcher and open it again.")
                             self.appendLog("QEMU did not stop within 11 seconds.")
                         } else {
+                            self.audioStream.stop()
                             self.state = .stopped
                         }
                     }
                 } else {
+                    self.audioStream.stop()
                     self.state = .stopped
                     self.fps = 0
                 }
@@ -860,7 +893,9 @@ final class QEMUEngineManager: ObservableObject {
     private static func makeMonitorPath() -> String? {
         let manager = FileManager.default
         let tmp = NSTemporaryDirectory()
-        if let names = try? manager.contentsOfDirectory(atPath: tmp) {
+        // Never unlink a socket while a QEMU core may be using it. Each boot
+        // removes its own old monitor path right before QEMU binds it.
+        if ephone_qemu_is_running() != 1, let names = try? manager.contentsOfDirectory(atPath: tmp) {
             for name in names where name.hasPrefix("em") && name.hasSuffix(".sock") {
                 try? manager.removeItem(atPath: (tmp as NSString).appendingPathComponent(name))
             }
@@ -1110,7 +1145,7 @@ final class QEMUEngineManager: ObservableObject {
 
         DispatchQueue.main.async { [weak self] in
             guard let self = self else { return }
-            self.logLines.append(line)
+            self.logLines.append(QEMULogLine(text: line))
             if self.logLines.count > 300 {
                 self.logLines.removeFirst(self.logLines.count - 300)
             }
@@ -1119,7 +1154,7 @@ final class QEMUEngineManager: ObservableObject {
 
     /// Text used by the boot log sheet.
     var logText: String {
-        logLines.joined(separator: "\n")
+        logLines.map(\.text).joined(separator: "\n")
     }
 }
 

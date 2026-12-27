@@ -65,8 +65,8 @@ struct SettingsView: View {
                 switch sheet {
                 case .jit:
                     JITStatusSheet(status: jitStatus, coreTarget: coreTarget, onChange: { _ in refresh() })
-                case .core:
-                    CoreSetupSheet(brand: coreTarget.brand, architecture: coreTarget.architecture) {
+                case .core(let brand, let architecture):
+                    CoreSetupSheet(brand: brand, architecture: architecture) {
                         refresh()
                     }
                 case .phoneChecks:
@@ -258,7 +258,11 @@ struct SettingsView: View {
             Button(action: { activeSheet = .jit }) {
                 Label("JIT and signing details", systemImage: "bolt.horizontal")
             }
-            Button(action: { activeSheet = .core }) {
+            Button(action: {
+                let target = QEMUCoreSupport.setupTarget(for: store.instances)
+                coreTarget = target
+                activeSheet = .core(target.brand, target.architecture)
+            }) {
                 Label("Core setup", systemImage: "cpu")
             }
         } header: {
@@ -398,14 +402,14 @@ private struct StorageSummary {
 
 private enum SettingsSheet: Identifiable {
     case jit
-    case core
+    case core(PhoneBrand, PhoneArchitecture)
     case phoneChecks
     case ram(VirtualPhoneInstance)
 
     var id: String {
         switch self {
         case .jit: return "jit"
-        case .core: return "core"
+        case .core(let brand, let architecture): return "core-\(brand.rawValue)-\(architecture.rawValue)"
         case .phoneChecks: return "phoneChecks"
         case .ram(let instance): return "ram-\(instance.id.uuidString)"
         }

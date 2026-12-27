@@ -193,8 +193,8 @@ enum DiskImageFactory {
     // MARK: - Encoding helpers
 
     private static func encodeUInt16(_ value: UInt16) -> Data {
-        var littleEndian = value.littleEndian
-        return Data(bytes: &littleEndian, count: 2)
+        var bigEndian = value.bigEndian
+        return Data(bytes: &bigEndian, count: 2)
     }
 
     private static func encodeUInt64(_ value: UInt64) -> Data {

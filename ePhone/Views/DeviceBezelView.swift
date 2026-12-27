@@ -391,8 +391,8 @@ struct AndroidNavigationBar: View {
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 9)
-            .background(Capsule().fill(Color.black.opacity(0.55)))
-            .overlay(Capsule().stroke(Color.white.opacity(0.12), lineWidth: 0.5))
+            .background(Capsule().fill(Color.black.opacity(0.55)).allowsHitTesting(false))
+            .overlay(Capsule().stroke(Color.white.opacity(0.12), lineWidth: 0.5).allowsHitTesting(false))
         }
     }
 

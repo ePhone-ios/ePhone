@@ -288,12 +288,15 @@ final class QEMUAudioStream {
         }
         let wholeFrames = data.count / bytesPerFrame
         guard wholeFrames > 0 else { return }
-        readOffset += UInt64(wholeFrames * bytesPerFrame)
-        schedule(data: data, frames: wholeFrames, format: format, player: player)
+        let scheduled = schedule(data: data, frames: wholeFrames, format: format, player: player)
+        readOffset += UInt64(scheduled * bytesPerFrame)
     }
 
     /// Converts PCM frames to float buffers and queues them on the player.
-    private func schedule(data: Data, frames: Int, format: AVAudioFormat, player: AVAudioPlayerNode) {
+    /// Queues as many frames as free buffers take and returns that count, so
+    /// the caller advances its file offset only for audio that was queued.
+    @discardableResult
+    private func schedule(data: Data, frames: Int, format: AVAudioFormat, player: AVAudioPlayerNode) -> Int {
         let channelCount = Int(format.channelCount)
         let currentGeneration = generation
         var offset = 0
@@ -301,7 +304,7 @@ final class QEMUAudioStream {
             let chunkFrames = min(Self.maxFramesPerBuffer, frames - offset)
             guard let buffer = AVAudioPCMBuffer(pcmFormat: format,
                                                 frameCapacity: AVAudioFrameCount(chunkFrames)),
-                  let channelData = buffer.floatChannelData else { return }
+                  let channelData = buffer.floatChannelData else { return offset }
             buffer.frameLength = AVAudioFrameCount(chunkFrames)
             let base = offset * bytesPerFrame
             data.withUnsafeBytes { raw in
@@ -340,6 +343,7 @@ final class QEMUAudioStream {
             }
             offset += chunkFrames
         }
+        return offset
     }
 
     // MARK: - Header parser

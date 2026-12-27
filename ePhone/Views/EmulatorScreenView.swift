@@ -46,6 +46,7 @@ struct EmulatorScreenView: View {
         }
         .onAppear {
             isOnScreen = true
+            hasGSI = GSIImporter.hasImage(in: engine.instance)
             engine.boot()
         }
         .onDisappear {
@@ -68,10 +69,10 @@ struct EmulatorScreenView: View {
                 JITStatusSheet(status: engine.jitStatus, onChange: { _ in engine.refreshJITStatus() })
             case .core:
                 CoreSetupSheet(brand: brand, architecture: engine.guestArchitecture) {
-                    activeSheet = nil
+                    if activeSheet == .core { activeSheet = nil }
                     engine.refreshCoreStatus()
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                        if isOnScreen { engine.boot() }
+                        if isOnScreen && !isImportingGSI { engine.boot() }
                     }
                 }
             case .gsiPicker:
@@ -492,6 +493,10 @@ struct EmulatorScreenView: View {
     /// boot shows it in the LineageOS boot menu.
     private func importGSI(_ url: URL) {
         guard !isImportingGSI else { return }
+        guard !GSIImporter.isBusy(for: engine.instance) else {
+            activeAlert = .systemImage("Wait for the previous system image import to finish.")
+            return
+        }
         guard !engine.state.isActive, ephone_qemu_is_running() != 1 else {
             activeAlert = .systemImage("Power off the phone first. Then add the system image.")
             return
@@ -543,6 +548,10 @@ struct EmulatorScreenView: View {
     /// Downloads a GSI from a direct link, then attaches it like a local file.
     private func downloadAndImportGSI(_ link: String) {
         guard !isImportingGSI else { return }
+        guard !GSIImporter.isBusy(for: engine.instance) else {
+            activeAlert = .systemImage("Wait for the previous system image import to finish.")
+            return
+        }
         guard !engine.state.isActive, ephone_qemu_is_running() != 1 else {
             activeAlert = .systemImage("Power off the phone first. Then add the system image.")
             return
@@ -863,8 +872,8 @@ struct BootLogSheet: View {
                                 .font(.system(size: 12, design: .monospaced))
                                 .foregroundColor(.white.opacity(0.4))
                         } else {
-                            ForEach(Array(engine.logLines.indices), id: \.self) { index in
-                                Text(engine.logLines[index])
+                            ForEach(engine.logLines) { line in
+                                Text(line.text)
                                     .font(.system(size: 10, design: .monospaced))
                                     .foregroundColor(.white.opacity(0.75))
                                     .fixedSize(horizontal: false, vertical: true)

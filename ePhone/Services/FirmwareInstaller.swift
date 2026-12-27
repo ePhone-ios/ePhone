@@ -93,7 +93,8 @@ struct FirmwareInstaller {
                                       catalogItem: catalogItem,
                                       directory: directory,
                                       files: allFiles,
-                                      log: log)
+                                      log: log,
+                                      isCancelled: isCancelled)
         case .palm:
             // A LuneOS package (catalogue ZIP or a user file) holds a VMDK.
             // Anything else on the Palm tile stays firmware files.
@@ -135,7 +136,8 @@ struct FirmwareInstaller {
                                       directory: directory,
                                       files: allFiles,
                                       log: log,
-                                      progress: progress)
+                                      progress: progress,
+                                      isCancelled: isCancelled)
         case .amazon:
             return try installAmazon(instance: instance,
                                      catalogItem: catalogItem,
@@ -149,7 +151,8 @@ struct FirmwareInstaller {
                                       catalogItem: catalogItem,
                                       directory: directory,
                                       files: allFiles,
-                                      log: log)
+                                      log: log,
+                                      isCancelled: isCancelled)
         }
     }
 
@@ -259,7 +262,8 @@ struct FirmwareInstaller {
                                        catalogItem: FirmwareCatalogItem?,
                                        directory: URL,
                                        files: [URL],
-                                                                               log: (String) -> Void) throws -> DeviceManifest {
+                                                                               log: (String) -> Void,
+                                       isCancelled: (() -> Bool)? = nil) throws -> DeviceManifest {
         // A ready QEMU Android VM (the LineageOS builds) ships two qcow2 disks
         // and a UEFI variable store instead of a system image and boot.img.
         let hasVMData = files.contains { $0.lastPathComponent.lowercased() == "vdb.qcow2" }
@@ -300,10 +304,12 @@ struct FirmwareInstaller {
             }
         }
 
+        if isCancelled?() == true { throw ArchiveError.cancelled }
         if AndroidSparseImage.isSparse(systemDestination) {
             log("The system image is sparse. Converting it to raw...")
             let rawTemporary = directory.appendingPathComponent("system-raw.img")
-            try AndroidSparseImage.convert(systemDestination, to: rawTemporary)
+            try AndroidSparseImage.convert(systemDestination, to: rawTemporary, isCancelled: isCancelled)
+            if isCancelled?() == true { throw ArchiveError.cancelled }
             try FileManager.default.removeItem(at: systemDestination)
             try FileManager.default.moveItem(at: rawTemporary, to: systemDestination)
             log("Sparse image converted to raw.")
@@ -820,7 +826,8 @@ struct FirmwareInstaller {
                                        directory: URL,
                                        files: [URL],
                                        log: (String) -> Void,
-                                       progress: ((Double, String) -> Void)?) throws -> DeviceManifest {
+                                       progress: ((Double, String) -> Void)?,
+                                       isCancelled: (() -> Bool)? = nil) throws -> DeviceManifest {
         let folder = directory.appendingPathComponent(FirmwareCatalog.alcatelFirefoxOS.plainFolder)
         let candidates = files + ArchiveExtractor.files(in: folder)
         guard let boot = parseBootImage(files: candidates) else {
@@ -832,12 +839,14 @@ struct FirmwareInstaller {
         }
         let systemDestination = directory.appendingPathComponent("system.img")
         progress?(0.1, "Reading boot.img and system.img")
+        if isCancelled?() == true { throw ArchiveError.cancelled }
         try adoptDisk(systemSource, to: systemDestination, log: log)
         if AndroidSparseImage.isSparse(systemDestination) {
             log("The system image is sparse. Converting it to raw...")
             let raw = directory.appendingPathComponent("system-raw.img")
             try? FileManager.default.removeItem(at: raw)
-            try AndroidSparseImage.convert(systemDestination, to: raw)
+            try AndroidSparseImage.convert(systemDestination, to: raw, isCancelled: isCancelled)
+            if isCancelled?() == true { throw ArchiveError.cancelled }
             try FileManager.default.removeItem(at: systemDestination)
             try FileManager.default.moveItem(at: raw, to: systemDestination)
             log("Sparse image converted to raw.")
@@ -950,8 +959,15 @@ struct FirmwareInstaller {
             guard ["new", "zero", "erase"].contains(name), parts.count >= 2 else {
                 throw InstallerError.diskCreationFailed("system.transfer.list uses the unsupported command \"\(name)\".")
             }
-            let numbers = parts[1].split(separator: ",").compactMap { UInt64($0) }
-            guard numbers.count >= 1, numbers.count == Int(numbers[0]) + 1, numbers.count % 2 == 1 else {
+            let tokens = parts[1].split(separator: ",")
+            var numbers: [UInt64] = []
+            for token in tokens {
+                guard let value = UInt64(token) else {
+                    throw InstallerError.diskCreationFailed("system.transfer.list has a damaged block range.")
+                }
+                numbers.append(value)
+            }
+            guard numbers.count >= 1, UInt64(numbers.count - 1) == numbers[0], numbers.count % 2 == 1 else {
                 throw InstallerError.diskCreationFailed("system.transfer.list has a damaged block range.")
             }
             var ranges: [(UInt64, UInt64)] = []
@@ -982,10 +998,20 @@ struct FirmwareInstaller {
         let blockSize: UInt64 = 4096
         var maxEnd: UInt64 = parsed.totalBlocks
         var newBlocks: UInt64 = 0
+        let maxBlocks: UInt64 = 64 * 1024 * 64
         for command in parsed.commands {
             for (begin, end) in command.ranges {
+                guard end <= maxBlocks else {
+                    throw InstallerError.diskCreationFailed("system.transfer.list describes an empty or oversized system image.")
+                }
                 maxEnd = max(maxEnd, end)
-                if command.name == "new" { newBlocks += end - begin }
+                if command.name == "new" {
+                    let (sum, overflow) = newBlocks.addingReportingOverflow(end - begin)
+                    guard !overflow else {
+                        throw InstallerError.diskCreationFailed("system.transfer.list describes an empty or oversized system image.")
+                    }
+                    newBlocks = sum
+                }
             }
         }
         guard newBlocks > 0, maxEnd <= 64 * 1024 * 64 else {
@@ -1081,7 +1107,9 @@ struct FirmwareInstaller {
             "\(systemName) from \(catalogItem?.title ?? instance.brand.displayName). ePhone checks the download checksum before unpacking it.",
             "Everything stays editable: \(folder)/ holds the unpacked system files."
         ]
-        return DeviceManifest(primaryDisk: "\(folder)/\(plain.first?.lastPathComponent ?? "")",
+        let firstName = plain.first?.lastPathComponent ?? ""
+        let primaryDisk = folder.isEmpty ? firstName : "\(folder)/\(firstName)"
+        return DeviceManifest(primaryDisk: primaryDisk,
                               userDataDisk: nil,
                               snapshotDisk: nil,
                               kernel: nil,

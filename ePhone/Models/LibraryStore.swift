@@ -251,6 +251,14 @@ final class LibraryStore: ObservableObject {
     @discardableResult
     func delete(_ instance: VirtualPhoneInstance) -> Bool {
         lastError = nil
+        if cloningSourceIDs.contains(instance.id) {
+            lastError = "The phone is being cloned. Wait for the clone to finish."
+            return false
+        }
+        if backupActivity != nil {
+            lastError = "A backup is running. Wait for it to finish or cancel it."
+            return false
+        }
         do {
             if fileManager.fileExists(atPath: instance.directoryURL.path) {
                 try fileManager.removeItem(at: instance.directoryURL)
@@ -288,19 +296,21 @@ final class LibraryStore: ObservableObject {
         cloningSourceIDs.insert(instance.id)
         let sourceID = instance.id
         let staging = AppPaths.ephonesRoot.appendingPathComponent(".clone-\(newID.uuidString)")
-        let bytes = directorySize(source)
-        let free = AppPaths.freeSpaceBytes()
-        if free > 0, free < bytes + 256 * 1_048_576 {
-            lastError = LibraryStoreError.cannotClone("not enough free space. Free some space and try again.").localizedDescription
-            pendingCloneNames.remove(cloneName)
-            cloningSourceIDs.remove(instance.id)
-            completion?(false)
-            return
-        }
         lastError = nil
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             guard let self = self else { return }
             do {
+                // Size the source and check free space off the main thread so
+                // a large phone never freezes the Library while it is counted.
+                let bytes = self.directorySize(source)
+                let free = AppPaths.freeSpaceBytes()
+                if free > 0, free < bytes + 256 * 1_048_576 {
+                    let message = LibraryStoreError.cannotClone("not enough free space. Free some space and try again.").localizedDescription
+                    DispatchQueue.main.async {
+                        self.finishClone(sourceID: sourceID, copy: nil, name: cloneName, error: message, completion: completion)
+                    }
+                    return
+                }
                 try AppPaths.ensureDirectory(AppPaths.ephonesRoot)
                 try? self.fileManager.removeItem(at: staging)
                 try self.fileManager.copyItem(at: source, to: staging)
@@ -402,6 +412,10 @@ final class LibraryStore: ObservableObject {
                 continue
             }
             let manifest = DeviceManifest.load(from: instance.directoryURL)
+            if manifest?.guestProfile == "plainfiles" {
+                summary.skipped += 1
+                continue
+            }
             let limits = GuestResources.ramLimits(brand: instance.brand,
                                                   manifest: manifest,
                                                   gsiAttached: GSIImporter.isGSIPhone(instance))
@@ -585,8 +599,14 @@ final class LibraryStore: ObservableObject {
                     let name = self.uniqueName(for: imported.name)
                     if name != imported.name {
                         finished.name = name
-                        try? JSONEncoder().encode(finished).write(to: finished.directoryURL.appendingPathComponent("instance.json"),
-                                                                 options: .atomic)
+                        do {
+                            try JSONEncoder().encode(finished).write(to: finished.directoryURL.appendingPathComponent("instance.json"),
+                                                                    options: .atomic)
+                        } catch {
+                            // The name could not be written. Keep the result in
+                            // step with the name that reload() reads from disk.
+                            finished.name = imported.name
+                        }
                     }
                     self.reload()
                     completion(.success(finished))

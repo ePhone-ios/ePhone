@@ -187,6 +187,12 @@ final class IPhoneEngineManager: ObservableObject {
         let px = Int32(min(max(x, 0), Double(S5L_IPHONE_FRAME_WIDTH - 1)).rounded())
         let py = Int32(min(max(y, 0), Double(S5L_IPHONE_FRAME_HEIGHT - 1)).rounded())
         lock.lock()
+        let isRelease = phase == S5L_IPHONE_TOUCH_ENDED || phase == S5L_IPHONE_TOUCH_CANCELLED
+        if pendingTouches.count >= 64 && isRelease {
+            // A touch-up must never be dropped behind older move events, or
+            // the guest keeps the finger pressed.
+            pendingTouches.removeFirst()
+        }
         if pendingTouches.count < 64 {
             pendingTouches.append((Int32(phase), px, py))
         }
@@ -770,6 +776,11 @@ final class IPhoneInstaller: ObservableObject {
             finish(.failed, error: reason.isEmpty ? "The iPhone firmware is incomplete after setup." : reason)
             return
         }
+        if cancel.isCancelled {
+            cleanup(directory)
+            finishCancelled()
+            return
+        }
 
         let manifest = DeviceManifest(primaryDisk: "work/rootfs-work.img",
                                       userDataDisk: nil,
@@ -816,6 +827,11 @@ final class IPhoneInstaller: ObservableObject {
         } catch {
             cleanup(directory)
             finish(.failed, error: "The phone could not be saved: \(error.localizedDescription)")
+            return
+        }
+        if cancel.isCancelled {
+            cleanup(directory)
+            finishCancelled()
             return
         }
         finish(.finished, instance: instance)

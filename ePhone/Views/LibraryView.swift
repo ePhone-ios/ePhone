@@ -41,8 +41,8 @@ struct HomeLibraryView: View {
                 if !coreInstalled && !isScreenshotRun {
                     Section {
                         Button(action: {
-                            refreshRuntimeState()
-                            activeSheet = .core
+                            let target = refreshRuntimeState()
+                            activeSheet = .core(target.brand, target.architecture)
                         }) {
                             statusRow(icon: "cpu",
                                       tint: .orange,
@@ -151,8 +151,8 @@ struct HomeLibraryView: View {
                                                            architecture: coreSetupArchitecture,
                                                            installed: coreInstalled),
                                onChange: { jitStatus = $0 })
-            case .core:
-                CoreSetupSheet(brand: coreSetupBrand, architecture: coreSetupArchitecture) {
+            case .core(let brand, let architecture):
+                CoreSetupSheet(brand: brand, architecture: architecture) {
                     refreshRuntimeState()
                 }
             case .ram(let instance):
@@ -259,6 +259,7 @@ struct HomeLibraryView: View {
                 ForEach(store.instances) { instance in
                     DeviceLibraryRow(instance: instance,
                                      isCloning: store.cloningSourceIDs.contains(instance.id),
+                                     isBackupBusy: store.backupActivity != nil,
                                      onBoot: { bootTarget = instance },
                                      onRAM: { activeSheet = .ram(instance) },
                                      onClone: { clone(instance) },
@@ -354,7 +355,11 @@ struct HomeLibraryView: View {
 
     /// Exports one phone to a zip in the Shared folder.
     private func exportBackup(_ instance: VirtualPhoneInstance) {
-        guard store.backupActivity == nil else { return }
+        guard store.backupActivity == nil else {
+            activeAlert = .message(title: "Backup in progress",
+                                   message: "Wait for the current backup to finish, or cancel it.")
+            return
+        }
         store.exportBackup(instance) { result in
             switch result {
             case .success(let url):
@@ -406,7 +411,8 @@ struct HomeLibraryView: View {
         .listRowBackground(Color.clear)
     }
 
-    private func refreshRuntimeState() {
+    @discardableResult
+    private func refreshRuntimeState() -> CoreSetupTarget {
         // Pick up a JIT core copied into the app's folder in Files.
         ephone_qemu_reset_jit_probe()
         jitStatus = JITDetector.current()
@@ -417,6 +423,7 @@ struct HomeLibraryView: View {
         // The helper reports an iPhone-only library as ready, because it runs
         // on S5LBox and never needs the QEMU core.
         coreInstalled = target.installed
+        return target
     }
 
     private func clone(_ instance: VirtualPhoneInstance) {
@@ -439,6 +446,16 @@ struct HomeLibraryView: View {
     /// it, which made Delete do nothing.
     private func requestDelete(_ instance: VirtualPhoneInstance) {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+            if store.cloningSourceIDs.contains(instance.id) {
+                activeAlert = .message(title: "Clone in progress",
+                                       message: "Wait for the clone to finish, then delete the phone.")
+                return
+            }
+            if store.backupActivity != nil {
+                activeAlert = .message(title: "Backup in progress",
+                                       message: "Wait for the backup to finish, or cancel it, then delete the phone.")
+                return
+            }
             activeAlert = .delete(instance)
         }
     }
@@ -478,7 +495,7 @@ enum LibraryAlert: Identifiable {
 private enum LibrarySheet: Identifiable {
     case create
     case jit
-    case core
+    case core(PhoneBrand, PhoneArchitecture)
     case ram(VirtualPhoneInstance)
     case device
 
@@ -486,7 +503,7 @@ private enum LibrarySheet: Identifiable {
         switch self {
         case .create: return "create"
         case .jit: return "jit"
-        case .core: return "core"
+        case .core(let brand, let architecture): return "core-\(brand.rawValue)-\(architecture.rawValue)"
         case .ram(let instance): return "ram-\(instance.id.uuidString)"
         case .device: return "device"
         }
@@ -502,6 +519,8 @@ struct DeviceLibraryRow: View {
     let instance: VirtualPhoneInstance
     /// True while a clone of this phone is being copied.
     var isCloning: Bool = false
+    /// True while a backup export or import is running.
+    var isBackupBusy: Bool = false
     let onBoot: () -> Void
     let onRAM: () -> Void
     let onClone: () -> Void
@@ -560,29 +579,33 @@ struct DeviceLibraryRow: View {
             Button(action: onClone) {
                 Label(isCloning ? "Cloning…" : "Clone", systemImage: "plus.square.on.square")
             }
-            .disabled(isCloning)
+            .disabled(isCloning || isBackupBusy)
             Button(action: { afterMenuDismiss(onExport) }) {
                 Label("Export backup", systemImage: "square.and.arrow.up")
             }
+            .disabled(isCloning || isBackupBusy)
             Button(role: .destructive, action: onDelete) {
                 Label("Delete", systemImage: "trash")
             }
+            .disabled(isCloning || isBackupBusy)
         }
         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
             Button(role: .destructive, action: onDelete) {
                 Label("Delete", systemImage: "trash")
             }
+            .disabled(isCloning || isBackupBusy)
             Button(action: onClone) {
                 Label(isCloning ? "Cloning…" : "Clone", systemImage: "plus.square.on.square")
             }
-            .disabled(isCloning)
-            Button(action: onRAM) {
+            .disabled(isCloning || isBackupBusy)
+            Button(action: { afterMenuDismiss(onRAM) }) {
                 Label("RAM", systemImage: "memorychip")
             }
             Button(action: onExport) {
                 Label("Export", systemImage: "square.and.arrow.up")
             }
             .tint(.blue)
+            .disabled(isCloning || isBackupBusy)
         }
         .onAppear { loadThumbnail() }
         .onReceive(NotificationCenter.default.publisher(for: .ePhoneThumbnailUpdated)) { _ in

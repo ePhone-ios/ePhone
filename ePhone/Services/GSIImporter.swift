@@ -36,6 +36,19 @@ enum GSIImporter {
     static let fileName = "gsi.img"
     private static let minimumBytes: Int64 = 200 * 1_048_576
 
+    /// Phone folders with an attach or its cancel cleanup still running, so
+    /// a reopened emulator screen cannot boot or start another import while
+    /// gsi.img is being swapped.
+    private static let activeLock = NSLock()
+    private static var activeDirectories: Set<String> = []
+
+    static func isBusy(for instance: VirtualPhoneInstance) -> Bool {
+        let key = instance.directoryURL.standardizedFileURL.path
+        activeLock.lock()
+        defer { activeLock.unlock() }
+        return activeDirectories.contains(key)
+    }
+
     /// Copies, unpacks and converts the image, then records it in the manifest.
     /// The old image and manifest stay valid until the new disk is complete.
     /// When `isCancelled` returns true the work stops at the next step, the
@@ -49,6 +62,15 @@ enum GSIImporter {
             if isCancelled?() == true { throw ArchiveError.cancelled }
         }
         let directory = instance.directoryURL
+        let key = directory.standardizedFileURL.path
+        Self.activeLock.lock()
+        Self.activeDirectories.insert(key)
+        Self.activeLock.unlock()
+        defer {
+            Self.activeLock.lock()
+            Self.activeDirectories.remove(key)
+            Self.activeLock.unlock()
+        }
         guard var manifest = DeviceManifest.load(from: directory),
               manifest.firmwareVars != nil else {
             throw GSIImportError.notAndroidVM
@@ -212,7 +234,12 @@ enum GSIImporter {
     /// must exist on disk, so the RAM editor, Optimise and
     /// GuestResources.resolve all agree when gsi.img was removed.
     static func isGSIPhone(_ instance: VirtualPhoneInstance) -> Bool {
-        return hasImage(in: instance)
+        guard instance.brand.isAndroidFamily,
+              let manifest = DeviceManifest.load(from: instance.directoryURL),
+              manifest.usesAndroidVM,
+              let name = manifest.gsiDisk else { return false }
+        return FileManager.default.fileExists(atPath:
+            instance.directoryURL.appendingPathComponent(name).path)
     }
 
     /// Free space a GSI import needs for `bytes` of source data. A compressed

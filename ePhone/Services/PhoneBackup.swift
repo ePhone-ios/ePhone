@@ -93,6 +93,7 @@ enum PhoneBackup {
         try AppPaths.ensureDirectory(folder)
 
         var entries = collectEntries(in: source, isCancelled: isCancelled)
+        if isCancelled() { throw PhoneBackupError.cancelled }
         guard !entries.isEmpty else {
             throw PhoneBackupError.missingPhoneFolder
         }
@@ -307,7 +308,11 @@ enum PhoneBackup {
         guard let updatedData = try? JSONEncoder().encode(restored) else {
             throw PhoneBackupError.damagedBackup("This ePhone backup is damaged: instance.json cannot be written.")
         }
-        try updatedData.write(to: instanceURL, options: .atomic)
+        do {
+            try updatedData.write(to: instanceURL, options: .atomic)
+        } catch {
+            throw PhoneBackupError.damagedBackup("This ePhone backup is damaged: instance.json cannot be written.")
+        }
         try? fileManager.removeItem(at: staging.appendingPathComponent(".inprogress"))
 
         let destination = AppPaths.directory(for: newID)

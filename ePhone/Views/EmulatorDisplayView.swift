@@ -295,8 +295,6 @@ final class FramebufferUIView: UIView {
         samplerDescriptor.sAddressMode = .clampToEdge
         samplerDescriptor.tAddressMode = .clampToEdge
         sampler = device.makeSamplerState(descriptor: samplerDescriptor)
-
-        startDisplayLink()
     }
 
     private func startDisplayLink() {
