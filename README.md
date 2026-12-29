@@ -19,7 +19,7 @@ There are 16 tiles: Xubit, iPhone, Android, Linux, Xiaomi, Samsung, OnePlus, OPP
 | Android (Pixel) | LineageOS 24 | A full Android phone on the ARM engine. |
 | Xiaomi, Samsung, OnePlus, OPPO, Tecno, Infinix | HyperOS 2, One UI 8, OxygenOS 16, ColorOS 16, HiOS 15, XOS 14 (unofficial GSI ports) | Vendor Android interfaces on the LineageOS base, with two quick steps in the boot menu. |
 | Huawei | OpenHarmony 7.0 | Huawei's open phone system on the ARM engine. |
-| Linux | Ubuntu Touch by UBports, or your own Linux disk | Ubuntu Touch runs on the x86 engine; imported disks use the bundled UEFI firmware. |
+| Linux Phone | Ubuntu Touch by UBports, or your own Linux disk | Ubuntu Touch runs on the x86 engine; imported disks use the bundled UEFI firmware. |
 | Palm | webOS (LuneOS) | webOS on the x86 engine. |
 | BlackBerry | BlackBerry 10 Device Simulator | BlackBerry 10 on the x86 engine. |
 | Windows Phone | Windows 10 Mobile 14393 | Windows 10 Mobile on the x86 engine, to the Start screen. |
