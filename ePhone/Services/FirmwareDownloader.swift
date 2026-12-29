@@ -138,8 +138,13 @@ final class FirmwareDownloader: NSObject, URLSessionDownloadDelegate {
         }
         let speed = smoothedSpeed
         let handler = progressHandler
+        let done = finished
         lock.unlock()
-        handler?(totalBytesWritten, totalBytesExpectedToWrite, speed)
+        // A late progress callback can arrive after finish() or cancel()
+        // already reported the result. Do not move the bar after that.
+        if !done {
+            handler?(totalBytesWritten, totalBytesExpectedToWrite, speed)
+        }
     }
 
     func urlSession(_ session: URLSession,
@@ -197,15 +202,13 @@ final class FirmwareDownloader: NSObject, URLSessionDownloadDelegate {
         } else {
             lock.lock()
             let done = finished
-            let destination = destinationURL
             lock.unlock()
+            // A successful task always calls didFinishDownloadingTo first,
+            // which moves the file and calls finish(). Without that call no
+            // downloaded file exists, so a stale file at the destination must
+            // never count as success.
             guard !done else { return }
-            if let destination = destination,
-               FileManager.default.fileExists(atPath: destination.path) {
-                finish(.success(destination))
-            } else {
-                finish(.failure(DownloadError.emptyFile))
-            }
+            finish(.failure(DownloadError.emptyFile))
         }
     }
 }

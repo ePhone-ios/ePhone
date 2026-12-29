@@ -22,7 +22,6 @@
 
 typedef int (*EPhoneCSOpsFn)(pid_t pid, unsigned int operation, void *buffer, size_t size);
 typedef int (*EPhoneQemuMainFn)(int argc, const char *argv[]);
-typedef int (*EPhoneFramebufferFn)(EPhoneFrame *frame);
 typedef void (*EPhoneTouchFn)(int slot, int down, int x, int y);
 typedef void (*EPhoneKeyFn)(int keyCode, int down);
 typedef void (*EPhoneHMPFn)(const char *command);
@@ -62,7 +61,6 @@ static char gLoadedBinaryName[64] = "";
 
 static void *gLibraryHandle = NULL;
 static EPhoneQemuMainFn gQemuMain = NULL;
-static EPhoneFramebufferFn gFramebuffer = NULL;
 static EPhoneTouchFn gTouch = NULL;
 static EPhoneKeyFn gKey = NULL;
 static EPhoneHMPFn gHMP = NULL;
@@ -241,15 +239,12 @@ EPhoneJITStatus ephone_check_jit(void) {
         snprintf(memoryText, sizeof(memoryText), "%s",
                  status.jit_active ? "StikDebug JIT route" : "W^X enforced");
     }
-    const char *kernelText = secureKernel == 0 ? "secure_kernel off" : "secure_kernel on";
-
     pthread_mutex_lock(&gLock);
     snprintf(gJITSummary, sizeof(gJITSummary), "%s, %s, %s",
              status.jit_active ? "JIT on" : "JIT off",
              debuggerText, memoryText);
     pthread_mutex_unlock(&gLock);
 
-    (void)kernelText;
     return status;
 }
 
@@ -330,7 +325,6 @@ static void ephoneRetireLoadedCoreLocked(void) {
     }
     gLibraryHandle = NULL;
     gQemuMain = NULL;
-    gFramebuffer = NULL;
     gTouch = NULL;
     gKey = NULL;
     gHMP = NULL;
@@ -636,7 +630,6 @@ static int ephoneTryLoadCoreFile(NSString *path,
     pthread_mutex_lock(&gLock);
     gLibraryHandle = handle;
     gQemuMain = mainSymbol;
-    gFramebuffer = (EPhoneFramebufferFn)dlsym(handle, "ephone_qemu_framebuffer");
     gCopyFrame = (EPhoneCopyFrameFn)dlsym(handle, "ephone_qemu_copy_frame");
     gTouch = (EPhoneTouchFn)dlsym(handle, "ephone_qemu_touch");
     gKey = (EPhoneKeyFn)dlsym(handle, "ephone_qemu_key");
@@ -1063,30 +1056,6 @@ int ephone_qemu_send_hmp(const char *command) {
     }
 
     hmp(command);
-    return 1;
-}
-
-int ephone_qemu_get_frame(EPhoneFrame *frame) {
-    if (frame == NULL || !atomic_load(&gRunning)) {
-        return 0;
-    }
-
-    EPhoneFramebufferFn provider = NULL;
-    pthread_mutex_lock(&gLock);
-    provider = gFramebuffer;
-    pthread_mutex_unlock(&gLock);
-
-    if (provider == NULL) {
-        return 0;
-    }
-
-    EPhoneFrame current;
-    memset(&current, 0, sizeof(current));
-    if (provider(&current) != 1 || current.bytes == NULL || current.width <= 0 || current.height <= 0) {
-        return 0;
-    }
-
-    *frame = current;
     return 1;
 }
 

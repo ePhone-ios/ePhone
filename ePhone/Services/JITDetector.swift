@@ -41,13 +41,10 @@ struct JITStatus: Equatable {
 
     var subtitleText: String {
         if isActive {
-            if hasJitRegion && !isDebugged {
+            if hasJitRegion {
                 return "JIT memory ready for this app session."
             }
-            if isDebugged {
-                return "Debugger attached — ePhone will try the JIT core."
-            }
-            return "JIT memory ready for this app session."
+            return "Debugger attached — ePhone will try the JIT core."
         }
         if isDebugged {
             return "Debugger attached — no JIT core in this build"

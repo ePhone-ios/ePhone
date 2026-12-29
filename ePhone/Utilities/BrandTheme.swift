@@ -127,35 +127,6 @@ enum BrandTheme {
         }
     }
 
-    /// Subtle accent glow used behind device previews.
-    static func glow(_ brand: PhoneBrand) -> RadialGradient {
-        RadialGradient(colors: [
-            accent(brand).opacity(0.45),
-            accent(brand).opacity(0.0)
-        ], center: .center, startRadius: 4, endRadius: 180)
-    }
-
-    /// Wall clock style wallpaper line drawn as a SwiftUI decoration.
-    static func wallpaperSymbol(_ brand: PhoneBrand) -> String {
-        switch brand {
-        case .quantumOS: return "atom"
-        case .iphone: return "applelogo"
-        case .android: return "android"
-        case .linux: return "phone.fill"
-        case .xiaomi: return "circle.hexagongrid.fill"
-        case .samsung: return "s.circle.fill"
-        case .huawei: return "h.circle.fill"
-        case .amazon: return "a.circle.fill"
-        case .oneplus: return "plus.circle.fill"
-        case .palm: return "hand.raised.fill"
-        case .oppo: return "circle.lefthalf.filled"
-        case .tecno: return "camera.fill"
-        case .infinix: return "bolt.fill"
-        case .alcatel: return "flame.fill"
-        case .blackberry: return "circle.grid.cross.fill"
-        case .windowsPhone: return "square.grid.2x2.fill"
-        }
-    }
 }
 
 /// Reusable pressable bezel button that reports the press and the release.
@@ -181,10 +152,15 @@ struct BezelPressButton<Label: View>: View {
             .overlay(
                 BezelPressCapture(
                     onDown: {
+                        // UIKit can report a release after onDisappear already
+                        // sent one. Guard both ends so a button never sends a
+                        // release twice and never sends a down twice.
+                        guard !isPressed else { return }
                         isPressed = true
                         actionDown()
                     },
                     onUp: {
+                        guard isPressed else { return }
                         isPressed = false
                         actionUp()
                     }

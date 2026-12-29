@@ -32,16 +32,6 @@ struct SigningInfo: Equatable {
     let expirationDate: Date?
     let isExpired: Bool
 
-    /// True when a development profile with get-task-allow is installed.
-    var isDevelopmentSigned: Bool {
-        getTaskAllow == .present && !isExpired
-    }
-
-    /// True when the signature blocks debugger attach.
-    var needsResignForJIT: Bool {
-        getTaskAllow == .missing || (hasProvisioningProfile && isExpired)
-    }
-
     var entitlementDetail: String {
         switch getTaskAllow {
         case .present:

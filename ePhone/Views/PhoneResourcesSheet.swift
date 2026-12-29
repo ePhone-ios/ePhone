@@ -189,9 +189,11 @@ struct PhoneResourcesSheet: View {
                                 .fixedSize(horizontal: false, vertical: true)
                         }
 
-                        Text(isIPhone
-                             ? "iPhone OS 3 runs with the iPhone 3G's fixed 128 MB of RAM. There is no RAM setting to save for this phone."
-                             : "Memory is set per phone. The value you save is stored in instance.json, and at the next boot QEMU gets it as its -m argument. RAM above the iPhone headroom can make iOS stop the app, so the range is capped at the headroom.")
+                        Text(isPlainFiles
+                             ? "This phone holds plain files and does not start QEMU. There is no RAM setting to save for this phone."
+                             : (isIPhone
+                                ? "iPhone OS 3 runs with the iPhone 3G's fixed 128 MB of RAM. There is no RAM setting to save for this phone."
+                                : "Memory is set per phone. The value you save is stored in instance.json, and at the next boot QEMU gets it as its -m argument. RAM above the iPhone headroom can make iOS stop the app, so the range is capped at the headroom."))
                             .font(.system(size: 9, weight: .medium, design: .rounded))
                             .foregroundColor(.appText.opacity(0.35))
                             .fixedSize(horizontal: false, vertical: true)
@@ -208,7 +210,7 @@ struct PhoneResourcesSheet: View {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button("Save") { save() }
                         .font(.system(size: 15, weight: .bold))
-                        .disabled(isPlainFiles || isIPhone)
+                        .disabled(isPlainFiles || isIPhone || limits.minimumMB >= limits.maximumMB)
                 }
             }
         }

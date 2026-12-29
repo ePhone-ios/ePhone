@@ -29,6 +29,7 @@ struct BrandSetupView: View {
     @State private var saveError: String?
     @State private var freeBytes: Int64 = AppPaths.freeSpaceBytes()
     @State private var spaceWarning: FreeSpaceAlert?
+    @State private var lastPhase: OneClickProvisioner.Phase = .idle
 
     private let accent = Color.blue
 
@@ -201,10 +202,15 @@ struct BrandSetupView: View {
             freeBytes = AppPaths.freeSpaceBytes()
         }
         .onChange(of: provisioner.phase) { phase in
+            let previous = lastPhase
+            lastPhase = phase
             if !provisioner.isBusy {
                 freeBytes = AppPaths.freeSpaceBytes()
             }
-            if phase == .failed || phase == .idle {
+            // A new run starts with an idle phase before it reports progress.
+            // Reset the imported-disk labels only after a run ended, so a
+            // retry does not switch the screen back to the catalogue preset.
+            if phase == .failed || (phase == .idle && previous.isBusy) {
                 resetImportDisplay()
             }
             guard phase == .completed, let instance = provisioner.createdInstance else { return }
@@ -604,8 +610,7 @@ struct BrandSetupView: View {
                                     brand: brand,
                                     preset: preset,
                                     ramMB: effectiveRAM,
-                                    storageGB: storageGB,
-                                    overrideURL: nil)
+                                    storageGB: storageGB)
         }
     }
 }

@@ -40,7 +40,6 @@ final class QEMUAudioStream {
     private var dataOffset: UInt64 = 0
     private var readOffset: UInt64 = 0
     private var sampleRate: Double = 0
-    private var channels = 2
     private var bitsPerSample = 16
     private var bytesPerFrame = 4
 
@@ -213,7 +212,6 @@ final class QEMUAudioStream {
         newPlayer.play()
 
         sampleRate = parsed.sampleRate
-        channels = parsed.channels
         bitsPerSample = parsed.bitsPerSample
         bytesPerFrame = parsed.channels * (parsed.bitsPerSample / 8)
         dataOffset = parsed.dataOffset

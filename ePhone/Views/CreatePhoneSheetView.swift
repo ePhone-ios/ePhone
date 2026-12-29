@@ -197,10 +197,8 @@ struct CreatePhoneSheetView: View {
     }
 
     private func brandTile(brand: PhoneBrand) -> some View {
-        let isAvailable = brand.hasShippedCore || brand.opensIPhoneSetup
         let fit = InstallFit.check(brand: brand, freeBytes: freeBytes)
         return Button(action: {
-            guard isAvailable else { return }
             setupBrand = brand
         }) {
             HStack(spacing: 9) {
@@ -217,11 +215,11 @@ struct CreatePhoneSheetView: View {
                         .font(.system(size: 12, weight: .bold, design: .rounded))
                         .foregroundColor(.appText)
                         .lineLimit(1)
-                    Text(isAvailable ? brand.platformLine : "Core not in this build")
+                    Text(brand.platformLine)
                         .font(.system(size: 8, weight: .medium, design: .rounded))
-                        .foregroundColor(isAvailable ? .appText.opacity(0.4) : .orange.opacity(0.85))
+                        .foregroundColor(.appText.opacity(0.4))
                         .lineLimit(1)
-                    if isAvailable, let fitText = fit.text {
+                    if let fitText = fit.text {
                         Text(fitText)
                             .font(.system(size: 8, weight: .semibold, design: .rounded))
                             .foregroundColor(fitColor(fit))
@@ -230,15 +228,9 @@ struct CreatePhoneSheetView: View {
                     }
                 }
                 Spacer(minLength: 0)
-                if isAvailable {
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: 10, weight: .bold))
-                        .foregroundColor(.appText.opacity(0.35))
-                } else {
-                    Image(systemName: "lock.fill")
-                        .font(.system(size: 9, weight: .bold))
-                        .foregroundColor(.orange.opacity(0.75))
-                }
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 10, weight: .bold))
+                    .foregroundColor(.appText.opacity(0.35))
             }
             .padding(.horizontal, 10)
             .padding(.vertical, 9)
@@ -250,10 +242,8 @@ struct CreatePhoneSheetView: View {
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
                     .stroke(Color.appStroke, lineWidth: 0.7)
             )
-            .opacity(isAvailable ? 1 : 0.55)
         }
         .buttonStyle(PlainButtonStyle())
-        .disabled(!isAvailable)
     }
 
     // MARK: - Helpers
@@ -323,7 +313,10 @@ struct DocumentPicker: UIViewControllerRepresentable {
 
         func documentPicker(_ controller: UIDocumentPickerViewController,
                             didPickDocumentsAt urls: [URL]) {
-            guard let url = urls.first else { return }
+            guard let url = urls.first else {
+                onCancel?()
+                return
+            }
             onPick(url)
         }
 

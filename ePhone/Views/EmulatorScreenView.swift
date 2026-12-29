@@ -18,7 +18,6 @@ struct EmulatorScreenView: View {
     @State private var activeAlert: EmulatorNotice?
     @State private var isPasting = false
     @State private var isImportingGSI = false
-    @State private var isDownloadingGSI = false
     @State private var isOnScreen = false
     @AppStorage(AppPreferences.fullScreenEmulationKey) private var fullScreenEmulation = false
     @State private var fullScreenNavCollapsed = false
@@ -78,7 +77,11 @@ struct EmulatorScreenView: View {
             case .gsiPicker:
                 DocumentPicker(onPick: { url in
                     activeSheet = nil
-                    importGSI(url)
+                    // Wait for the picker to close before an alert or the
+                    // import alert can be shown (SwiftUI drops it otherwise).
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                        if isOnScreen { importGSI(url) }
+                    }
                 }, onCancel: {
                     activeSheet = nil
                 })
@@ -492,26 +495,36 @@ struct EmulatorScreenView: View {
     /// Copies a GSI into the phone and records it as the third disk. The next
     /// boot shows it in the LineageOS boot menu.
     private func importGSI(_ url: URL) {
-        guard !isImportingGSI else { return }
+        // The picker copies the file into the app's tmp folder. Delete that
+        // copy when the import does not start, so a multi-GB image never stays
+        // in the container.
+        // Resolve symlinks: picker URLs often use /private/var while
+        // NSTemporaryDirectory() starts with /var.
+        let temporaryPrefix = URL(fileURLWithPath: NSTemporaryDirectory()).resolvingSymlinksInPath().path
+        let prefix = temporaryPrefix.hasSuffix("/") ? temporaryPrefix : temporaryPrefix + "/"
+        let isPickerCopy = url.resolvingSymlinksInPath().path.hasPrefix(prefix)
+        func discardPickerCopy() {
+            if isPickerCopy {
+                try? FileManager.default.removeItem(at: url)
+            }
+        }
+        guard !isImportingGSI else {
+            discardPickerCopy()
+            return
+        }
         guard !GSIImporter.isBusy(for: engine.instance) else {
+            discardPickerCopy()
             activeAlert = .systemImage("Wait for the previous system image import to finish.")
             return
         }
         guard !engine.state.isActive, ephone_qemu_is_running() != 1 else {
+            discardPickerCopy()
             activeAlert = .systemImage("Power off the phone first. Then add the system image.")
             return
         }
         isImportingGSI = true
         gsiDownload.beginImport()
         let instance = engine.instance
-        // The picker copies the file into the app's tmp folder. When the
-        // attach fails before it moves the file, delete that copy so a multi-GB
-        // image never stays in the container.
-        // Resolve symlinks: picker URLs often use /private/var while
-        // NSTemporaryDirectory() starts with /var.
-        let temporaryPrefix = URL(fileURLWithPath: NSTemporaryDirectory()).resolvingSymlinksInPath().path
-        let prefix = temporaryPrefix.hasSuffix("/") ? temporaryPrefix : temporaryPrefix + "/"
-        let isPickerCopy = url.resolvingSymlinksInPath().path.hasPrefix(prefix)
         DispatchQueue.global(qos: .userInitiated).async {
             do {
                 try GSIImporter.attach(from: url, to: instance,
@@ -534,7 +547,6 @@ struct EmulatorScreenView: View {
     /// One end for both import paths: close the busy state and show the result.
     private func finishGSI(_ error: String?) {
         isImportingGSI = false
-        isDownloadingGSI = false
         gsiDownload.downloader = nil
         if error == nil {
             hasGSI = true
@@ -569,7 +581,6 @@ struct EmulatorScreenView: View {
         let downloader = FirmwareDownloader()
         gsiDownload.downloader = downloader
         gsiDownload.beginImport()
-        isDownloadingGSI = true
         isImportingGSI = true
         DispatchQueue.global(qos: .userInitiated).async {
             let semaphore = DispatchSemaphore(value: 0)

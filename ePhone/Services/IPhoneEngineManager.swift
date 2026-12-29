@@ -60,7 +60,6 @@ final class IPhoneEngineManager: ObservableObject {
     private let firmwareDir: URL
     private let workDir: URL
     private let lock = NSLock()
-    private let finished = DispatchSemaphore(value: 0)
 
     /// One S5LBox machine at a time for the whole process. The machine uses
     /// fixed work paths, so a new screen must wait for the old worker to free
@@ -95,16 +94,6 @@ final class IPhoneEngineManager: ObservableObject {
         self.instance = instance
         self.firmwareDir = instance.directoryURL.appendingPathComponent("firmware", isDirectory: true)
         self.workDir = instance.directoryURL.appendingPathComponent("work", isDirectory: true)
-    }
-
-    deinit {
-        lock.lock()
-        stopRequested = true
-        let alive = workerAlive
-        lock.unlock()
-        if alive {
-            _ = finished.wait(timeout: .now() + 3)
-        }
     }
 
     // MARK: Public controls
@@ -150,10 +139,6 @@ final class IPhoneEngineManager: ObservableObject {
         pendingButtons.removeAll()
         pendingPulses.removeAll()
         lock.unlock()
-
-        // Drop a signal left by an earlier worker so deinit never mistakes it
-        // for this worker finishing.
-        _ = finished.wait(timeout: .now())
 
         state = .starting
         statusLine = "Starting iPhone OS…"
@@ -232,7 +217,6 @@ final class IPhoneEngineManager: ObservableObject {
             Self.workerGate.lock()
             Self.runningWorkers -= 1
             Self.workerGate.unlock()
-            finished.signal()
         }
 
         let fw = firmwareDir.path
@@ -290,6 +274,10 @@ final class IPhoneEngineManager: ObservableObject {
         if rc != 0 {
             let reason = cString(detail)
             finishWithFailure(reason.isEmpty ? "iPhone OS could not start." : reason)
+            return
+        }
+        if shouldStop {
+            finishStopped()
             return
         }
 
@@ -539,14 +527,10 @@ final class IPhoneInstaller: ObservableObject {
     static let metadataURL = URL(string: "https://api.ipsw.me/v4/ipsw/iPhone1,2/7E18")!
     static let fallbackIPSWURL = URL(string: "https://secure-appldnld.apple.com/iPhone/061-7468.20100202.pbnrt/iPhone1,2_3.1.3_7E18_Restore.ipsw")!
     static let expectedSHA256 = "31eb8734ddf0a86d21a850e437028b902f2f085c81ccf3dd39471f1596438cf3"
-    static let expectedBytes: Int64 = 239_139_281
     static let requiredFreeBytes: Int64 = 1_500_000_000
     static let requiredFreeText = "about 1.5 GB"
 
-    private let lock = NSLock()
     private var cancellation: InstallCancellation?
-    private var progressBox: InstallProgressBox?
-    private var running = false
 
     deinit {
         cancellation?.cancel()
@@ -564,10 +548,7 @@ final class IPhoneInstaller: ObservableObject {
         let finalName = trimmed.isEmpty ? "iPhone 3G" : trimmed
 
         let cancel = InstallCancellation()
-        lock.lock()
         cancellation = cancel
-        running = true
-        lock.unlock()
 
         errorMessage = nil
         createdInstance = nil
@@ -581,13 +562,6 @@ final class IPhoneInstaller: ObservableObject {
     }
 
     private func runInstall(name: String, localIPSW: URL?, cancel: InstallCancellation) {
-        defer {
-            lock.lock()
-            running = false
-            progressBox = nil
-            lock.unlock()
-        }
-
         let free = AppPaths.freeSpaceBytes()
         if free > 0 && free < Self.requiredFreeBytes {
             finish(.failed, error: "Not enough free space. The iPhone 3G setup needs \(Self.requiredFreeText) free, and this iPhone has \(ByteCountFormatter.string(fromByteCount: free, countStyle: .file)).")
@@ -623,7 +597,7 @@ final class IPhoneInstaller: ObservableObject {
                 finishCancelled()
                 return
             }
-            guard let remoteURL = source.url else {
+            guard let remoteURL = source else {
                 finish(.failed, error: "The iPhone 3G firmware download address could not be found. Check the internet connection and try again, or import an IPSW file.")
                 return
             }
@@ -698,10 +672,6 @@ final class IPhoneInstaller: ObservableObject {
                             stage: Self.importStageText(stage: stage, artefact: artefact),
                             progress: 0.35 + 0.40 * fraction)
         }
-        lock.lock()
-        progressBox = box
-        lock.unlock()
-
         var detail = [CChar](repeating: 0, count: 1024)
         let progressPointer = Unmanaged.passUnretained(box).toOpaque()
         let cancelPointer = Unmanaged.passUnretained(cancel).toOpaque()
@@ -740,10 +710,6 @@ final class IPhoneInstaller: ObservableObject {
                              stage: "Preparing the writable iPhone disk… \(Int(fraction * 100))%",
                              progress: 0.75 + 0.24 * fraction)
         }
-        lock.lock()
-        progressBox = copyBox
-        lock.unlock()
-
         let copyPointer = Unmanaged.passUnretained(copyBox).toOpaque()
         var provisionDetail = [CChar](repeating: 0, count: 1024)
         let provisionRC = withExtendedLifetime(copyBox) {
@@ -841,7 +807,7 @@ final class IPhoneInstaller: ObservableObject {
 
     /// Asks ipsw.me for the current Apple download URL. The wait is sliced so
     /// Cancel setup ends it at once instead of blocking for the full timeout.
-    private static func resolveSource(cancel: InstallCancellation) -> (url: URL?, sha256: String?, size: Int64?) {
+    private static func resolveSource(cancel: InstallCancellation) -> URL? {
         // ipsw.me gives the current Apple download URL and checksum. If it is
         // unreachable, fall back to the known 7E18 Apple URL and checksum.
         let semaphore = DispatchSemaphore(value: 0)
@@ -869,7 +835,7 @@ final class IPhoneInstaller: ObservableObject {
             }
             if cancel.isCancelled {
                 task?.cancel()
-                return (nil, expectedSHA256, expectedBytes)
+                return nil
             }
             if Date() >= deadline {
                 break
@@ -879,7 +845,7 @@ final class IPhoneInstaller: ObservableObject {
         stateLock.lock()
         let found = resolved
         stateLock.unlock()
-        return (found ?? fallbackIPSWURL, expectedSHA256, expectedBytes)
+        return found ?? fallbackIPSWURL
     }
 
     private static func sha256Hex(of url: URL) throws -> String {
@@ -1061,17 +1027,10 @@ private enum DownloadBox {
         let destination = FileManager.default.temporaryDirectory
             .appendingPathComponent("ephone-iphone3g-\(UUID().uuidString).ipsw")
         let semaphore = DispatchSemaphore(value: 0)
-        let stateLock = NSLock()
         var outcome: Outcome = .failure("The download did not finish.")
-        var savedURL: URL?
 
         let task = URLSession.shared.downloadTask(with: url) { tempURL, response, error in
-            defer {
-                if let saved = savedURL, case .failure = outcome {
-                    try? FileManager.default.removeItem(at: saved)
-                }
-                semaphore.signal()
-            }
+            defer { semaphore.signal() }
             if cancellation.isCancelled {
                 outcome = .cancelled
                 return
@@ -1095,7 +1054,6 @@ private enum DownloadBox {
             do {
                 try? FileManager.default.removeItem(at: destination)
                 try FileManager.default.moveItem(at: tempURL, to: destination)
-                savedURL = destination
                 outcome = .success(destination)
             } catch {
                 outcome = .failure("The firmware file could not be saved: \(error.localizedDescription)")
@@ -1116,9 +1074,7 @@ private enum DownloadBox {
         }
         cancellation.detach()
 
-        stateLock.lock()
         let final = outcome
-        stateLock.unlock()
         if case .cancelled = final {
             try? FileManager.default.removeItem(at: destination)
         }

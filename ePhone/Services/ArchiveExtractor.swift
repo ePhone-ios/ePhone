@@ -180,16 +180,6 @@ struct ArchiveExtractor {
         return [destination]
     }
 
-    /// Returns the largest file with one of the expected extensions.
-    static func primaryPayload(in files: [URL], preferredExtensions: [String]) -> URL? {
-        let preferred = files.filter { preferredExtensions.contains($0.pathExtension.lowercased()) }
-        let candidates = preferred.isEmpty ? files : preferred
-        return candidates
-            .filter { !$0.hasDirectoryPath }
-            .sorted { fileSize($0) > fileSize($1) }
-            .first
-    }
-
     /// File size in bytes, zero when unavailable.
     static func fileSize(_ url: URL) -> Int64 {
         let values = try? url.resourceValues(forKeys: [.fileSizeKey])
@@ -368,6 +358,9 @@ struct ArchiveExtractor {
             cursor = entryEnd
             index += 1
         }
+        guard index == entryCount else {
+            throw ArchiveError.corruptArchive("The central directory is incomplete.")
+        }
 
         guard !entries.isEmpty else {
             throw ArchiveError.corruptArchive("The archive has no entries.")
@@ -486,9 +479,18 @@ struct ArchiveExtractor {
         let entryCount = UInt64(readUInt16(tail, eocdIndex + 10))
         let centralDirectorySize = UInt64(readUInt32(tail, eocdIndex + 12))
         var centralDirectoryOffset = UInt64(readUInt32(tail, eocdIndex + 16))
-        guard entryCount != 0xFFFF, entryCount > 0, centralDirectorySize > 0,
-              centralDirectorySize < 512 * 1024 * 1024, centralDirectoryOffset != 0xFFFFFFFF else {
+        let locatorOffset = eocdIndex - 20
+        let hasZip64Locator = locatorOffset >= 0 && readUInt32(tail, locatorOffset) == 0x07064B50
+        // Only treat the 0xFFFF entry count as ZIP64 when the locator record
+        // is present: a classic ZIP may hold exactly 65,535 entries.
+        let usesZip64 = centralDirectorySize == 0xFFFFFFFF || centralDirectoryOffset == 0xFFFFFFFF
+            || (entryCount == 0xFFFF && hasZip64Locator)
+        guard !usesZip64 else {
             throw ArchiveError.unsupportedArchive("ZIP64 archives cannot be used for this entry.")
+        }
+        guard entryCount > 0, centralDirectorySize > 0,
+              centralDirectorySize < 512 * 1024 * 1024, centralDirectoryOffset != 0xFFFFFFFF else {
+            throw ArchiveError.corruptArchive("The ZIP directory is not valid.")
         }
         let eocdAbsolute = UInt64(fileSize) - UInt64(tailLength) + UInt64(eocdIndex)
         var zipPrefix: UInt64 = 0
@@ -512,6 +514,7 @@ struct ArchiveExtractor {
             guard readUInt32(centralDirectory, cursor) == 0x02014B50 else {
                 throw ArchiveError.corruptArchive("The central directory entry \(index) is damaged.")
             }
+            let flags = readUInt16(centralDirectory, cursor + 8)
             let method = readUInt16(centralDirectory, cursor + 10)
             let crc32 = readUInt32(centralDirectory, cursor + 16)
             let compressedSize = UInt64(readUInt32(centralDirectory, cursor + 20))
@@ -530,6 +533,9 @@ struct ArchiveExtractor {
             let name = String(data: nameData, encoding: .utf8)
                 ?? String(data: nameData, encoding: .isoLatin1) ?? ""
             if name.lowercased().hasSuffix(wantedSuffix) {
+                if flags & 0x0001 != 0 {
+                    throw ArchiveError.encryptionUnsupported
+                }
                 progress(0.05)
                 let (headerOffset, headerOverflow) = localOffset.addingReportingOverflow(zipPrefix)
                 guard !headerOverflow, headerOffset <= UInt64(Int64.max) else {
@@ -889,9 +895,12 @@ struct ArchiveExtractor {
                                isCancelled: (() -> Bool)?) throws -> [URL] {
         if isCancelled?() == true { throw ArchiveError.cancelled }
         progress(0.05)
-        let name = archive.lastPathComponent.lowercased().hasSuffix(".gz")
+        var name = archive.lastPathComponent.lowercased().hasSuffix(".gz")
             ? String(archive.lastPathComponent.dropLast(3))
             : archive.lastPathComponent + ".out"
+        if name.isEmpty || name == "." || name == ".." {
+            name = "payload.img"
+        }
         let destination = directory.appendingPathComponent(name)
         var errorBuffer = [CChar](repeating: 0, count: 512)
         let cancelFlag = isCancelled.map { ExtractionCancelFlag(isCancelled: $0) }
@@ -901,13 +910,17 @@ struct ArchiveExtractor {
             }
         }
         if written < 0 {
+            try? FileManager.default.removeItem(at: destination)
             if cancelFlag?.isSet == true {
                 throw ArchiveError.cancelled
             }
             let message = String(cString: errorBuffer)
             throw mapDecoderError(message.isEmpty ? "The gzip file is damaged." : message)
         }
-        if isCancelled?() == true { throw ArchiveError.cancelled }
+        if isCancelled?() == true {
+            try? FileManager.default.removeItem(at: destination)
+            throw ArchiveError.cancelled
+        }
         let result = nameUnpackedImage(destination)
         progress(1.0)
         return [result]

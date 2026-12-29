@@ -21,9 +21,6 @@ struct DeviceProfile {
     /// Memory iOS reports as free for ePhone right now, or 0 when iOS does
     /// not report it.
     let availableToAppMB: Int
-    /// Guest RAM that fits this iPhone now, after the cap and the room for
-    /// QEMU, the framebuffer and the app.
-    let safeGuestHeadroomMB: Int
     let systemVersion: String
 
     /// Public iPhone names and chips by model identifier. Unknown or future
@@ -112,7 +109,6 @@ struct DeviceProfile {
                              cpuCores: GuestResources.hostCPUCores,
                              deviceMemoryMB: memoryMB,
                              availableToAppMB: availableMB,
-                             safeGuestHeadroomMB: GuestResources.headroomAvailableMB(),
                              systemVersion: UIDevice.current.systemVersion)
     }
 

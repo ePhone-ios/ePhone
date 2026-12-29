@@ -43,14 +43,6 @@ enum AppPaths {
         }
     }
 
-    /// Converts a relative path into an absolute URL.
-    static func absoluteURL(for relativePath: String) -> URL {
-        if relativePath.hasPrefix("/") {
-            return URL(fileURLWithPath: relativePath)
-        }
-        return documents.appendingPathComponent(relativePath)
-    }
-
     /// Converts an absolute URL under Documents into a relative path.
     static func relativePath(for url: URL) -> String {
         let documentPath = documents.standardizedFileURL.path

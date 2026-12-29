@@ -10,7 +10,6 @@ import Foundation
 
 enum AndroidImageError: LocalizedError {
     case bootImageTooSmall
-    case bootImageBadMagic
     case bootImageBadGeometry(String)
     case sparseBadHeader
     case sparseBadChunk(String)
@@ -21,8 +20,6 @@ enum AndroidImageError: LocalizedError {
         switch self {
         case .bootImageTooSmall:
             return "The boot image is too small to contain an Android header."
-        case .bootImageBadMagic:
-            return "The file is not an Android boot image."
         case .bootImageBadGeometry(let detail):
             return "The boot image geometry is not valid: \(detail)"
         case .sparseBadHeader:
@@ -41,10 +38,7 @@ enum AndroidImageError: LocalizedError {
 struct AndroidBootImage {
     let kernel: Data
     let ramdisk: Data
-    let secondStage: Data
     let commandLine: String
-    let pageSize: Int
-    let headerVersion: Int
 
     /// Parses a boot.img. Returns nil when the file is not an Android image.
     static func parse(contentsOf url: URL) throws -> AndroidBootImage? {
@@ -127,7 +121,6 @@ struct AndroidBootImage {
 
         let kernel = data.subdata(in: kernelOffset..<(kernelOffset + kernelSize))
         let ramdisk = data.subdata(in: ramdiskOffset..<(ramdiskOffset + ramdiskSize))
-        let second = data.subdata(in: secondOffset..<(secondOffset + secondSize))
 
         let combined = [commandLine, extra]
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -136,10 +129,7 @@ struct AndroidBootImage {
 
         return AndroidBootImage(kernel: kernel,
                                 ramdisk: ramdisk,
-                                secondStage: second,
-                                commandLine: combined,
-                                pageSize: pageSize,
-                                headerVersion: headerVersion)
+                                commandLine: combined)
     }
 
     /// Text of a NUL-terminated command-line field.

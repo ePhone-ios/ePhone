@@ -31,30 +31,6 @@ enum DiskImageFactory {
     private static let qcow2Magic: UInt32 = 0x514649FB
     private static let qcow2RefcountOrder: UInt32 = 4
 
-    /// Creates a sparse raw disk of `sizeBytes` (NAND / NOR / user data).
-    static func createSparseRawDisk(at url: URL, sizeBytes: Int64) throws {
-        guard sizeBytes > 0, sizeBytes < 2_199_023_255_552 else {
-            throw DiskImageError.invalidSize(sizeBytes)
-        }
-
-        try AppPaths.ensureDirectory(url.deletingLastPathComponent())
-        let manager = FileManager.default
-        if manager.fileExists(atPath: url.path) {
-            try manager.removeItem(at: url)
-        }
-        guard manager.createFile(atPath: url.path, contents: nil, attributes: nil) else {
-            throw DiskImageError.cannotCreate("the file was not created")
-        }
-
-        let handle = try FileHandle(forWritingTo: url)
-        defer { try? handle.close() }
-        do {
-            try handle.truncate(atOffset: UInt64(sizeBytes))
-        } catch {
-            throw DiskImageError.writeFailed(error.localizedDescription)
-        }
-    }
-
     /// Writes a valid, empty QCOW2 v3 image with the requested virtual size.
     ///
     /// Layout:
@@ -102,6 +78,17 @@ enum DiskImageFactory {
             refBlockCount = blocks
             refTableClusters = tableClusters
             allocatedClusters = newAllocated
+        }
+
+        // Keep the metadata tables bounded: a tiny cluster size with a huge
+        // virtual disk would otherwise allocate gigabytes of header tables.
+        let maxTableBytes: Int64 = 64 * 1_048_576
+        guard l1Size <= Int64(UInt32.max),
+              refTableClusters <= Int64(UInt32.max),
+              l1Clusters * Int64(clusterSize) <= maxTableBytes,
+              refTableClusters * Int64(clusterSize) <= maxTableBytes,
+              refBlockCount * Int64(clusterSize) <= maxTableBytes else {
+            throw DiskImageError.invalidSize(virtualSizeBytes)
         }
 
         let refcountTableOffset = Int64(clusterSize)
@@ -178,16 +165,10 @@ enum DiskImageFactory {
             try handle.write(contentsOf: l1Table)
             try handle.truncate(atOffset: UInt64(fileSize))
         } catch {
+            try? handle.close()
+            try? manager.removeItem(at: url)
             throw DiskImageError.writeFailed(error.localizedDescription)
         }
-    }
-
-    /// Ensures a disk exists at the path, creating a sparse raw file when missing.
-    static func ensureDisk(at url: URL, minimumSizeBytes: Int64) throws {
-        if FileManager.default.fileExists(atPath: url.path) {
-            return
-        }
-        try createSparseRawDisk(at: url, sizeBytes: minimumSizeBytes)
     }
 
     // MARK: - Encoding helpers

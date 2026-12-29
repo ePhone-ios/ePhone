@@ -36,18 +36,6 @@ final class OneClickProvisioner: NSObject, ObservableObject {
         case completed
         case failed
 
-        var stepNumber: Int {
-            switch self {
-            case .idle: return 0
-            case .preparing: return 1
-            case .downloading: return 2
-            case .extracting: return 3
-            case .installing: return 4
-            case .finalizing, .completed: return 5
-            case .failed: return 0
-            }
-        }
-
         var title: String {
             switch self {
             case .idle: return "Ready"
@@ -76,15 +64,14 @@ final class OneClickProvisioner: NSObject, ObservableObject {
     @Published private(set) var statusText = "Choose a brand and preset to create an ePhone."
     @Published private(set) var detailText = ""
     @Published private(set) var speedText = ""
-    @Published private(set) var logLines: [String] = []
     @Published private(set) var createdInstance: VirtualPhoneInstance?
     @Published private(set) var errorMessage: String?
 
     private let workQueue = DispatchQueue(label: "com.ephone.provisioner", qos: .userInitiated)
     private let stateLock = NSLock()
     private var cancelled = false
-    /// Numbers each pipeline run. reset() and a new run bump it, so old work
-    /// can never publish into the fresh sheet or reuse a cancelled run.
+    /// Numbers each pipeline run. A new run bumps it, so old work can never
+    /// publish into the fresh sheet or reuse a cancelled run.
     private var runID = 0
     /// Token of the pipeline that is allowed to publish updates.
     private var publishingToken: Int?
@@ -99,28 +86,17 @@ final class OneClickProvisioner: NSObject, ObservableObject {
                      brand: PhoneBrand,
                      preset: FirmwareCatalogItem,
                      ramMB: Int,
-                     storageGB: Int,
-                     overrideURL: String?) {
+                     storageGB: Int) {
         let token = beginRun()
         publishIdleState()
-
-        var item = preset
-        var link = preset.downloadURL
-        if let override = overrideURL?.trimmingCharacters(in: .whitespacesAndNewlines), !override.isEmpty {
-            link = override
-            // A custom file is not the catalogue file. Its checksum cannot
-            // match.
-            item.sha256 = nil
-            item.md5 = nil
-        }
 
         workQueue.async { [weak self] in
             self?.runPipeline(name: name,
                               brand: brand,
-                              preset: item,
+                              preset: preset,
                               ramMB: ramMB,
                               storageGB: storageGB,
-                              downloadLink: link,
+                              downloadLink: preset.downloadURL,
                               localFile: nil,
                               token: token)
         }
@@ -157,19 +133,6 @@ final class OneClickProvisioner: NSObject, ObservableObject {
         publishCurrent(ignoreCancelled: true) {
             self.statusText = "Cancelling..."
         }
-    }
-
-    /// Clears the result and returns the sheet to its initial state. Any
-    /// pipeline that is still running is cancelled and its late updates are
-    /// dropped, so an old run can never write into the fresh sheet.
-    func reset() {
-        stateLock.lock()
-        runID += 1
-        cancelled = true
-        publishingToken = nil
-        stateLock.unlock()
-        cancelDownloader()
-        publishIdleState()
     }
 
     /// Starts a new run token. Old work from a previous token is ignored.
@@ -224,7 +187,6 @@ final class OneClickProvisioner: NSObject, ObservableObject {
             self.statusText = "Choose a brand and preset to create an ePhone."
             self.detailText = ""
             self.speedText = ""
-            self.logLines = []
             self.createdInstance = nil
             self.errorMessage = nil
         }
@@ -239,7 +201,6 @@ final class OneClickProvisioner: NSObject, ObservableObject {
             self.statusText = "Choose a brand and preset to create an ePhone."
             self.detailText = ""
             self.speedText = ""
-            self.logLines = []
             self.createdInstance = nil
             self.errorMessage = nil
         }
@@ -269,7 +230,6 @@ final class OneClickProvisioner: NSObject, ObservableObject {
             setPhase(.preparing, progress: 0.02,
                      status: "Creating an isolated device folder",
                      detail: "ePhones/\(id.uuidString)")
-            appendLog("Created device folder for \(name).")
             try AppPaths.ensureDirectory(directory)
             // Remove the folder that older builds kept archives in, so the
             // space is free before the space check below.
@@ -328,7 +288,6 @@ final class OneClickProvisioner: NSObject, ObservableObject {
             var baseFirmwareURL: URL?
             var firmwareURL: URL
             var shouldVerifyChecksum = false
-            var extraURLs: [URL] = []
             if let basePreset = basePreset {
                 guard let baseURL = URL(string: basePreset.downloadURL),
                       let baseScheme = baseURL.scheme?.lowercased(),
@@ -340,7 +299,6 @@ final class OneClickProvisioner: NSObject, ObservableObject {
                 setPhase(.downloading, progress: 0.04,
                          status: "Downloading the base \(basePreset.title)",
                          detail: basePreset.displayLabel)
-                appendLog("Downloading the base \(basePreset.displayLabel) (\(basePreset.sizeText)).")
                 _ = try downloadFirmware(url: baseURL,
                                          destination: baseDestination,
                                          expectedBytes: Int64(basePreset.sizeMB) * 1_048_576,
@@ -352,7 +310,6 @@ final class OneClickProvisioner: NSObject, ObservableObject {
                     guard actual == expected else {
                         throw ProvisionError.checksumMismatch(expected: expected, actual: actual)
                     }
-                    appendLog("Verified the base image SHA-256.")
                 }
                 baseFirmwareURL = baseDestination
                 try checkCancelled(token: token)
@@ -372,7 +329,6 @@ final class OneClickProvisioner: NSObject, ObservableObject {
                 setPhase(.downloading, progress: payloadProgressBase + 0.08,
                          status: "Firmware file ready",
                          detail: firmwareURL.lastPathComponent)
-                appendLog("Imported \(firmwareURL.lastPathComponent).")
             } else {
                 guard let link = downloadLink, let url = URL(string: link),
                       let scheme = url.scheme?.lowercased(), scheme == "https" || scheme == "http" else {
@@ -383,7 +339,6 @@ final class OneClickProvisioner: NSObject, ObservableObject {
                 setPhase(.downloading, progress: payloadProgressBase,
                          status: basePreset == nil ? "Contacting \(url.host ?? "the server")" : "Downloading the \(preset.title) image",
                          detail: preset.displayLabel)
-                appendLog("Downloading \(preset.displayLabel) (\(preset.sizeText)).")
                 _ = try downloadFirmware(url: url,
                                          destination: destination,
                                          expectedBytes: Int64(preset.sizeMB) * 1_048_576,
@@ -399,7 +354,6 @@ final class OneClickProvisioner: NSObject, ObservableObject {
                     guard actual == expected else {
                         throw ProvisionError.checksumMismatch(expected: expected, actual: actual)
                     }
-                    appendLog("Verified the SHA-256 checksum.")
                 } else if let expected = preset.md5?.lowercased(), !expected.isEmpty {
                     // The Internet Archive item publishes an MD5, not a
                     // SHA-256. The downloaded file must match it.
@@ -407,37 +361,6 @@ final class OneClickProvisioner: NSObject, ObservableObject {
                     guard actual == expected else {
                         throw ProvisionError.checksumMismatch(expected: expected, actual: actual)
                     }
-                    appendLog("Verified the MD5 checksum.")
-                }
-            }
-            // Extra files for presets that need more than one download
-            // (Ubuntu Touch: the device package and the keyring). Each file
-            // is checked against its own SHA-256 before use.
-            if isUbuntuTouchPreset, !preset.extraFiles.isEmpty {
-                for (index, extra) in preset.extraFiles.enumerated() {
-                    guard let extraURL = URL(string: extra.url),
-                          let scheme = extraURL.scheme?.lowercased(),
-                          scheme == "https" || scheme == "http" else {
-                        throw DownloadError.invalidURL(extra.url)
-                    }
-                    let extraDestination = directory.appendingPathComponent("extra-\(extra.fileName)")
-                    let start = payloadProgressBase + payloadProgressSpan + Double(index) * 0.012
-                    setPhase(.downloading, progress: start,
-                             status: "Downloading \(extra.fileName)",
-                             detail: preset.displayLabel)
-                    appendLog("Downloading \(extra.fileName) (\(extra.sizeMB) MB).")
-                    _ = try downloadFirmware(url: extraURL,
-                                             destination: extraDestination,
-                                             expectedBytes: Int64(extra.sizeMB) * 1_048_576,
-                                             progressBase: start,
-                                             progressSpan: 0.012,
-                                             token: token)
-                    let actual = try Self.sha256(of: extraDestination, isCancelled: { [weak self] in self?.isCancelled(token: token) ?? true })
-                    guard actual == extra.sha256.lowercased() else {
-                        throw ProvisionError.checksumMismatch(expected: extra.sha256, actual: actual)
-                    }
-                    appendLog("Verified the SHA-256 of \(extra.fileName).")
-                    extraURLs.append(extraDestination)
                 }
             }
             try checkCancelled(token: token)
@@ -452,7 +375,6 @@ final class OneClickProvisioner: NSObject, ObservableObject {
                 setPhase(.extracting, progress: 0.60,
                          status: "Extracting the base \(baseFirmwareURL.lastPathComponent)",
                          detail: "Reading the archive with a streaming decoder")
-                appendLog("Extracting the base VM archive...")
                 let baseFiles = try ArchiveExtractor.extract(archive: baseFirmwareURL,
                                                              to: directory,
                                                              progress: { [weak self] fraction in
@@ -460,11 +382,9 @@ final class OneClickProvisioner: NSObject, ObservableObject {
                     self?.updateProgress(mapped, detail: "Extracted base \(Int(fraction * 100))%")
                 }, isCancelled: { [weak self] in self?.isCancelled(token: token) ?? true })
                 extracted += baseFiles
-                appendLog("Extracted \(baseFiles.count) base file(s).")
                 // The base archive is not needed again. Delete it now so its
                 // space is free before the payload unpacks.
                 try? FileManager.default.removeItem(at: baseFirmwareURL)
-                appendLog("Deleted the base archive.")
                 try checkCancelled(token: token)
             }
             let payloadExtractStart = hasBase ? 0.68 : 0.58
@@ -480,7 +400,6 @@ final class OneClickProvisioner: NSObject, ObservableObject {
             setPhase(.extracting, progress: payloadExtractStart,
                      status: "Extracting \(firmwareURL.lastPathComponent)",
                      detail: "Reading the archive with a streaming decoder")
-            appendLog("Extracting firmware archive...")
             // A plain-file preset that declares a raw .bin payload keeps the
             // downloaded file as-is even when it starts with ZIP magic bytes
             // (the Fire OS update is a ZIP-wrapped block OTA and the
@@ -507,7 +426,6 @@ final class OneClickProvisioner: NSObject, ObservableObject {
                     }
                     extracted += [moved]
                 }
-                appendLog("Kept the raw image \(firmwareURL.lastPathComponent).")
             } else {
                 let payloadFiles = try ArchiveExtractor.extract(archive: firmwareURL,
                                                                 to: payloadDir,
@@ -516,25 +434,9 @@ final class OneClickProvisioner: NSObject, ObservableObject {
                     self?.updateProgress(mapped, detail: "Extracted \(Int(fraction * 100))%")
                 }, isCancelled: { [weak self] in self?.isCancelled(token: token) ?? true })
                 extracted += payloadFiles
-                appendLog("Extracted \(payloadFiles.count) file(s).")
                 // Delete the archive as soon as it has unpacked, so the phone
                 // does not stay full.
                 try? FileManager.default.removeItem(at: firmwareURL)
-                appendLog("Deleted the firmware archive.")
-            }
-            for (index, extraURL) in extraURLs.enumerated() {
-                let folder = preset.extraFiles.indices.contains(index) ? preset.extraFiles[index].folder : "extra"
-                let destinationDir = directory.appendingPathComponent(folder)
-                setPhase(.extracting, progress: payloadExtractStart + payloadExtractSpan,
-                         status: "Unpacking \(extraURL.lastPathComponent)",
-                         detail: "Firmware files")
-                let extraFiles = try ArchiveExtractor.extract(archive: extraURL,
-                                                              to: destinationDir,
-                                                              progress: { _ in },
-                                                              isCancelled: { [weak self] in self?.isCancelled(token: token) ?? true })
-                extracted += extraFiles
-                appendLog("Unpacked \(extraFiles.count) file(s) from \(extraURL.lastPathComponent).")
-                try? FileManager.default.removeItem(at: extraURL)
             }
             try checkCancelled(token: token)
 
@@ -546,9 +448,7 @@ final class OneClickProvisioner: NSObject, ObservableObject {
                                                          catalogItem: isImportedLinux ? nil : preset,
                                                          directory: directory,
                                                          extracted: extracted,
-                                                         log: { [weak self] message in
-                                                             self?.appendLog(message)
-                                                         },
+                                                         log: { _ in },
                                                          progress: { [weak self] fraction, detail in
                                                              self?.updateProgress(0.78 + fraction * 0.16, detail: detail)
                                                          },
@@ -583,7 +483,6 @@ final class OneClickProvisioner: NSObject, ObservableObject {
                 }
                 gsiURL = finalGSI
                 if AndroidSparseImage.isSparse(gsiURL) {
-                    appendLog("The GSI is sparse. Converting it to raw...")
                     let raw = directory.appendingPathComponent("gsi-raw.img")
                     try? FileManager.default.removeItem(at: raw)
                     try AndroidSparseImage.convert(gsiURL,
@@ -599,7 +498,6 @@ final class OneClickProvisioner: NSObject, ObservableObject {
                 guard gsiBytes > 200 * 1_048_576 else {
                     throw GSIImportError.imageTooSmall(gsiBytes)
                 }
-                appendLog("System image: \(ByteCountFormatter.string(fromByteCount: gsiBytes, countStyle: .file)).")
                 manifest.gsiDisk = GSIImporter.fileName
                 let systemName = preset.guestSystem ?? "Android GSI"
                 let gsiNotes = [
@@ -609,7 +507,6 @@ final class OneClickProvisioner: NSObject, ObservableObject {
                     "The first boot takes extra time under the interpreter; StikDebug JIT speeds it up."
                 ]
                 manifest.notes.insert(contentsOf: gsiNotes, at: 0)
-                appendLog("Attached the \(systemName) GSI as the third disk (vdc).")
             }
             try manifest.save(to: directory)
 
@@ -619,7 +516,6 @@ final class OneClickProvisioner: NSObject, ObservableObject {
             } else if let userData = manifest.userDataDisk {
                 instance.snapshotPath = AppPaths.relativePath(for: directory.appendingPathComponent(userData))
             }
-            appendLog("Boot manifest written.")
             try checkCancelled(token: token)
 
             // Step 5: finalize.
@@ -639,9 +535,16 @@ final class OneClickProvisioner: NSObject, ObservableObject {
             // the unpack did not delete is removed here, and only the
             // unpacked disks remain.
             try? FileManager.default.removeItem(at: firmwareURL)
-            appendLog("Setup finished. Boot needs a compatible QEMU core and a bootable image.")
 
             publishCurrent(ignoreCancelled: true) {
+                // Re-check on the main thread, right before the state change,
+                // so a Cancel that lands after the last work-queue check still
+                // removes the finished files and never marks the phone done.
+                if self.isCancelled(token: token) {
+                    self.removeDirectory(directory)
+                    self.publishCancelledState()
+                    return
+                }
                 self.phase = .completed
                 self.progress = 1.0
                 self.statusText = "\(instance.name) setup finished"
@@ -674,7 +577,6 @@ final class OneClickProvisioner: NSObject, ObservableObject {
                 self.detailText = message
                 self.speedText = ""
                 self.errorMessage = message
-                self.logLines.append("Error: \(message)")
             }
         }
     }
@@ -691,9 +593,7 @@ final class OneClickProvisioner: NSObject, ObservableObject {
                 try fm.removeItem(at: url)
                 return
             } catch {
-                if attempt == 2 {
-                    appendLog("Could not remove the unfinished phone folder: \(error.localizedDescription)")
-                } else {
+                if attempt < 2 {
                     usleep(150_000)
                 }
             }
@@ -748,8 +648,6 @@ final class OneClickProvisioner: NSObject, ObservableObject {
         }
         switch finalResult {
         case .success(let file):
-            let size = ArchiveExtractor.fileSize(file)
-            appendLog("Download finished (\(ByteCountFormatter.string(fromByteCount: size, countStyle: .file))).")
             return file
         case .failure(let error):
             throw error
@@ -966,18 +864,6 @@ final class OneClickProvisioner: NSObject, ObservableObject {
         self.statusText = status
         self.detailText = detail
         self.speedText = speed
-    }
-
-    private func appendLog(_ message: String) {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "HH:mm:ss"
-        let line = "[\(formatter.string(from: Date()))] \(message)"
-        publishCurrent {
-            self.logLines.append(line)
-            if self.logLines.count > 250 {
-                self.logLines.removeFirst(self.logLines.count - 250)
-            }
-        }
     }
 
     private func setCancelled(_ value: Bool) {

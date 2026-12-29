@@ -260,8 +260,19 @@ struct HomeLibraryView: View {
                     DeviceLibraryRow(instance: instance,
                                      isCloning: store.cloningSourceIDs.contains(instance.id),
                                      isBackupBusy: store.backupActivity != nil,
-                                     onBoot: { bootTarget = instance },
-                                     onRAM: { activeSheet = .ram(instance) },
+                                     onBoot: {
+                                         // Never boot a phone while its folder is being
+                                         // copied or zipped: the guest would write the
+                                         // disks during the copy.
+                                         guard !store.cloningSourceIDs.contains(instance.id),
+                                               store.backupActivity == nil else { return }
+                                         bootTarget = instance
+                                     },
+                                     onRAM: {
+                                         guard !store.cloningSourceIDs.contains(instance.id),
+                                               store.backupActivity == nil else { return }
+                                         activeSheet = .ram(instance)
+                                     },
                                      onClone: { clone(instance) },
                                      onExport: { exportBackup(instance) },
                                      onDelete: { requestDelete(instance) })
@@ -375,7 +386,14 @@ struct HomeLibraryView: View {
 
     /// Starts an import of a zip the picker returned.
     private func startImport(_ url: URL) {
-        guard store.backupActivity == nil else { return }
+        guard store.backupActivity == nil else {
+            // Let the file picker finish closing before the alert is shown.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                activeAlert = .message(title: "Backup in progress",
+                                       message: "Wait for the current backup to finish, or cancel it, then import the backup again.")
+            }
+            return
+        }
         store.importBackup(from: url) { result in
             switch result {
             case .success(let instance):
@@ -566,6 +584,7 @@ struct DeviceLibraryRow: View {
             }
             .buttonStyle(.plain)
             .fixedSize()
+            .disabled(isCloning || isBackupBusy)
             .accessibilityLabel("Boot \(instance.name)")
         }
         .padding(.vertical, 4)
@@ -573,9 +592,11 @@ struct DeviceLibraryRow: View {
             Button(action: { afterMenuDismiss(onBoot) }) {
                 Label("Boot", systemImage: "play.fill")
             }
+            .disabled(isCloning || isBackupBusy)
             Button(action: { afterMenuDismiss(onRAM) }) {
                 Label("Change RAM", systemImage: "memorychip")
             }
+            .disabled(isCloning || isBackupBusy)
             Button(action: onClone) {
                 Label(isCloning ? "Cloning…" : "Clone", systemImage: "plus.square.on.square")
             }
@@ -601,6 +622,7 @@ struct DeviceLibraryRow: View {
             Button(action: { afterMenuDismiss(onRAM) }) {
                 Label("RAM", systemImage: "memorychip")
             }
+            .disabled(isCloning || isBackupBusy)
             Button(action: onExport) {
                 Label("Export", systemImage: "square.and.arrow.up")
             }
@@ -623,7 +645,12 @@ struct DeviceLibraryRow: View {
     /// scrolling or stays decoded in memory.
     private func loadThumbnail() {
         let url = instance.snapshotThumbnailURL
-        guard FileManager.default.fileExists(atPath: url.path) else { return }
+        guard FileManager.default.fileExists(atPath: url.path) else {
+            // Drop a thumbnail left from an earlier run when the snapshot was
+            // removed, so the row never shows an old screen.
+            if thumbnail != nil { thumbnail = nil }
+            return
+        }
         DispatchQueue.global(qos: .userInitiated).async {
             let options: [CFString: Any] = [
                 kCGImageSourceCreateThumbnailFromImageAlways: true,

@@ -33,12 +33,11 @@
 //
 //  Required by the app's boot flow (the bridge loads without it, but the app
 //  unloads the core and Boot stops):
-//      int  ephone_qemu_framebuffer(EPhoneFrame *frame);
-//
-//  Optional exports (see QEMUBridge.m for typedefs):
 //      int32_t ephone_qemu_copy_frame(uint8_t *dst, int32_t capacity,
 //                                     int32_t *w, int32_t *h,
 //                                     int32_t *stride, int32_t *format);
+//
+//  Optional exports (see QEMUBridge.m for typedefs):
 //      void ephone_qemu_touch(int slot, int down, int x, int y);
 //      void ephone_qemu_key(int linuxKeyCode, int down);
 //      void ephone_qemu_hmp(const char *command);
@@ -141,11 +140,6 @@ void ephone_qemu_send_key(int linuxKeyCode, int down);
 /// Runs one HMP command on the running core (for example "quit").
 /// Returns 1 when the core accepted the command.
 int ephone_qemu_send_hmp(const char *command);
-
-/// Legacy descriptor call kept for older cores. Returns 1 when a frame is
-/// available. The byte pointer belongs to the core and can be freed by the
-/// next frame, so use ephone_qemu_copy_frame for pixels.
-int ephone_qemu_get_frame(EPhoneFrame *frame);
 
 /// Copies the newest guest frame into `destination` (tightly packed BGRA or
 /// RGBA, 4 bytes per pixel). Returns the byte count needed, or 0 when there

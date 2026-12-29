@@ -266,9 +266,13 @@ final class LibraryStore: ObservableObject {
             instances.removeAll { $0.id == instance.id }
             return true
         } catch {
-            // Keep the item only when the folder is really still on disk.
+            // The folder is gone even though removeItem reported an error
+            // (for example a file inside it vanished at the same moment).
+            // Treat the phone as deleted so the list matches the disk.
             if !fileManager.fileExists(atPath: instance.directoryURL.path) {
                 instances.removeAll { $0.id == instance.id }
+                lastError = nil
+                return true
             }
             lastError = error.localizedDescription
             return false
@@ -319,9 +323,11 @@ final class LibraryStore: ObservableObject {
                 copy.id = newID
                 copy.name = cloneName
                 copy.diskImagePath = instance.diskImagePath.replacingOccurrences(of: instance.id.uuidString,
-                                                                                with: newID.uuidString)
+                                                                                with: newID.uuidString,
+                                                                                options: .caseInsensitive)
                 copy.snapshotPath = instance.snapshotPath.replacingOccurrences(of: instance.id.uuidString,
-                                                                              with: newID.uuidString)
+                                                                              with: newID.uuidString,
+                                                                              options: .caseInsensitive)
                 copy.createdAt = Date()
                 let data = try JSONEncoder().encode(copy)
                 try data.write(to: staging.appendingPathComponent("instance.json"), options: .atomic)
@@ -374,14 +380,6 @@ final class LibraryStore: ObservableObject {
         return total
     }
 
-    /// Renames an instance and persists it.
-    func rename(_ instance: VirtualPhoneInstance, to newName: String) {
-        var updated = instance
-        let trimmed = newName.trimmingCharacters(in: .whitespacesAndNewlines)
-        updated.name = trimmed.isEmpty ? instance.name : trimmed
-        save(updated)
-    }
-
     /// Marks the instance as provisioned after the pipeline finishes.
     @discardableResult
     func markProvisioned(_ instance: VirtualPhoneInstance) -> Bool {
@@ -401,8 +399,8 @@ final class LibraryStore: ObservableObject {
         return lastError == nil
     }
 
-    /// Sets every QEMU phone to the RAM recommended for this iPhone. Only the
-    /// fixed-RAM iPhone 3G is skipped.
+    /// Sets every QEMU phone to the RAM recommended for this iPhone. The
+    /// fixed-RAM iPhone 3G and plain-files phones are skipped.
     @discardableResult
     func optimiseRAM(using profile: DeviceProfile) -> RAMOptimisationSummary {
         var summary = RAMOptimisationSummary()
@@ -464,7 +462,7 @@ final class LibraryStore: ObservableObject {
             parts.append("\(summary.unchanged) already at the recommended RAM")
         }
         if summary.skipped > 0 {
-            parts.append("skipped \(summary.skipped) phone\(summary.skipped == 1 ? "" : "s") with fixed RAM")
+            parts.append("skipped \(summary.skipped) phone\(summary.skipped == 1 ? "" : "s") with no RAM setting")
         }
         if summary.failed > 0 {
             parts.append("\(summary.failed) could not be saved")
@@ -504,7 +502,7 @@ final class LibraryStore: ObservableObject {
     /// error. Does nothing while another backup runs.
     func exportBackup(_ instance: VirtualPhoneInstance, completion: @escaping (Result<URL, Error>) -> Void) {
         guard backupActivity == nil else { return }
-        let version = (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? "2.2.6"
+        let version = (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? "0"
         let build = (Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String) ?? "0"
         let flag = BackupCancelFlag()
         backupCancelFlag = flag

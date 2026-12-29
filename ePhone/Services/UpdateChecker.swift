@@ -86,7 +86,12 @@ final class UpdateChecker: ObservableObject {
                 completion(remote)
                 return
             }
-            self?.fetchLatestRelease(session: session, completion: completion)
+            guard let self = self else {
+                session.finishTasksAndInvalidate()
+                completion(nil)
+                return
+            }
+            self.fetchLatestRelease(session: session, completion: completion)
         }.resume()
     }
 
@@ -180,7 +185,12 @@ final class UpdateChecker: ObservableObject {
         // Skip Markdown headings, code fences and the signing boilerplate
         // before the Markdown stripping, so the fallback notice shows the
         // release notes instead of a heading or a signing note.
-        let skippedPrefixes = ["#", "```", "ad-hoc signed ipa", "sha-256", "sha256"]
+        let skippedPrefixes = [
+            "#", "```", "ad-hoc signed ipa", "sha-256", "sha256",
+            "- **file:**", "- file:", "- **sha", "- sha", "- **needs:**", "- needs:",
+            "this file does not install", "download page", "all builds", "discord server",
+            "built automatically",
+        ]
         let contentLines = notes.components(separatedBy: .newlines)
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { line in
@@ -201,9 +211,10 @@ final class UpdateChecker: ObservableObject {
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { !$0.isEmpty }
         guard var first = lines.first else { return nil }
-        if let dot = first.range(of: ". ") ?? first.range(of: ".\n") {
+        if let dot = first.range(of: ". ") {
             first = String(first[..<dot.lowerBound]) + "."
-        } else if first.count > 170 {
+        }
+        if first.count > 170 {
             first = String(first.prefix(160)).trimmingCharacters(in: .whitespaces) + "…"
         }
         return first

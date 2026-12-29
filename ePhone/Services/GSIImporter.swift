@@ -14,6 +14,7 @@ enum GSIImportError: LocalizedError {
     case imageTooSmall(Int64)
     case copyFailed(String)
     case notEnoughSpace(String)
+    case busy
 
     var errorDescription: String? {
         switch self {
@@ -27,6 +28,8 @@ enum GSIImportError: LocalizedError {
             return "The system image could not be copied: \(detail)"
         case .notEnoughSpace(let message):
             return message
+        case .busy:
+            return "Another system image import is already running for this phone. Wait for it to finish."
         }
     }
 }
@@ -64,6 +67,10 @@ enum GSIImporter {
         let directory = instance.directoryURL
         let key = directory.standardizedFileURL.path
         Self.activeLock.lock()
+        if Self.activeDirectories.contains(key) {
+            Self.activeLock.unlock()
+            throw GSIImportError.busy
+        }
         Self.activeDirectories.insert(key)
         Self.activeLock.unlock()
         defer {
@@ -283,6 +290,8 @@ enum GSIImporter {
               available > 0, available < needed else {
             return nil
         }
-        return "This image needs about \(needed / 1_073_741_824) GB free. Only \(available / 1_073_741_824) GB is free. Free space, or use a smaller GSI."
+        let neededText = ByteCountFormatter.string(fromByteCount: needed, countStyle: .file)
+        let availableText = ByteCountFormatter.string(fromByteCount: available, countStyle: .file)
+        return "This image needs about \(neededText) free. Only \(availableText) is free. Free space, or use a smaller GSI."
     }
 }

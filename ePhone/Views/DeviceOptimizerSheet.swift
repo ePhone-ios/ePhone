@@ -241,6 +241,14 @@ struct DeviceOptimizerSheet: View {
         }
     }
 
+    /// Phones that have a guest RAM setting to change.
+    private var optimisableCount: Int {
+        store.instances.filter { instance in
+            instance.brand != .iphone
+                && DeviceManifest.load(from: instance.directoryURL)?.guestProfile != "plainfiles"
+        }.count
+    }
+
     private var applyCard: some View {
         VStack(alignment: .leading, spacing: 10) {
             if store.instances.isEmpty {
@@ -253,7 +261,7 @@ struct DeviceOptimizerSheet: View {
                     HStack(spacing: 6) {
                         Image(systemName: "wand.and.stars")
                             .font(.system(size: 12, weight: .bold))
-                        Text("Optimise all phones (\(store.instances.count))")
+                        Text("Optimise all phones (\(optimisableCount))")
                             .font(.system(size: 13, weight: .bold, design: .rounded))
                     }
                     .foregroundColor(.black)
@@ -262,7 +270,8 @@ struct DeviceOptimizerSheet: View {
                     .background(Capsule().fill(accent))
                 }
                 .buttonStyle(PlainButtonStyle())
-                Text("Sets the recommended RAM on every QEMU phone in your library. Only the fixed-RAM iPhone 3G is skipped.")
+                .disabled(optimisableCount == 0)
+                Text("Sets the recommended RAM on every QEMU phone in your library. Phones with fixed RAM (iPhone 3G) and plain-files phones are skipped.")
                     .font(.system(size: 9.5, weight: .medium, design: .rounded))
                     .foregroundColor(.appText.opacity(0.45))
                     .fixedSize(horizontal: false, vertical: true)
@@ -297,7 +306,7 @@ struct DeviceOptimizerSheet: View {
             parts.append("\(summary.unchanged) already at the recommended RAM")
         }
         if summary.skipped > 0 {
-            parts.append("skipped \(summary.skipped) phone\(summary.skipped == 1 ? "" : "s") with fixed RAM")
+            parts.append("skipped \(summary.skipped) phone\(summary.skipped == 1 ? "" : "s") with no RAM setting")
         }
         if summary.failed > 0 {
             parts.append("\(summary.failed) could not be saved")

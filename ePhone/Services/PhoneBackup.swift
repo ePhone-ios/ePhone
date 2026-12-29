@@ -411,9 +411,6 @@ enum PhoneBackup {
         if let backupError = error as? PhoneBackupError {
             return backupError
         }
-        if let archiveError = error as? ArchiveError {
-            return archiveError
-        }
         let nsError = error as NSError
         let outOfSpace = (nsError.domain == NSCocoaErrorDomain && nsError.code == NSFileWriteOutOfSpaceError)
             || (nsError.domain == NSPOSIXErrorDomain && nsError.code == Int(ENOSPC))

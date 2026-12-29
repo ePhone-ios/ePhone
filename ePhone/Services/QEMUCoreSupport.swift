@@ -60,37 +60,6 @@ struct QEMUCoreReport: Equatable {
         return "Core not found"
     }
 
-    var statusDetail: String {
-        if !brand.hasShippedCore {
-            return brand.coreUnavailableReason ?? "This build has no core for \(brand.displayName)."
-        }
-        if loadedMatchesBrand {
-            return loadedCorePath.isEmpty ? (foundPath ?? "") : loadedCorePath
-        }
-        if bridgeReportsCore {
-            return "A core is loaded for another phone or mode. The next Boot loads the right core."
-        }
-        if foundInBundle {
-            return "The app loads this core on Boot. The test is only a check."
-        }
-        if isFileFound {
-            return "A core file exists on this device. The app loads it on Boot."
-        }
-        return "This app bundle has no QEMU engine. Boot cannot start until a core is added."
-    }
-
-    var jitLabel: String {
-        if !brand.hasShippedCore {
-            return "not shipped"
-        }
-        if loadedMatchesBrand {
-            return ephone_qemu_interpreter_core() == 1 ? "interpreter build" : "JIT build"
-        }
-        if let foundFileName = foundFileName {
-            return foundFileName.contains("-jit") ? "JIT build" : "interpreter build"
-        }
-        return "not loaded"
-    }
 }
 
 enum QEMUCoreError: LocalizedError {

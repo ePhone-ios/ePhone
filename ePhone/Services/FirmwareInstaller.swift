@@ -11,18 +11,12 @@ import Compression
 
 enum InstallerError: LocalizedError {
     case noPayloadFound(String)
-    case bootImageUnreadable(String)
-    case manifestWriteFailed(String)
     case diskCreationFailed(String)
 
     var errorDescription: String? {
         switch self {
         case .noPayloadFound(let detail):
             return "No usable firmware payload was found. \(detail)"
-        case .bootImageUnreadable(let detail):
-            return "The Android boot image could not be read: \(detail)"
-        case .manifestWriteFailed(let detail):
-            return "The device manifest was not written: \(detail)"
         case .diskCreationFailed(let detail):
             return "The virtual disk was not created: \(detail)"
         }
@@ -49,11 +43,7 @@ struct FirmwareInstaller {
 
         switch instance.brand {
         case .iphone:
-            return try installIPSW(instance: instance,
-                                   catalogItem: catalogItem,
-                                   directory: directory,
-                                   files: allFiles,
-                                   log: log)
+            throw InstallerError.noPayloadFound("The iPhone tile uses the S5LBox installer, not the QEMU installer.")
         case .windowsPhone:
             return try installWindowsPhone(instance: instance,
                                            catalogItem: catalogItem,
@@ -84,7 +74,6 @@ struct FirmwareInstaller {
         case .huawei:
             if isOpenHarmony(catalogItem: catalogItem, files: allFiles) {
                 return try installOpenHarmony(instance: instance,
-                                              catalogItem: catalogItem,
                                               directory: directory,
                                               files: allFiles,
                                               log: log)
@@ -124,7 +113,9 @@ struct FirmwareInstaller {
                                              catalogItem: catalogItem,
                                              directory: directory,
                                              files: allFiles,
-                                             log: log)
+                                             log: log,
+                                             progress: progress,
+                                             isCancelled: isCancelled)
             }
             return try installPlainFiles(instance: instance,
                                          catalogItem: catalogItem,
@@ -177,7 +168,6 @@ struct FirmwareInstaller {
     /// block devices in reverse attach order, which gives the /dev/block/vda
     /// to vde mapping in the kernel command line below.
     private static func installOpenHarmony(instance: VirtualPhoneInstance,
-                                           catalogItem: FirmwareCatalogItem?,
                                            directory: URL,
                                            files: [URL],
                                            log: (String) -> Void) throws -> DeviceManifest {
@@ -224,18 +214,12 @@ struct FirmwareInstaller {
             ManifestDisk(file: "userdata.img", serial: "userdata", readOnly: false)
         ]
 
-        var notes = [
-            "OpenHarmony 7.0 arm64 phone image from harmony-contrib/ohos-qemu. ePhone checks its SHA-256 and uses its own kernel, ramdisk and six disks.",
+        let notes = [
+            "OpenHarmony 7.0 arm64 phone image from harmony-contrib/ohos-qemu. The download's SHA-256 is checked, and ePhone uses its own kernel, ramdisk and six disks.",
             "The VM boots with the upstream TCG recipe: virt machine, cortex-a57, up to 4 cores (never more than the iPhone has), user-mode network, virtio-gpu and PCI tablet and keyboard.",
             "ePhone sets up OpenHarmony across the six disks. The first boot takes extra time under the interpreter; StikDebug JIT speeds it up.",
             "The userdata image is the data disk. The storage slider does not resize it."
         ]
-        if instance.brand != .huawei {
-            notes.insert("This preset targets the Mate body. The guest system is OpenHarmony, not HarmonyOS.", at: 0)
-        }
-        if catalogItem == nil {
-            notes.insert("Local OpenHarmony import detected from the package files.", at: 0)
-        }
         log("OpenHarmony: Image, ramdisk.img and six raw disks are ready.")
 
         return DeviceManifest(primaryDisk: "updater.img",
@@ -319,9 +303,8 @@ struct FirmwareInstaller {
         var ramdiskName: String?
         var bootArguments: String?
 
-        if let bootImageURL = files.first(where: {
-            $0.lastPathComponent.lowercased().contains("boot") && $0.pathExtension.lowercased() == "img"
-        }), let bootImage = try? AndroidBootImage.parse(contentsOf: bootImageURL) {
+        if let boot = parseBootImage(files: files) {
+            let bootImage = boot.image
             let kernelURL = directory.appendingPathComponent("kernel")
             let ramdiskURL = directory.appendingPathComponent("ramdisk.img")
             try bootImage.kernel.write(to: kernelURL, options: .atomic)
@@ -331,7 +314,7 @@ struct FirmwareInstaller {
             }
             kernelName = "kernel"
             bootArguments = bootImage.commandLine
-            log("Extracted kernel and ramdisk from \(bootImageURL.lastPathComponent).")
+            log("Extracted kernel and ramdisk from \(boot.url.lastPathComponent).")
         } else {
             if let kernel = files.first(where: {
                 let name = $0.lastPathComponent.lowercased()
@@ -633,7 +616,7 @@ struct FirmwareInstaller {
         }
         log("LuneOS x86-64: \(diskName) is ready for the x86 core.")
         let notes = [
-            "LuneOS (the community webOS build from webOS-ports) x86-64 emulator disk, from the project's own GitHub release. ePhone checks the SHA-256 and unpacks the .vmdk disk; nothing is locked and the image is free software.",
+            "LuneOS (the community webOS build from webOS-ports) x86-64 emulator disk, from the project's own GitHub release. The download's SHA-256 is checked and ePhone unpacks the .vmdk disk; nothing is locked and the image is free software.",
             "ePhone sets up the VMDK as an IDE disk for the x86 core with the PC machine, SeaBIOS, USB tablet and keyboard input, an e1000 network card and the virtio-gpu display.",
             "RAM comes from the phone's Guest RAM setting (1 to 2 GB, limited by the memory headroom iOS gives ePhone). The first boot takes extra time under the interpreter; StikDebug JIT speeds it up."
         ]
@@ -668,7 +651,9 @@ struct FirmwareInstaller {
                                           catalogItem: FirmwareCatalogItem?,
                                           directory: URL,
                                           files: [URL],
-                                          log: (String) -> Void) throws -> DeviceManifest {
+                                          log: (String) -> Void,
+                                          progress: ((Double, String) -> Void)?,
+                                          isCancelled: (() -> Bool)? = nil) throws -> DeviceManifest {
         let folder = directory.appendingPathComponent("blackberry")
         try AppPaths.ensureDirectory(folder)
         let candidates = files + ArchiveExtractor.files(in: folder)
@@ -678,9 +663,17 @@ struct FirmwareInstaller {
             _ = try ArchiveExtractor.extractEntry(archive: installer,
                                                   matchingSuffix: "BlackBerry10Simulator-BB10_3_1.zip",
                                                   to: innerZip,
-                                                  progress: { _ in })
+                                                  progress: { fraction in
+                                                      progress?(0.02 + fraction * 0.28, "Pulling the simulator ZIP out of the installer")
+                                                  },
+                                                  isCancelled: isCancelled)
             log("BlackBerry 10: unpacking the simulator disk...")
-            _ = try ArchiveExtractor.extract(archive: innerZip, to: folder, progress: { _ in })
+            _ = try ArchiveExtractor.extract(archive: innerZip,
+                                              to: folder,
+                                              progress: { fraction in
+                                                  progress?(0.33 + fraction * 0.62, "Unpacking the simulator disk")
+                                              },
+                                              isCancelled: isCancelled)
             try? FileManager.default.removeItem(at: innerZip)
             try? FileManager.default.removeItem(at: installer)
         }
@@ -705,7 +698,7 @@ struct FirmwareInstaller {
         let relative = relativePath(of: descriptor, in: directory)
         log("BlackBerry 10: \(descriptor.lastPathComponent) is ready for the x86 core.")
         let notes = [
-            "BlackBerry's own BlackBerry 10 Device Simulator for Linux (BB10 10.3.1 build 2576, 2015), the real BlackBerry 10 OS image released for app testing, from a community Internet Archive copy. ePhone checks the MD5. BlackBerry 10 is discontinued and the vendor's terms apply.",
+            "BlackBerry's own BlackBerry 10 Device Simulator for Linux (BB10 10.3.1 build 2576, 2015), the real BlackBerry 10 OS image released for app testing, from a community Internet Archive copy. The download's MD5 is checked. BlackBerry 10 is discontinued and the vendor's terms apply.",
             "ePhone extracts the simulator ZIP from the installer on the phone and deletes the installer and the intermediate ZIP, so only the VMware disk stays under blackberry/. A simulator ZIP or its .vmdk disk imported on the tile is set up the same way. ePhone sets up the VMDK as an IDE disk for the x86 core with the PC machine, SeaBIOS, USB tablet and keyboard input and an e1000 network card.",
             "The simulator disk is sparse: it starts at about 1.9 GB and can grow to its 8 GB virtual size as BlackBerry 10 writes to it. Keep free space on the iPhone for it.",
             "RAM comes from the phone's Guest RAM setting (1 to 2 GB, limited by the memory headroom iOS gives ePhone). The first boot takes extra time under the interpreter; StikDebug JIT speeds it up."
@@ -857,7 +850,7 @@ struct FirmwareInstaller {
             try? FileManager.default.removeItem(at: folder)
         }
         let notes = [
-            "Firefox OS 1.3 stock firmware for the Alcatel One Touch Fire (hamachi), from a community Internet Archive copy of the 2015 Venezuela stock ROM. ePhone checks the archive MD5 and is not the vendor. Mozilla discontinued Firefox OS and the vendor's firmware terms apply.",
+            "Firefox OS 1.3 stock firmware for the Alcatel One Touch Fire (hamachi), from a community Internet Archive copy of the 2015 Venezuela stock ROM. The download's MD5 is checked and ePhone is not the vendor. Mozilla discontinued Firefox OS and the vendor's firmware terms apply.",
             "The kernel and ramdisk come from boot.img. The 188 MB system.img is the primary disk and userdata.qcow2 holds app data. The phone boots on the ARM engine with the cortex-a15 CPU and 2 cores.",
             "Guest RAM comes from the Guest RAM slider (512 MB to 4 GB, limited by the memory headroom iOS gives ePhone). The first boot takes extra time under the interpreter; StikDebug JIT speeds it up."
         ]
@@ -911,7 +904,7 @@ struct FirmwareInstaller {
             try? FileManager.default.removeItem(at: folder)
         }
         let notes = [
-            "Fire OS 8.3.3.8 for the Fire HD 10 (13th Gen), the real block update (1.4 GB) from Amazon's update server. ePhone checks the SHA-256 and is not the vendor. Amazon's terms apply.",
+            "Fire OS 8.3.3.8 for the Fire HD 10 (13th Gen), the real block update (1.4 GB) from Amazon's update server. The download's SHA-256 is checked and ePhone is not the vendor. Amazon's terms apply.",
             "ePhone unpacks the update on the phone: the kernel and ramdisk come from boot.img, and system.img is rebuilt from system.transfer.list and the Brotli system data. userdata.qcow2 holds app data. The phone boots on the ARM engine with the cortex-a57 CPU and 2 cores.",
             "Guest RAM comes from the Guest RAM slider (512 MB to 4 GB, limited by the memory headroom iOS gives ePhone). The first boot takes extra time under the interpreter; StikDebug JIT speeds it up."
         ]
@@ -967,14 +960,17 @@ struct FirmwareInstaller {
                 }
                 numbers.append(value)
             }
-            guard numbers.count >= 1, UInt64(numbers.count - 1) == numbers[0], numbers.count % 2 == 1 else {
+            guard numbers.count >= 3, UInt64(numbers.count - 1) == numbers[0], numbers.count % 2 == 1 else {
                 throw InstallerError.diskCreationFailed("system.transfer.list has a damaged block range.")
             }
             var ranges: [(UInt64, UInt64)] = []
             var cursor = 1
             while cursor + 1 < numbers.count {
                 let begin = numbers[cursor], end = numbers[cursor + 1]
-                if end > begin { ranges.append((begin, end)) }
+                guard end > begin else {
+                    throw InstallerError.diskCreationFailed("system.transfer.list has an empty or inverted block range.")
+                }
+                ranges.append((begin, end))
                 cursor += 2
             }
             commands.append(TransferCommand(name: name, ranges: ranges))
@@ -1104,7 +1100,7 @@ struct FirmwareInstaller {
         log("\(instance.brand.displayName): \(plain.count) firmware file(s) under \(folder)/.")
         let systemName = catalogItem?.guestSystem ?? instance.brand.platformLine
         let notes: [String] = [
-            "\(systemName) from \(catalogItem?.title ?? instance.brand.displayName). ePhone checks the download checksum before unpacking it.",
+            "\(systemName) from \(catalogItem?.title ?? instance.brand.displayName). The download checksum is checked before a download is unpacked.",
             "Everything stays editable: \(folder)/ holds the unpacked system files."
         ]
         let firstName = plain.first?.lastPathComponent ?? ""
@@ -1196,104 +1192,6 @@ struct FirmwareInstaller {
                               displayHeight: 1440,
                               notes: notes,
                               installedAt: Date())
-    }
-
-    // MARK: - iPhone
-
-    private static func installIPSW(instance: VirtualPhoneInstance,
-                                    catalogItem: FirmwareCatalogItem?,
-                                    directory: URL,
-                                    files: [URL],
-                                    log: (String) -> Void) throws -> DeviceManifest {
-        let plan = try buildRestorePlan(directory: directory, files: files, log: log)
-
-        let nandURL = directory.appendingPathComponent("nand.img")
-        let nandSize = Int64(max(instance.storageGB, 4)) * gigabyte
-        try DiskImageFactory.createSparseRawDisk(at: nandURL, sizeBytes: nandSize)
-        log("Created nand.img (\(instance.storageGB) GB sparse NAND).")
-
-        var notes = ["The IPSW restore plan is not a bootable NAND. A real IPSW restore is required before Boot."]
-        notes.append(contentsOf: plan.notes)
-        if plan.components["LLB"] == nil {
-            notes.append("LLB was not found in the IPSW. Check the BuildManifest paths.")
-        }
-        if plan.rootFilesystemDMG == nil {
-            notes.append("The root filesystem DMG was not found in the IPSW.")
-        }
-
-        return DeviceManifest(primaryDisk: "nand.img",
-                              userDataDisk: nil,
-                              snapshotDisk: nil,
-                              kernel: nil,
-                              ramdisk: nil,
-                              bios: nil,
-                              bootArguments: nil,
-                              machine: "iPhone",
-                              cpu: "arm1176",
-                              extraQEMUArgs: catalogItem?.qemuArgs ?? [],
-                              displayWidth: Int(instance.brand.defaultDisplaySize.width),
-                              displayHeight: Int(instance.brand.defaultDisplaySize.height),
-                              notes: notes,
-                              installedAt: Date())
-    }
-
-    /// Parses BuildManifest.plist and records the LLB / iBoot / kernelcache / DMG
-    /// paths that the qemu-ios restore initializer consumes.
-    private static func buildRestorePlan(directory: URL,
-                                         files: [URL],
-                                         log: (String) -> Void) throws -> IPSWRestorePlan {
-        var notes: [String] = []
-        let manifestURL = files.first { $0.lastPathComponent == "BuildManifest.plist" }
-
-        var components: [String: String] = [:]
-        var identityName: String?
-        var manifestRelativePath: String?
-
-        if let manifestURL = manifestURL {
-            manifestRelativePath = relativePath(of: manifestURL, in: directory)
-            if let data = try? Data(contentsOf: manifestURL),
-               let plist = try? PropertyListSerialization.propertyList(from: data,
-                                                                       options: [],
-                                                                       format: nil),
-               let root = plist as? [String: Any] {
-                let identities = root["BuildIdentities"] as? [[String: Any]] ?? []
-                let identity = identities.first
-                identityName = (identity?["Info"] as? [String: Any])?["ProductBuildVersion"] as? String
-                if let identityManifest = identity?["Manifest"] as? [String: Any] {
-                    for (key, value) in identityManifest {
-                        guard let entry = value as? [String: Any],
-                              let info = entry["Info"] as? [String: Any],
-                              let path = info["Path"] as? String else {
-                            continue
-                        }
-                        if let file = files.first(where: { $0.lastPathComponent == (path as NSString).lastPathComponent }) {
-                            components[key] = relativePath(of: file, in: directory)
-                        }
-                    }
-                    log("Read BuildManifest.plist: \(components.count) components mapped.")
-                }
-            } else {
-                notes.append("BuildManifest.plist is present but could not be decoded.")
-            }
-        } else {
-            notes.append("No BuildManifest.plist in the IPSW.")
-        }
-
-        let dmg = largest(files, extensions: ["dmg"], excludingNames: [])
-        let plan = IPSWRestorePlan(buildManifest: manifestRelativePath,
-                                   identity: identityName,
-                                   components: components,
-                                   rootFilesystemDMG: dmg.flatMap { relativePath(of: $0, in: directory) },
-                                   notes: notes,
-                                   generatedAt: Date())
-
-        let encoder = JSONEncoder()
-        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-        encoder.dateEncodingStrategy = .iso8601
-        let data = try encoder.encode(plan)
-        try data.write(to: directory.appendingPathComponent("restore-plan.json"), options: .atomic)
-        log("Wrote restore-plan.json (LLB / iBoot / kernelcache / DMG).")
-        return plan
     }
 
     // MARK: - Windows Phone

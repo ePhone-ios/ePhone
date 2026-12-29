@@ -32,18 +32,6 @@ enum PhoneArchitecture: String, Codable, CaseIterable {
         }
     }
 
-    /// Default QEMU machine for this architecture.
-    var defaultMachine: String {
-        switch self {
-        case .armQemuIOS:
-            return "ePhone"
-        case .aarch64, .arm32:
-            return "virt"
-        case .x86:
-            return "q35"
-        }
-    }
-
     /// Default guest CPU model.
     var defaultCPU: String {
         switch self {
@@ -86,19 +74,6 @@ enum FirmwareFormat: String, Codable, CaseIterable {
         rawValue.uppercased()
     }
 
-    /// File types the document picker accepts for this format.
-    var acceptedExtensions: [String] {
-        switch self {
-        case .ipsw:
-            return ["ipsw"]
-        case .img:
-            return ["img", "qcow2", "vmdk", "zip", "xz", "gz", "tgz"]
-        case .bin:
-            return ["bin", "img", "vmdk", "zip", "xz"]
-        case .vhd:
-            return ["vhd", "vhdx", "zip", "xz"]
-        }
-    }
 }
 
 // MARK: - Brand
@@ -168,11 +143,6 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
         }
     }
 
-    /// Full title in the required "Brand — Platform" form.
-    var menuTitle: String {
-        "\(displayName) — \(platformLine)"
-    }
-
     var architecture: PhoneArchitecture {
         switch self {
         case .iphone: return .armQemuIOS
@@ -190,7 +160,7 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
         architecture != .armQemuIOS
     }
 
-        /// True for the iPhone tile. Its card opens the iPhone 3G setup screen,
+    /// True for the iPhone tile. Its card opens the iPhone 3G setup screen,
     /// which downloads or imports iPhone OS 3.1.3 for the S5LBox engine.
     var opensIPhoneSetup: Bool {
         self == .iphone
@@ -209,7 +179,7 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
         switch architecture {
         case .aarch64:
             return nil
-                case .armQemuIOS:
+        case .armQemuIOS:
             return "The iPhone tile uses the S5LBox S5L8900 engine and does not need a QEMU core."
         case .arm32:
             return nil
@@ -223,27 +193,6 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
         case .iphone: return .ipsw
         case .android, .linux, .quantumOS, .xiaomi, .samsung, .huawei, .amazon, .oneplus, .palm, .oppo, .tecno, .infinix, .alcatel, .blackberry: return .img
         case .windowsPhone: return .vhd
-        }
-    }
-
-    var defaultPresetName: String {
-        switch self {
-        case .quantumOS: return "Xubit / QuantumOS 1.0 (Built-in)"
-        case .iphone: return "iPhone 3G · iPhone OS 3.1.3 (7E18, S5LBox engine)"
-        case .android: return "Pixel / LineageOS 24 (QEMU VM)"
-        case .linux: return "Linux / Ubuntu Touch (x86-64 QEMU image)"
-        case .xiaomi: return "Redmi / HyperOS 2 GSI (one tap setup)"
-        case .samsung: return "Galaxy / One UI 8 GSI (one tap setup)"
-        case .huawei: return "Mate / OpenHarmony 7.0 (QEMU phone)"
-        case .amazon: return "Fire / Fire OS 8"
-        case .oneplus: return "OnePlus / OxygenOS 16 GSI (one tap setup)"
-        case .palm: return "Palm / LuneOS (webOS, x86-64 emulator)"
-        case .oppo: return "OPPO / ColorOS GSI (one tap setup)"
-        case .tecno: return "Tecno / HiOS GSI (one tap setup)"
-        case .infinix: return "Infinix / XOS GSI (one tap setup)"
-        case .alcatel: return "Alcatel One Touch Fire / Firefox OS"
-        case .blackberry: return "BlackBerry 10 Simulator (x86 VM)"
-        case .windowsPhone: return "Windows 10 Mobile 14393 (x86)"
         }
     }
 
@@ -387,16 +336,6 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
         }
     }
 
-    /// True when the bar's buttons are drawn by the system inside the screen.
-    /// Pixel and Fire OS normally draw their own bar, the other brands use the
-    /// floating bar provided by the bezel.
-    var drawsOwnNavigationBar: Bool {
-        switch self {
-        case .android, .amazon: return true
-        default: return false
-        }
-    }
-
     /// Target QEMU machine for this brand.
     var qemuMachine: String {
         switch self {
@@ -454,34 +393,9 @@ struct VirtualPhoneInstance: Identifiable, Codable, Equatable {
         AppPaths.directory(for: id)
     }
 
-    /// Absolute path of the boot disk.
-    var diskURL: URL {
-        AppPaths.absoluteURL(for: diskImagePath)
-    }
-
-    /// Absolute path of the snapshot container.
-    var snapshotURL: URL {
-        AppPaths.absoluteURL(for: snapshotPath)
-    }
-
     /// PNG thumbnail written when the phone powers off.
     var snapshotThumbnailURL: URL {
         directoryURL.appendingPathComponent("snapshot.png")
-    }
-
-    /// JSON manifest with the boot files written by the provisioner.
-    var manifestURL: URL {
-        directoryURL.appendingPathComponent("manifest.json")
-    }
-
-    /// JSON with the restore plan for the iPhone pipeline.
-    var restorePlanURL: URL {
-        directoryURL.appendingPathComponent("restore-plan.json")
-    }
-
-    /// True when the image file exists on disk.
-    var hasDiskImage: Bool {
-        FileManager.default.fileExists(atPath: diskURL.path)
     }
 
     /// Short "4 GB / 32 GB" line for cards. It shows the memory the VM really
@@ -492,13 +406,7 @@ struct VirtualPhoneInstance: Identifiable, Codable, Equatable {
             return "plain files · no guest RAM"
         }
         let effective = GuestResources.resolve(for: self, manifest: manifest).ramMB
-        let ram: String
-        if effective >= 1024 {
-            let gb = Double(effective) / 1024.0
-            ram = gb == gb.rounded() ? String(format: "%.0f GB", gb) : String(format: "%.1f GB", gb)
-        } else {
-            ram = "\(effective) MB"
-        }
+        let ram = SystemMetrics.ramText(effective)
         let storage: String
         if manifest?.guestProfile == "quantumos" || brand == .quantumOS {
             storage = "512 MB disk"
@@ -506,7 +414,7 @@ struct VirtualPhoneInstance: Identifiable, Codable, Equatable {
             storage = "6 disks"
         } else if manifest?.guestProfile == "windows-x86" {
             storage = "fixed VHD"
-                } else if manifest?.guestProfile == "x86-vm" {
+        } else if manifest?.guestProfile == "x86-vm" {
             storage = "VM disk"
         } else if manifest?.guestProfile == "iphone3g" {
             storage = "900 MB disk"
@@ -564,16 +472,6 @@ enum FirmwareAvailability: String, Codable, CaseIterable, Hashable {
         }
     }
 
-    /// Short label that fits in a preset row.
-    var shortLabel: String {
-        switch self {
-        case .freeHosted: return "FREE"
-        case .ownerDownload: return "OWNER"
-        case .outsideDownload: return "OUTSIDE"
-        case .userImport: return "YOUR FILE"
-        }
-    }
-
     var defaultNote: String {
         switch self {
         case .freeHosted:
@@ -586,18 +484,6 @@ enum FirmwareAvailability: String, Codable, CaseIterable, Hashable {
             return "Supplied by you. The file stays on this device; ePhone does not redistribute it."
         }
     }
-}
-
-/// One extra file that a preset downloads with its main payload.
-/// Every extra file is checked against its SHA-256 before use.
-struct FirmwareExtraFile: Codable, Hashable {
-    var url: String
-    var sizeMB: Int
-    var sha256: String
-    /// File name used for the download and the extracted folder.
-    var fileName: String
-    /// Sub-folder under the device folder that receives the unpacked files.
-    var folder: String
 }
 
 /// One downloadable firmware / GSI / IPSW / VHD entry.
@@ -635,8 +521,6 @@ struct FirmwareCatalogItem: Identifiable, Codable, Hashable {
     /// one-tap HyperOS preset uses the LineageOS VM as its base and attaches
     /// the HyperOS GSI as the third disk (vdc).
     var basePresetID: String? = nil
-    /// Extra files downloaded with the payload and checked against SHA-256.
-    var extraFiles: [FirmwareExtraFile] = []
     /// Guest system name for a one-tap GSI preset, e.g. "One UI 8".
     var guestSystem: String? = nil
     /// Sub-folder under the device folder that receives an unpacked payload
@@ -645,13 +529,10 @@ struct FirmwareCatalogItem: Identifiable, Codable, Hashable {
     var plainFolder: String = ""
 
     /// Free space the one-tap setup needs, in MB: the payload archive, its
-    /// unpacked files, the extra files and the base VM (archive and unpacked
-    /// disks) when the preset sits on one, plus a 256 MB margin.
+    /// unpacked files and the base VM (archive and unpacked disks) when the
+    /// preset sits on one, plus a 256 MB margin.
     var setupRequiredMB: Int {
         var total = sizeMB + (expandedSizeMB ?? 0) + 256
-        for extra in extraFiles {
-            total += extra.sizeMB
-        }
         if let base = FirmwareCatalog.item(withID: basePresetID) {
             total += base.sizeMB + (base.expandedSizeMB ?? 0)
         }
@@ -673,23 +554,6 @@ struct FirmwareCatalogItem: Identifiable, Codable, Hashable {
     /// Note to show, falling back to the policy for this class.
     var resolvedAvailabilityNote: String {
         availabilityNote ?? availability.defaultNote
-    }
-
-    /// True when the URL looks like a file the downloader can stream.
-    /// Source pages are shown as "Source page" and need a local file or a
-    /// direct link from the user. SourceForge file links end in "/download"
-    /// and send the real file to the app, so the file name just before
-    /// "/download" counts. The SourceForge presets use the download host
-    /// directly, so the file streams without the landing page.
-    var isDirectFileURL: Bool {
-        guard let url = URL(string: downloadURL) else { return false }
-        var path = url.path
-        if path.lowercased().hasSuffix("/download") {
-            path = String(path.dropLast("/download".count))
-        }
-        let extensionName = (path as NSString).pathExtension.lowercased()
-        let known = ["zip", "ipsw", "xz", "img", "bin", "qcow2", "iso", "vhd", "vhdx", "vmdk", "gz"]
-        return known.contains(extensionName)
     }
 
     /// Human readable size.

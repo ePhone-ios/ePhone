@@ -293,13 +293,3 @@ struct GuestResources: Equatable {
         return GuestResources(ramMB: ram, cpuCount: min(requestedCores, hostCPUCores), gsiAttached: gsiAttached)
     }
 }
-
-/// Restore plan produced by the qemu-ios pipeline.
-struct IPSWRestorePlan: Codable {
-    var buildManifest: String?
-    var identity: String?
-    var components: [String: String]
-    var rootFilesystemDMG: String?
-    var notes: [String]
-    var generatedAt: Date
-}

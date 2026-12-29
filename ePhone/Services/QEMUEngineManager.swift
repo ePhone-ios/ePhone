@@ -11,7 +11,7 @@ import UIKit
 import CoreGraphics
 
 /// Hardware keys drawn by the bezels.
-enum HardwareButton: String, CaseIterable {
+enum HardwareButton {
     case home
     case back
     case search
@@ -28,18 +28,6 @@ enum HardwareButton: String, CaseIterable {
         case .power: return 116
         case .volumeUp: return 115
         case .volumeDown: return 114
-        }
-    }
-
-    /// Title used by the HUD and the bezel hints.
-    var title: String {
-        switch self {
-        case .home: return "Home"
-        case .back: return "Back"
-        case .search: return "Search"
-        case .power: return "Power"
-        case .volumeUp: return "Volume Up"
-        case .volumeDown: return "Volume Down"
         }
     }
 }
@@ -556,13 +544,6 @@ final class QEMUEngineManager: ObservableObject {
 
     // MARK: - Argument builder
 
-    /// Builds the full QEMU command line for this device from the manifest on
-    /// disk, so a GSI added after this screen opened is attached on the next
-    /// boot.
-    func buildArguments() -> [String] {
-        buildArguments(manifest: DeviceManifest.load(from: instance.directoryURL) ?? manifest)
-    }
-
     /// Builds the command line from one manifest. The boot path passes the
     /// same manifest it validated, so the core and the arguments always agree.
     private func buildArguments(manifest: DeviceManifest) -> [String] {
@@ -673,8 +654,7 @@ final class QEMUEngineManager: ObservableObject {
         let extra = sanitizedExtraArguments(manifest.extraQEMUArgs)
         arguments += extra
 
-        let extraHasAppend = extra.contains("-append")
-        if !extraHasAppend, let bootArguments = manifest.bootArguments, !bootArguments.isEmpty {
+        if let bootArguments = manifest.bootArguments, !bootArguments.isEmpty {
             arguments += ["-append", bootArguments]
         }
 
@@ -817,7 +797,7 @@ final class QEMUEngineManager: ObservableObject {
             arguments += ["-device", "usb-kbd"]
             arguments += ["-device", "usb-tablet"]
         } else {
-            if !extra.contains("virtio-gpu-pci") && instance.brand != .iphone {
+            if instance.brand != .iphone {
                 // Give the guest the phone panel size in its EDID. Without
                 // this, virtio-gpu reports 1024x768 and the guest draws a
                 // landscape tablet instead of the phone panel.
@@ -831,10 +811,10 @@ final class QEMUEngineManager: ObservableObject {
                 arguments += ["-device", "virtio-tablet-pci"]
                 arguments += ["-device", "virtio-keyboard-pci"]
             } else {
-                if !extra.contains("virtio-tablet") && !usesAndroidVM {
+                if !usesAndroidVM {
                     arguments += ["-device", "virtio-tablet"]
                 }
-                if !extra.contains("virtio-keyboard") && !usesAndroidVM {
+                if !usesAndroidVM {
                     arguments += ["-device", "virtio-keyboard"]
                 }
             }

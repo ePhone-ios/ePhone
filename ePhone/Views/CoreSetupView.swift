@@ -82,7 +82,11 @@ struct CoreSetupSheet: View {
                     activeSheet = nil
                 })
             case .jit:
-                JITStatusSheet(status: JITDetector.current())
+                JITStatusSheet(status: JITDetector.current(),
+                               coreTarget: CoreSetupTarget(brand: brand,
+                                                           architecture: architecture,
+                                                           installed: report.isAvailable || report.isFileFound),
+                               onChange: { _ in refresh() })
             }
         }
         .onAppear { refresh() }
@@ -212,7 +216,7 @@ struct CoreSetupSheet: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
             Spacer(minLength: 4)
-            Text(index == 0 ? report.jitLabel : "fallback")
+            Text(index == 0 ? (report.jitEnabled ? "JIT build" : "interpreter build") : "fallback")
                 .font(.system(size: 7, weight: .heavy, design: .rounded))
                 .foregroundColor(.orange.opacity(0.9))
                 .padding(.horizontal, 5)
@@ -260,6 +264,7 @@ struct CoreSetupSheet: View {
                         .background(Capsule().fill(Color.appFill(0.06)))
                 }
                 .buttonStyle(PlainButtonStyle())
+                .disabled(isTesting || isImporting)
 
                 Button(action: { activeSheet = .jit }) {
                     Label("JIT & signing", systemImage: "bolt.fill")
@@ -270,6 +275,7 @@ struct CoreSetupSheet: View {
                         .background(Capsule().fill(Color.appFill(0.06)))
                 }
                 .buttonStyle(PlainButtonStyle())
+                .disabled(isTesting || isImporting)
             }
         }
     }

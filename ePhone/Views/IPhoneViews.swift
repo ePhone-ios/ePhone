@@ -720,7 +720,7 @@ private final class IPhoneScreenUIView: UIView {
     // MARK: Touches
 
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
-        send(touches, phase: S5L_IPHONE_TOUCH_BEGAN)
+        send(touches, phase: S5L_IPHONE_TOUCH_BEGAN, requireInsideScreen: true)
     }
 
     override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
@@ -735,19 +735,24 @@ private final class IPhoneScreenUIView: UIView {
         send(touches, phase: S5L_IPHONE_TOUCH_CANCELLED)
     }
 
-    private func send(_ touches: Set<UITouch>, phase: Int) {
+    private func send(_ touches: Set<UITouch>, phase: Int, requireInsideScreen: Bool = false) {
         guard let touch = touches.first, bounds.width > 0, bounds.height > 0 else { return }
         let point = touch.location(in: self)
         let frameWidth = CGFloat(S5L_IPHONE_FRAME_WIDTH)
         let frameHeight = CGFloat(S5L_IPHONE_FRAME_HEIGHT)
         // The layer uses .resizeAspect, so the 320×480 screen is letterboxed
-        // inside the view. Map the touch inside that fitted rect only.
+        // inside the view. Map a new touch only when it starts on the screen,
+        // so a tap on the black bar is not sent as an edge tap.
         let scale = min(bounds.width / frameWidth, bounds.height / frameHeight)
         guard scale > 0 else { return }
         let fittedWidth = frameWidth * scale
         let fittedHeight = frameHeight * scale
         let originX = (bounds.width - fittedWidth) / 2
         let originY = (bounds.height - fittedHeight) / 2
+        if requireInsideScreen,
+           !CGRect(x: originX, y: originY, width: fittedWidth, height: fittedHeight).contains(point) {
+            return
+        }
         let normalizedX = min(max((point.x - originX) / fittedWidth, 0), 1)
         let normalizedY = min(max((point.y - originY) / fittedHeight, 0), 1)
         engine.sendTouch(phase: phase,
@@ -793,7 +798,10 @@ struct IPSWDocumentPicker: UIViewControllerRepresentable {
 
         func documentPicker(_ controller: UIDocumentPickerViewController,
                             didPickDocumentsAt urls: [URL]) {
-            guard let url = urls.first else { return }
+            guard let url = urls.first else {
+                onCancel?()
+                return
+            }
             onPick(url)
         }
 
