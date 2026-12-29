@@ -23,6 +23,16 @@
       "category": "utilities",
       "versions": [
         {
+          "version": "2.2.7",
+          "buildVersion": "74",
+          "date": "2026-12-29T17:32:32Z",
+          "localizedDescription": "Version 2.2.7 fixes bugs and removes dead code across the app. Phone folders stay safer during backup, clone and import, setup screens keep the right state, and more firmware files set up correctly on the Android, BlackBerry 10 and iPhone tiles.\n\n- **Safer phone library.** **Boot** and **Change RAM** are off while a phone is being cloned or backed up, so a running phone cannot change its disks during a copy. Deleting a phone whose folder is already gone no longer shows a false error. Importing a backup while another backup runs now says why it stopped. A phone row drops its thumbnail when the snapshot is removed. The RAM editor no longer saves a temporary limit caused by the current iOS memory headroom.\n- **Setup screens.** A retry after a failed Linux disk import keeps the imported-disk rows and limits instead of switching back to Ubuntu Touch. **Check again** and **JIT & signing** stay off while the core test or a core import runs, and the core report refreshes after the JIT sheet changes the JIT state. The file list shows the right build label for each core name.\n- **Android and boot images.** Android archives now pick the real `boot.img` even when `vendor_boot.img` or a recovery image comes first. `system.transfer.list` checks reject empty and inverted block ranges and empty commands.\n- **BlackBerry 10, Alcatel and Amazon.** BlackBerry 10 unpacking now shows progress and stops on Cancel. Checksum notes on local file imports no longer claim a check that did not run.\n- **Backups and downloads.** A cancelled or failed `.gz` import removes its partial file. A download never reports success from an old file at the destination, and no progress updates arrive after a download finishes. ZIP extraction reports encrypted entries, accepts a classic ZIP with exactly 65,535 entries and spots a truncated central directory.\n- **Emulator screens.** The iPhone tile ignores taps on the black bar beside the screen. The bezel no longer sends a key release twice. A power-off during iPhone start reports Stopped instead of Running or failed. JIT status text matches the real state.\n- **System images and disks.** A GSI free-space alert shows MB and GB values instead of `0 GB`, and a second GSI import for the same phone is refused cleanly. A failed disk creation removes the partial file.\n- **New build notice.** The fallback popup now shows the release notes instead of the signing details and checksum lines, and the first sentence stays short.\n- **Cleanup.** Removed unused code, views and helpers, including the old QEMU iPhone restore plan, the unused extra-file preset fields and unused model properties.\n\nSHA-256: `688672b2bdc7696337e15ec2725a6ef707512179a74a5e3c7f18afb4fc2f18b9`",
+          "downloadURL": "https://github.com/ePhone-ios/ePhone/releases/download/v2.2.7-build.74/ePhone-2.2.7-adhoc.ipa",
+          "size": 63175415,
+          "sha256": "688672b2bdc7696337e15ec2725a6ef707512179a74a5e3c7f18afb4fc2f18b9",
+          "minOSVersion": "15.0"
+        },
+        {
           "version": "2.2.6",
           "buildVersion": "73",
           "date": "2026-12-26T12:27:09Z",
