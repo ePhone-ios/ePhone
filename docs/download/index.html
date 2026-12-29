@@ -89,7 +89,15 @@
 
     <p>Using AltStore or SideStore? Add the <a href="/ePhone/installation/#source">ePhone source</a> in your tool to install ePhone and get new builds without the manual download.</p>
 
-    <h2 id="new">What is new in 2.2.8</h2>
+    <h2 id="new">What is new in 2.2.9</h2>
+    <p>Version 2.2.9 updates the Sony and Meta tiles.</p>
+    <ul>
+      <li><strong>Sony · Xperia UI 13.</strong> The Sony tile no longer says "Android" anywhere: the tile, the setup screen and the Real systems entries now show only Xperia UI 13 (ARM64). The preset and steps are unchanged.</li>
+      <li><strong>Meta · Horizon OS guide.</strong> Horizon OS still has no phone image, so the Meta tile still has no download. Its guide now also lists the two community phone projects found in a deeper search: <strong>Metaport</strong> (an unfinished compatibility layer that aims to run Horizon OS apps on an Android phone inside Cardboard, from your own Quest OTA and bought apps; no releases yet) and <strong>RVR</strong> (runs four supported Quest VR games on an ARM64 phone or BlueStacks and streams them to SteamVR; a game runtime, not Horizon OS). The PC builds Prism, EmuXR2 and OcuBox stay listed.</li>
+      <li><strong>Real systems.</strong> The Real systems sheet for Meta lists Metaport and RVR, and the Sony sources no longer mention Android.</li>
+    </ul>
+
+    <h2 id="new-prev">What is new in 2.2.8</h2>
     <p>Version 2.2.8 adds two tiles, Sony and Meta.</p>
     <ul>
       <li><strong>Sony · Xperia UI 13.</strong> The Sony tile is a one-tap GSI preset. It downloads the free LineageOS 24 VM as the base and a 3.0 GB raw Xperia UI 13 GSI (Android 13, an unofficial NipponGSI port from Sony Xperia firmware, from a community Internet Archive item), checks its MD5 and attaches it as the third disk. In the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc. Setup needs about 7.2 GB free.</li>
@@ -97,7 +105,7 @@
       <li><strong>Real systems.</strong> The Real systems sheet now covers Sony and Meta, with the Xperia UI GSI sources and the Horizon OS PC guides.</li>
     </ul>
 
-    <h2 id="new-prev">What is new in 2.2.7</h2>
+    <h2 id="new-prev2">What is new in 2.2.7</h2>
     <p>Version 2.2.7 fixes bugs and removes dead code across the app. Phone folders stay safer during backup, clone and import, setup screens keep the right state, and more firmware files set up correctly on the Android, BlackBerry 10 and iPhone tiles.</p>
     <ul>
       <li><strong>Safer phone library.</strong> <strong>Boot</strong> and <strong>Change RAM</strong> are off while a phone is being cloned or backed up, so a running phone cannot change its disks during a copy. Deleting a phone whose folder is already gone no longer shows a false error. Importing a backup while another backup runs now says why it stopped. A phone row drops its thumbnail when the snapshot is removed. The RAM editor no longer saves a temporary limit caused by the current iOS memory headroom.</li>

@@ -26,6 +26,9 @@ enum RealSystemStatus: String {
     case noImage
     /// A guide for running the system on a PC, not a ready preset.
     case pcGuide
+    /// A community project for running part of the system on a phone. It is
+    /// not a ready phone image.
+    case phoneProject
 
     var label: String {
         switch self {
@@ -35,6 +38,7 @@ enum RealSystemStatus: String {
         case .qemuPreset: return "One-tap preset"
         case .noImage: return "No image"
         case .pcGuide: return "PC guide"
+        case .phoneProject: return "Phone project"
         }
     }
 
@@ -46,6 +50,7 @@ enum RealSystemStatus: String {
         case .qemuPreset: return "3DDC84"
         case .noImage: return "8A94A6"
         case .pcGuide: return "FFA53D"
+        case .phoneProject: return "FFA53D"
         }
     }
 }
@@ -93,6 +98,8 @@ enum RealSystemsCatalog {
     static let metaPrismPage = "https://github.com/MIXIDtheSilly/Prism"
     static let metaEmuXR2Page = "https://github.com/shlingusjambo-glitch/EmuXR2"
     static let metaOcuBoxPage = "https://github.com/drycheetah84/OcuBox"
+    static let metaMetaportPage = "https://github.com/AkunDiscoRemake/Metaport22"
+    static let metaRVRPage = "https://github.com/alferiko/rvr-emulator-release"
 
     /// The brands this sheet covers, with the selected brand first.
     static func orderedBrands(selected: PhoneBrand) -> [PhoneBrand] {
@@ -183,7 +190,7 @@ enum RealSystemsCatalog {
         RealSystemBrandNote(
             brand: .meta,
             headline: "Horizon OS has no phone image. It runs on Quest headsets and a PC only.",
-            note: "Meta Horizon OS is Android-based, but Meta makes it only for Quest VR headsets. It expects Quest hardware (the VR compositor, head tracking and Quest kernel drivers), and ePhone's ARM engine cannot boot it. No community GSI or phone port exists. Three community projects run real Horizon OS on a computer from your own Quest OTA: Prism (Windows PC), EmuXR2 (Apple silicon Mac, inside the Android Emulator) and OcuBox (an early Windows research emulator for the Quest 2 kernel). None publishes a ready image, and none runs on iPhone. ePhone hosts no Meta firmware; Meta's terms apply."
+            note: "Meta Horizon OS is Android-based, but Meta makes it only for Quest VR headsets. It expects Quest hardware (the VR compositor, head tracking and Quest kernel drivers), and no community build or GSI boots Horizon OS itself on a phone or in ePhone. Phone projects: Metaport is an unfinished compatibility layer that aims to run Horizon OS apps on an Android phone inside Cardboard, from your own Quest OTA and bought apps; RVR runs four supported Quest VR games on an ARM64 phone or BlueStacks and streams them to SteamVR, but it is not Horizon OS and needs your own game files, a Windows PC and a SteamVR headset. Three PC projects run real Horizon OS from your own Quest OTA: Prism (Windows PC), EmuXR2 (Apple silicon Mac, inside the Android Emulator) and OcuBox (an early Windows research emulator for the Quest 2 kernel). None publishes a ready image, and none runs on iPhone. ePhone hosts no Meta firmware; Meta's terms apply."
         )
     ]
 
@@ -444,17 +451,37 @@ enum RealSystemsCatalog {
             urlString: xperiaGSIArchivePage,
             license: "Sony firmware port, no open licence",
             status: .gsi,
-            detail: "Xperia UI 13.0 (Android 13, ARM64) ported from Sony Xperia firmware by NipponGSI, a 3.0 GB raw system image (MD5 cbaece4b077be6638f6fe524a2250b78), from a community Internet Archive item made for the AEmulator Plus phone emulator. The Sony tile preset downloads it with the free LineageOS 24 VM as the base and attaches it as the third disk. ePhone links to the item and does not host it."
+            detail: "Xperia UI 13.0 (ARM64) ported from Sony Xperia firmware by NipponGSI, a 3.0 GB raw system image (MD5 cbaece4b077be6638f6fe524a2250b78), from a community Internet Archive item made for the AEmulator Plus phone emulator. The Sony tile preset downloads it with the free LineageOS 24 VM as the base and attaches it as the third disk. ePhone links to the item and does not host it."
         ),
         RealSystemSource(
             id: "sony-xperiaui-10-gsi",
             brand: .sony,
-            system: "Xperia UI 10 GSI (Android 10)",
+            system: "Xperia UI 10 GSI",
             sourceName: "Internet Archive item by theegoiko",
             urlString: xperiaGSIArchivePage,
             license: "Sony firmware port, no open licence",
             status: .gsi,
-            detail: "Xperia Android 10 (AB, ARM64), a 2.5 GB raw system image (MD5 85199e8304b149a3562810df51ff4ba7) in the same archive item. It is older than the one-tap Xperia UI 13 preset. ePhone links to the item and does not host it."
+            detail: "Xperia UI 10 (ARM64), a 2.5 GB raw system image (MD5 85199e8304b149a3562810df51ff4ba7) in the same archive item. It is older than the one-tap Xperia UI 13 preset. ePhone links to the item and does not host it."
+        ),
+        RealSystemSource(
+            id: "meta-horizon-metaport",
+            brand: .meta,
+            system: "Metaport on an Android phone (work in progress)",
+            sourceName: "AkunDiscoRemake/Metaport22 on GitHub",
+            urlString: metaMetaportPage,
+            license: "Source in repo; needs your own Quest OTA and apps",
+            status: .phoneProject,
+            detail: "A community compatibility layer (work in progress) that aims to run Meta Horizon OS apps on an Android phone inside Cardboard goggles, using your own Quest OTA and bought apps. It publishes no releases, no APK and no image; the Android app is still to be built and the Horizon OS service shims are unfinished. It is not a phone system and ePhone cannot boot it."
+        ),
+        RealSystemSource(
+            id: "meta-horizon-rvr",
+            brand: .meta,
+            system: "RVR on an ARM64 phone or BlueStacks",
+            sourceName: "alferiko/rvr-emulator-release on GitHub",
+            urlString: metaRVRPage,
+            license: "MIT; needs your own game APKs, a Windows PC and SteamVR",
+            status: .phoneProject,
+            detail: "RVR runs four supported Quest VR games (Manta, PILO, Assassin's Creed Nexus VR, Asgard's Wrath 2) on an ARM64 Android phone or BlueStacks and streams video, sound, tracking and controls to SteamVR. It is a game runtime, not Horizon OS, and it needs your own game APKs and OBB files, a Windows PC and a SteamVR headset. No phone image."
         ),
         RealSystemSource(
             id: "meta-horizon-prism",

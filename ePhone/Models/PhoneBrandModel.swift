@@ -145,7 +145,7 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
         case .android: return "Pixel / LineageOS 24"
         case .windowsPhone: return "Windows 10 Mobile"
         case .sony: return "Xperia UI 13 GSI"
-        case .meta: return "Horizon OS · PC guide"
+        case .meta: return "Horizon OS · Guide"
         }
     }
 
@@ -173,7 +173,7 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
     }
 
     /// True for the Meta tile. Its card opens a guide screen that explains why
-    /// Horizon OS has no phone image and links to the community PC builds.
+    /// Horizon OS has no phone image and links to the community builds and phone projects.
     var opensMetaGuide: Bool {
         self == .meta
     }
@@ -859,7 +859,7 @@ enum FirmwareCatalog {
         id: xperiaUIGSIID,
         brand: .sony,
         title: "Sony / Xperia UI 13 GSI (one tap setup)",
-        version: "Xperia UI 13 · Android 13 · ARM64",
+        version: "Xperia UI 13 · ARM64",
         downloadURL: xperiaUIGSIURL,
         archiveType: .raw,
         sizeMB: xperiaUIGSISizeMB,

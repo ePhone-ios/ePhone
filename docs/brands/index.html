@@ -66,7 +66,7 @@
   <main class="content" id="content">
 <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/ePhone/">Docs</a><span class="sep">/</span><span>Choose a phone</span></nav>
     <h1>Choose a phone</h1>
-    <p class="lead">ePhone has 18 tiles. Seventeen have their own phone frame and preset; the Meta tile is a guide to running Horizon OS on a computer, because no phone image exists. Xubit is the quickest place to start: a 16 MB download that opens into its own small phone system. The rest cover Android and its community builds, classic iPhone, Linux, Windows Phone and more, each with its own phone system. The table shows what every tile brings.</p>
+    <p class="lead">ePhone has 18 tiles. Seventeen have their own phone frame and preset; the Meta tile is a guide to community projects for Horizon OS, because no phone image exists. Xubit is the quickest place to start: a 16 MB download that opens into its own small phone system. The rest cover Android, HyperOS, One UI, Xperia UI 13 on Sony, classic iPhone, Linux, Windows Phone and more, each with its own phone system. The table shows what every tile brings.</p>
 
     <h2 id="matrix">All 18 brands at a glance</h2>
     <div class="table-wrap">
@@ -90,7 +90,7 @@
           <tr><td><strong>BlackBerry</strong></td><td>BlackBerry 10.3.1 Device Simulator (x86 VM)</td><td><span class="pill info">x86 engine</span></td></tr>
           <tr><td><strong>Amazon</strong></td><td>Fire OS 8 update (Fire HD 10, 13th Gen)</td><td><span class="pill info">ARM engine</span></td></tr>
           <tr><td><strong>Windows Phone</strong></td><td>Windows 10 Mobile 14393 (x86)</td><td><span class="pill info">x86 engine · Start screen</span></td></tr>
-          <tr><td><strong>Meta</strong></td><td>Horizon OS (Quest VR system; no phone image)</td><td><span class="pill info">PC guide</span></td></tr>
+          <tr><td><strong>Meta</strong></td><td>Horizon OS (Quest VR system; no phone image)</td><td><span class="pill info">Guide</span></td></tr>
         </tbody>
       </table>
     </div>
@@ -164,7 +164,7 @@
           <tr><td><strong>OPPO</strong></td><td>ColorOS 16 GSI</td><td>ColorOS 16, 4.5 GB ZIP (8.3 GB system image), Mystic GSI on SourceForge</td><td>About 17.4 GB</td></tr>
           <tr><td><strong>Tecno</strong></td><td>HiOS 15 GSI</td><td>HiOS 15, 6.7 GB ZIP, NOPSGSI on SourceForge</td><td>About 22.2 GB</td></tr>
           <tr><td><strong>Infinix</strong></td><td>XOS 14 GSI</td><td>XOS 14, 5.4 GB ZIP, NOPSGSI on SourceForge</td><td>About 19.1 GB</td></tr>
-          <tr><td><strong>Sony</strong></td><td>Xperia UI 13 GSI</td><td>Xperia UI 13 (Android 13, ARM64), raw 3.0 GB, community Internet Archive item</td><td>About 7.2 GB</td></tr>
+          <tr><td><strong>Sony</strong></td><td>Xperia UI 13 GSI</td><td>Xperia UI 13 (ARM64), raw 3.0 GB, community Internet Archive item</td><td>About 7.2 GB</td></tr>
         </tbody>
       </table>
     </div>
@@ -172,11 +172,13 @@
 
     <h2 id="sony">Sony · Xperia UI 13</h2>
     <p><span class="pill info">GSI preset</span></p>
-    <p>One preset: <strong>Sony / Xperia UI 13 GSI</strong>. One tap downloads the free LineageOS 24 VM (1.12 GB) as the base disk and a 3.0 GB raw Xperia UI 13 GSI (Android 13, ARM64) ported from Sony Xperia firmware by NipponGSI, from a community Internet Archive item made for the AEmulator Plus phone emulator. ePhone checks the MD5 and attaches the image as the third disk. Setup needs about 7.2 GB free in total with the app. In the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc. ePhone does not host the image and no licence is granted.</p>
+    <p>One preset: <strong>Sony / Xperia UI 13 GSI</strong>. One tap downloads the free LineageOS 24 VM (1.12 GB) as the base disk and a 3.0 GB raw Xperia UI 13 GSI (ARM64) ported from Sony Xperia firmware by NipponGSI, from a community Internet Archive item made for the AEmulator Plus phone emulator. ePhone checks the MD5 and attaches the image as the third disk. Setup needs about 7.2 GB free in total with the app. In the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc. ePhone does not host the image and no licence is granted.</p>
 
-    <h2 id="meta">Meta · Horizon OS (PC guide)</h2>
+    <h2 id="meta">Meta · Horizon OS (guide)</h2>
     <p><span class="pill info">No phone image</span></p>
-    <p>Meta Horizon OS is Android-based, but Meta makes it only for Quest VR headsets. It needs Quest hardware (the VR compositor, head tracking and Quest kernel drivers), and no community GSI or phone port exists that boots it on a phone. The Meta tile therefore has no download: it explains this and links to the community builds that run real Horizon OS on a computer from your own Quest OTA. <strong>Prism</strong> runs Horizon OS in a window or a SteamVR headset on a Windows 10/11 PC. <strong>EmuXR2</strong> runs Quest 2 Horizon OS (v54 or v64) inside the Android Emulator on an Apple silicon Mac. <strong>OcuBox</strong> is an early Windows research emulator for the Quest 2 kernel. None publishes a ready image, and none runs on iPhone. ePhone hosts no Meta firmware; Meta's terms apply.</p>
+    <p>Meta Horizon OS is Android-based, but Meta makes it only for Quest VR headsets. It needs Quest hardware (the VR compositor, head tracking and Quest kernel drivers), and no community build or GSI boots Horizon OS itself on a phone. The Meta tile therefore has no download: it explains this and links to the community projects.</p>
+    <p><strong>On a phone:</strong> <strong>Metaport</strong> is an unfinished compatibility layer that aims to run Horizon OS apps on an Android phone inside Cardboard goggles, from your own Quest OTA and bought apps. It has no releases yet. <strong>RVR</strong> runs four supported Quest VR games on an ARM64 phone or BlueStacks and streams them to SteamVR. It is a game runtime, not Horizon OS, and needs your own game files, a Windows PC and a SteamVR headset.</p>
+    <p><strong>On a computer:</strong> <strong>Prism</strong> runs real Horizon OS in a window or a SteamVR headset on a Windows 10/11 PC. <strong>EmuXR2</strong> runs Quest 2 Horizon OS (v54 or v64) inside the Android Emulator on an Apple silicon Mac. <strong>OcuBox</strong> is an early Windows research emulator for the Quest 2 kernel. None of the five publishes a ready image, and none runs on iPhone. ePhone hosts no Meta firmware; Meta's terms apply.</p>
 
     <h2 id="quantumos">Xubit · QuantumOS</h2>
     <p><span class="pill info">Boots · apps open</span></p>

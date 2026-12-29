@@ -43,7 +43,7 @@ struct FirmwareInstaller {
 
         switch instance.brand {
         case .meta:
-            throw InstallerError.noPayloadFound("The Meta tile shows a PC guide and has no phone image.")
+            throw InstallerError.noPayloadFound("The Meta tile shows a guide and has no phone image.")
         case .iphone:
             throw InstallerError.noPayloadFound("The iPhone tile uses the S5LBox installer, not the QEMU installer.")
         case .windowsPhone:

@@ -4,7 +4,7 @@
 //
 //  Info screen for the Meta tile. Meta Horizon OS is a Quest VR system and
 //  has no phone image, so this tile has no download. It explains why and
-//  links to the community builds that run Horizon OS on a computer.
+//  links to the community projects for Horizon OS on a phone and on a PC.
 //
 
 import SwiftUI
@@ -67,7 +67,7 @@ struct MetaSetupView: View {
                 .foregroundColor(.appText)
                 .fixedSize(horizontal: false, vertical: true)
 
-            Text("No phone image. Horizon OS runs on Quest VR headsets and on a computer only.")
+            Text("No phone image. Horizon OS runs on Quest VR headsets. Community projects run parts of it on a PC or a phone.")
                 .font(.system(size: 11, weight: .medium, design: .rounded))
                 .foregroundColor(.appText.opacity(0.5))
                 .fixedSize(horizontal: false, vertical: true)
@@ -81,7 +81,7 @@ struct MetaSetupView: View {
                 .tracking(1.5)
                 .foregroundColor(.appText.opacity(0.35))
 
-            Text("Meta Horizon OS is Android-based, but Meta makes it only for Quest headsets. It needs Quest hardware: the VR compositor, head tracking and Quest kernel drivers. No community port or GSI exists that boots it on a phone, so ePhone cannot offer a one-tap Meta phone.")
+            Text("Meta Horizon OS is Android-based, but Meta makes it only for Quest headsets. It needs Quest hardware: the VR compositor, head tracking and Quest kernel drivers. No community build or GSI boots Horizon OS itself on a phone, so ePhone cannot offer a one-tap Meta phone. The phone projects below are the closest ones that exist.")
                 .font(.system(size: 10.5, weight: .medium, design: .rounded))
                 .foregroundColor(.appText.opacity(0.55))
                 .fixedSize(horizontal: false, vertical: true)
@@ -100,10 +100,25 @@ struct MetaSetupView: View {
 
     private var guideSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("COMMUNITY BUILDS ON A COMPUTER")
+            Text("ON A PHONE (NO OPERATING SYSTEM)")
                 .font(.system(size: 9, weight: .bold, design: .rounded))
                 .tracking(1.5)
                 .foregroundColor(.appText.opacity(0.35))
+
+            guideRow(system: "Metaport · Android phone (work in progress)",
+                     source: "AkunDiscoRemake/Metaport22 on GitHub",
+                     detail: "A compatibility layer for running Meta Horizon OS apps on an Android phone inside Cardboard, from your own Quest OTA and bought apps. No releases yet: the phone app is not built and the Horizon OS shims are unfinished.",
+                     urlString: "https://github.com/AkunDiscoRemake/Metaport22")
+            guideRow(system: "RVR · ARM64 phone or BlueStacks",
+                     source: "alferiko/rvr-emulator-release on GitHub",
+                     detail: "Runs four supported Quest VR games (Manta, PILO, Assassin's Creed Nexus VR, Asgard's Wrath 2) on an ARM64 phone or BlueStacks and streams them to SteamVR. A game runtime, not Horizon OS. Needs your own game files, a Windows PC and a SteamVR headset.",
+                     urlString: "https://github.com/alferiko/rvr-emulator-release")
+
+            Text("FULL HORIZON OS ON A COMPUTER")
+                .font(.system(size: 9, weight: .bold, design: .rounded))
+                .tracking(1.5)
+                .foregroundColor(.appText.opacity(0.35))
+                .padding(.top, 6)
 
             guideRow(system: "Prism · Windows PC",
                      source: "MIXIDtheSilly/Prism on GitHub",
