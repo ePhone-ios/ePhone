@@ -104,7 +104,7 @@
       <li>With JIT off, the app loads the interpreter library: it looks for an explicit <code>-interp</code> name first, then the base name.</li>
       <li>With JIT on, it tries the <code>-jit</code> name first. That library exports <code>ephone_qemu_prepare_jit</code>, which the bridge calls to claim executable memory before the machine starts.</li>
       <li>If JIT memory cannot be prepared, the app falls back to the interpreter library and writes the reason to the log.</li>
-      <li>The engine must export <code>qemu_main</code> and <code>ephone_qemu_framebuffer</code>. If the frame hook is missing, the app unloads the library and will not boot.</li>
+      <li>The engine must export <code>qemu_main</code> and <code>ephone_qemu_copy_frame</code>. If the frame copy hook is missing, the app unloads the library and will not boot.</li>
       <li>QEMU cannot start twice from one loaded library, so each boot loads an unused copy. The app tries the bundled signed copies first (base, <code>-copy2</code> and <code>-copy3</code> for ARM64; base and <code>-copy2</code> for x86, for both interpreter and JIT), then makes a fresh clone of the bundled core in the app's temporary folder (<code>tmp/ephone-cores/</code>). The clone uses APFS copy-on-write, so it takes no disk space; if the system refuses the clone, the app makes a plain copy. That means there is no boot limit in one app launch. The temporary file is deleted right after it loads; the loaded copy stays in memory until the app closes.</li>
     </ul>
 
@@ -114,7 +114,7 @@
         <thead><tr><th>Export</th><th>Purpose</th></tr></thead>
         <tbody>
           <tr><td><code>qemu_main</code></td><td>Starts QEMU, attaches the display listener, runs the main loop and shuts down.</td></tr>
-          <tr><td><code>ephone_qemu_framebuffer</code></td><td>Copies the newest guest frame into a buffer the app can read.</td></tr>
+          <tr><td><code>ephone_qemu_copy_frame</code></td><td>Copies the newest guest frame into the app's buffer, so frames stay safe while QEMU runs. The adapter also exports <code>ephone_qemu_framebuffer</code> for older tools.</td></tr>
           <tr><td><code>ephone_qemu_touch</code></td><td>Queues a touch position and button state.</td></tr>
           <tr><td><code>ephone_qemu_key</code></td><td>Sends a small set of hardware keys: home, back, power and volume.</td></tr>
           <tr><td><code>ephone_qemu_quit</code></td><td>Asks QEMU to shut down.</td></tr>
@@ -170,7 +170,7 @@ ls ephone-ipa/Payload/ePhone.app/Frameworks | grep libqemu
 file ephone-ipa/Payload/ePhone.app/Frameworks/libqemu-system-*-jit.dylib
 ls ephone-ipa/Payload/ePhone.app/pcbios
 nm -gU ephone-ipa/Payload/ePhone.app/Frameworks/libqemu-system-aarch64-jit.dylib \
-  | grep -E '_qemu_main$|_ephone_qemu_(framebuffer|touch|key|is_interpreter|prepare_jit|set_jit_mapping|get_jit_mapping|jit_route|exit)$'</code></pre>
+  | grep -E '_qemu_main$|_ephone_qemu_(copy_frame|framebuffer|touch|key|is_interpreter|prepare_jit|set_jit_mapping|get_jit_mapping|jit_route|exit)$'</code></pre>
     <p>You should see the four engine libraries with their spare copies, each an arm64 Mach-O shared library, and <code>pcbios/</code> with <code>bios-256k.bin</code> and <code>vgabios-stdvga.bin</code>.</p>
 
     <div class="pager">
