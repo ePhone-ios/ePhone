@@ -6,9 +6,9 @@
 
 ## Universal Smartphone Emulator.
 
-ePhone is a free app for iPhone and iPad that runs virtual phones right on your screen. Pick a brand tile, and ePhone opens its setup screen with a Guest RAM slider and two buttons: Download sets up that brand's phone files, and Import a file… uses a file you already have. ePhone downloads, checks and unpacks the firmware, then puts it inside a phone body. Every tile starts its phone right on your screen. The source is on GitHub.
+ePhone is a free app for iPhone and iPad that runs virtual phones right on your screen. It let's you emulate mobile operating systems in iOS, completely free, all set up for you so you can boot in one tap. The cost? Nothing, only several Gigabytes of storage (Depending on the phone brand)! Pick a brand tile, and ePhone opens its setup screen with a Guest RAM slider and two buttons: Download sets up that brand's phone files, and Import a file… uses a file you already have. ePhone downloads, checks and unpacks the firmware, then puts it inside a phone body. Every tile starts its phone right on your screen. The source is on GitHub.
 
-There are 16 tiles: Xubit, iPhone, Android, Linux, Xiaomi, Samsung, OnePlus, OPPO, Tecno, Infinix, Huawei, Palm, Alcatel, BlackBerry, Windows Phone and Amazon. Each tile sets up its own phone in one tap, inside its own phone body. The iPhone tile runs real iPhone OS 3.1.3 on a virtual iPhone 3G with the S5LBox engine: tap Download iPhone OS to fetch Apple's firmware, or import your own IPSW.
+There are 16 tiles: Xubit, iPhone, Android, Linux Phone, Xiaomi, Samsung, OnePlus, OPPO, Tecno, Infinix, Huawei, Palm, Alcatel, BlackBerry, Windows Phone and Amazon. Each tile sets up its own phone in one tap, inside its own phone body. The iPhone tile runs real iPhone OS 3.1.3 on a virtual iPhone 3G with the S5LBox engine: tap Download iPhone OS to fetch Apple's firmware, or import your own IPSW.
 
 ## What you can run
 
@@ -19,7 +19,7 @@ There are 16 tiles: Xubit, iPhone, Android, Linux, Xiaomi, Samsung, OnePlus, OPP
 | Android (Pixel) | LineageOS 24 | A full Android phone on the ARM engine. |
 | Xiaomi, Samsung, OnePlus, OPPO, Tecno, Infinix | HyperOS 2, One UI 8, OxygenOS 16, ColorOS 16, HiOS 15, XOS 14 (unofficial GSI ports) | Vendor Android interfaces on the LineageOS base, with two quick steps in the boot menu. |
 | Huawei | OpenHarmony 7.0 | Huawei's open phone system on the ARM engine. |
-| Linux | Ubuntu Touch by UBports, or your own Linux disk | Ubuntu Touch runs on the x86 engine; imported disks use the bundled UEFI firmware. |
+| Linux Phone | Ubuntu Touch by UBports, or your own Linux disk | Ubuntu Touch runs on the x86 engine; imported disks use the bundled UEFI firmware. |
 | Palm | webOS (LuneOS) | webOS on the x86 engine. |
 | BlackBerry | BlackBerry 10 Device Simulator | BlackBerry 10 on the x86 engine. |
 | Windows Phone | Windows 10 Mobile 14393 | Windows 10 Mobile on the x86 engine, to the Start screen. |
@@ -70,7 +70,7 @@ Join the [ePhone Discord server](https://discord.gg/W5KYmvntRf) for support, bug
 
 If ePhone helps you, the easiest way to support the project is to [star the repository on GitHub](https://github.com/ePhone-ios/ePhone).
 
-ePhone was featured in ryp0.
+ePhone is also featured in ryp0 and AltGallery.
 
 ## Good to know
 
@@ -81,7 +81,7 @@ ePhone was featured in ryp0.
 - **iPhone 3G:** tap the iPhone tile, then **Download iPhone OS** to fetch Apple's 239 MB firmware or **Import IPSW** to pick your own. Setup needs about 1.5 GB free and keeps about 900 MB. The first boot takes a few minutes; the Home, Power, volume and Silent buttons sit below the screen.
 - **Storage trouble:** if ePhone is using far more space than expected or a partial download was left behind, delete the phone from the Library first. If the space does not return, delete ePhone, install it again and remove its old data folder. You can also report bugs on [GitHub](https://github.com/ePhone-ios/ePhone/issues) or in the [Discord server](https://discord.gg/W5KYmvntRf).
 - **Full-screen emulation:** turn on **Settings → Emulation → Full-screen emulation** to hide the phone frame and show only the screen, like UTM. A small **Controls** button at the top brings up the emulator controls when you need them. It works for every phone, including the iPhone tile.
-- **JIT:** JIT makes emulated phones much faster, roughly 10 to 20 times faster than the interpreter. You can turn it on with AltServer, StikDebug, SideStore or another JIT enabler on a supported iOS version. Without JIT, ePhone uses the interpreter, so give the first boot a little time.
+- **JIT:** JIT makes emulated phones much faster, roughly 10 to 20 times faster than the interpreter. You can turn it on with AltServer, StikDebug, SideStore or another JIT enabler on a supported iOS version. Without JIT, ePhone uses the interpreter, which is sluggish
 
 ## Build from source
 
