@@ -4,7 +4,7 @@
 //
 //  Where the real system of each brand lives, and what a phone virtual
 //  machine can do with it. Links point at the page that publishes it.
-//  Checked on 19 December 2026.
+//  Checked on 29 December 2026.
 //
 
 import Foundation
@@ -89,10 +89,14 @@ enum RealSystemsCatalog {
     static let ubuntuTouchImagePage = "https://github.com/ePhone-ios/ePhone/releases/tag/ubuntu-touch-x86"
     static let windowsPhoneGuide = "https://betawiki.net/wiki/Guide:Windows_10_build_15035_Installation_on_QEMU"
     static let windowsPhoneThread = "https://www.betaarchive.com/forum/viewtopic.php?t=40522"
+    static let xperiaGSIArchivePage = "https://archive.org/details/xperiagsiaemulatorplus"
+    static let metaPrismPage = "https://github.com/MIXIDtheSilly/Prism"
+    static let metaEmuXR2Page = "https://github.com/shlingusjambo-glitch/EmuXR2"
+    static let metaOcuBoxPage = "https://github.com/drycheetah84/OcuBox"
 
     /// The brands this sheet covers, with the selected brand first.
     static func orderedBrands(selected: PhoneBrand) -> [PhoneBrand] {
-        let covered: [PhoneBrand] = [.samsung, .xiaomi, .huawei, .amazon, .oneplus, .oppo, .tecno, .infinix, .palm, .alcatel, .blackberry, .linux, .windowsPhone]
+        let covered: [PhoneBrand] = [.samsung, .xiaomi, .huawei, .amazon, .oneplus, .oppo, .tecno, .infinix, .sony, .palm, .alcatel, .blackberry, .linux, .windowsPhone, .meta]
         guard covered.contains(selected) else { return covered }
         return [selected] + covered.filter { $0 != selected }
     }
@@ -170,6 +174,16 @@ enum RealSystemsCatalog {
             brand: .windowsPhone,
             headline: "Windows 10 Mobile 14393 is x86 and has a one-tap preset.",
             note: "The Windows Phone tile has a one-tap x86 preset for Microsoft's Windows 10 Mobile 14393 emulator disk. It downloads a 2.2 GB community Internet Archive ZIP, checks its SHA-256, unpacks a 2.9 GB VHD and boots it on the x86 core with q35, Core 2 Duo, 2 cores and an IDE disk, reaching the Windows 10 Mobile Start screen. Windows 10 Mobile build 14393 is the x86 phone emulator image offered on this tile. A 32-bit ARM build 15035 VHD is a PC recipe only: it needs Linaro 32-bit ARM UEFI, an ARM32 virtio-blk driver and a TrustZone-forced QEMU build. Lumia firmware is device-only."
+        ),
+        RealSystemBrandNote(
+            brand: .sony,
+            headline: "Xperia UI has a one-tap GSI preset.",
+            note: "Sony ships Xperia UI only on Xperia phones. The Sony tile has one preset: it downloads the free LineageOS 24 VM (1.07 GB) as the base disk and a 3.0 GB Xperia UI 13 GSI (an unofficial NipponGSI port from Sony Xperia firmware, from a community Internet Archive item made for the AEmulator Plus phone emulator), checks the MD5 and attaches the image as the third disk. In the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc. ePhone does not host the image and no licence is granted."
+        ),
+        RealSystemBrandNote(
+            brand: .meta,
+            headline: "Horizon OS has no phone image. It runs on Quest headsets and a PC only.",
+            note: "Meta Horizon OS is Android-based, but Meta makes it only for Quest VR headsets. It expects Quest hardware (the VR compositor, head tracking and Quest kernel drivers), and ePhone's ARM engine cannot boot it. No community GSI or phone port exists. Three community projects run real Horizon OS on a computer from your own Quest OTA: Prism (Windows PC), EmuXR2 (Apple silicon Mac, inside the Android Emulator) and OcuBox (an early Windows research emulator for the Quest 2 kernel). None publishes a ready image, and none runs on iPhone. ePhone hosts no Meta firmware; Meta's terms apply."
         )
     ]
 
@@ -421,6 +435,56 @@ enum RealSystemsCatalog {
             license: "Proprietary (BlackBerry; community upload; ePhone does not host it)",
             status: .qemuPreset,
             detail: "BlackBerry 10 Device Simulator for Linux, BB10 10.3.1 build 2576 (2015), 1.1 GB, MD5 656be03a81498b498aeb759cc95e05d6. The BlackBerry tile preset checks the MD5, pulls the simulator ZIP out of the installer, unpacks the VMware disk under blackberry/ and deletes the installer and the intermediate ZIP. ePhone sets it up on the x86 core with the PC machine, SeaBIOS, an IDE disk, USB input and an e1000 network card (2 cores, 1–2 GB RAM). The sparse disk starts at about 1.9 GB and can grow to its 8 GB virtual size. The vendor's terms apply."
+        ),
+        RealSystemSource(
+            id: "sony-xperiaui-gsi",
+            brand: .sony,
+            system: "Xperia UI 13 GSI (one tap preset)",
+            sourceName: "Internet Archive item by theegoiko",
+            urlString: xperiaGSIArchivePage,
+            license: "Sony firmware port, no open licence",
+            status: .gsi,
+            detail: "Xperia UI 13.0 (Android 13, ARM64) ported from Sony Xperia firmware by NipponGSI, a 3.0 GB raw system image (MD5 cbaece4b077be6638f6fe524a2250b78), from a community Internet Archive item made for the AEmulator Plus phone emulator. The Sony tile preset downloads it with the free LineageOS 24 VM as the base and attaches it as the third disk. ePhone links to the item and does not host it."
+        ),
+        RealSystemSource(
+            id: "sony-xperiaui-10-gsi",
+            brand: .sony,
+            system: "Xperia UI 10 GSI (Android 10)",
+            sourceName: "Internet Archive item by theegoiko",
+            urlString: xperiaGSIArchivePage,
+            license: "Sony firmware port, no open licence",
+            status: .gsi,
+            detail: "Xperia Android 10 (AB, ARM64), a 2.5 GB raw system image (MD5 85199e8304b149a3562810df51ff4ba7) in the same archive item. It is older than the one-tap Xperia UI 13 preset. ePhone links to the item and does not host it."
+        ),
+        RealSystemSource(
+            id: "meta-horizon-prism",
+            brand: .meta,
+            system: "Horizon OS on a Windows PC (Prism)",
+            sourceName: "MIXIDtheSilly/Prism on GitHub",
+            urlString: metaPrismPage,
+            license: "Source in repo; needs your own Quest OTA",
+            status: .pcGuide,
+            detail: "Prism boots Meta's own Horizon OS from your Quest OTA in a window on a Windows 10/11 PC, or in a PC VR headset through SteamVR. It is an Android 14 x86_64 emulator with PC-side shims for Quest hardware. No ready image is published, and it does not run on a phone."
+        ),
+        RealSystemSource(
+            id: "meta-horizon-emuxr2",
+            brand: .meta,
+            system: "Horizon OS on an Apple silicon Mac (EmuXR2)",
+            sourceName: "shlingusjambo-glitch/EmuXR2 on GitHub",
+            urlString: metaEmuXR2Page,
+            license: "GPL-3.0; needs your own Quest 2 OTA",
+            status: .pcGuide,
+            detail: "EmuXR2 patches an Android 12L arm64 emulator image with Quest 2 firmware (Horizon OS v54 or v64) and runs it on an Apple silicon Mac. No ready image is published; you extract your own Quest OTA. It does not run on a phone or on Windows."
+        ),
+        RealSystemSource(
+            id: "meta-horizon-ocubox",
+            brand: .meta,
+            system: "Quest 2 system research (OcuBox)",
+            sourceName: "drycheetah84/OcuBox on GitHub",
+            urlString: metaOcuBoxPage,
+            license: "MIT; needs your own Quest 2 OTA",
+            status: .pcGuide,
+            detail: "An early research emulator for the Quest 2 operating system on Windows. It boots the unaltered Quest 2 kernel from your own OTA on a Unicorn core; it is not a full system, and it has no ready image or phone build."
         )
     ]
 }

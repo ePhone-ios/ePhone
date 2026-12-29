@@ -19,7 +19,7 @@ enum GSIImportError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .notAndroidVM:
-            return "This phone has no LineageOS VM. Create a Pixel, Galaxy, Redmi, OnePlus, OPPO, Tecno or Infinix phone first."
+            return "This phone has no LineageOS VM. Create a Pixel, Galaxy, Redmi, OnePlus, OPPO, Tecno, Infinix or Sony phone first."
         case .noImageFound:
             return "No .img system image was found. Unzip the GSI and pick the raw system image."
         case .imageTooSmall(let bytes):

@@ -80,7 +80,9 @@ struct CreatePhoneSheetView: View {
             closeAfterSetup = false
         }) { brand in
             Group {
-                if brand.opensIPhoneSetup {
+                if brand.opensMetaGuide {
+                    MetaSetupView()
+                } else if brand.opensIPhoneSetup {
                     IPhoneSetupView(store: store) { finishSetup() }
                 } else {
                     BrandSetupView(store: store, brand: brand) { finishSetup() }
@@ -171,7 +173,7 @@ struct CreatePhoneSheetView: View {
                         Text("Real systems")
                             .font(.system(size: 11, weight: .bold, design: .rounded))
                             .foregroundColor(.appText.opacity(0.9))
-                        Text("Where One UI, HyperOS, Fire OS, HarmonyOS and Windows Phone live.")
+                        Text("Where One UI, HyperOS, Xperia UI, Fire OS, HarmonyOS and Windows Phone live.")
                             .font(.system(size: 9, weight: .medium, design: .rounded))
                             .foregroundColor(.appText.opacity(0.45))
                             .lineLimit(2)

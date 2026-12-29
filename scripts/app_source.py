@@ -50,9 +50,10 @@ APP_DESCRIPTION = (
     "ePhone runs virtual phones right on your screen. Pick a brand tile, tap "
     "Download, and ePhone fetches, checks and unpacks the phone files inside a "
     "phone body.\n\n"
-    "The 16 tiles include iPhone OS 3.1.3 on a virtual iPhone 3G, Android "
-    "(LineageOS 24), Xubit with QuantumOS, Linux, Windows Phone, Palm webOS and "
-    "BlackBerry 10.\n\n"
+    "The 18 tiles include iPhone OS 3.1.3 on a virtual iPhone 3G, Android "
+    "(LineageOS 24), Xubit with QuantumOS, Linux, Windows Phone, Palm webOS, "
+    "BlackBerry 10 and Xperia UI 13 on Sony. The Meta tile links to the "
+    "community PC builds of Horizon OS; no phone image exists.\n\n"
     "ePhone's own code is free software under GPL-3.0-or-later. It needs iOS "
     "15.0 or later. Docs and help: https://ephone-ios.github.io/ePhone/"
 )

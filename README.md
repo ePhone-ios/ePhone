@@ -8,7 +8,7 @@
 
 ePhone is a free app for iPhone and iPad that runs virtual phones right on your screen. It let's you emulate mobile operating systems in iOS, completely free, all set up for you so you can boot in one tap. The cost? Nothing, only several Gigabytes of storage (Depending on the phone brand)! Pick a brand tile, and ePhone opens its setup screen with a Guest RAM slider and two buttons: Download sets up that brand's phone files, and Import a file… uses a file you already have. ePhone downloads, checks and unpacks the firmware, then puts it inside a phone body. Every tile starts its phone right on your screen. The source is on GitHub.
 
-There are 16 tiles: Xubit, iPhone, Android, Linux Phone, Xiaomi, Samsung, OnePlus, OPPO, Tecno, Infinix, Huawei, Palm, Alcatel, BlackBerry, Windows Phone and Amazon. Each tile sets up its own phone in one tap, inside its own phone body. The iPhone tile runs real iPhone OS 3.1.3 on a virtual iPhone 3G with the S5LBox engine: tap Download iPhone OS to fetch Apple's firmware, or import your own IPSW.
+There are 18 tiles: Xubit, iPhone, Android, Linux Phone, Xiaomi, Samsung, OnePlus, OPPO, Tecno, Infinix, Sony, Huawei, Palm, Alcatel, BlackBerry, Windows Phone, Amazon and Meta. Every tile except Meta sets up its own phone in one tap, inside its own phone body. The iPhone tile runs real iPhone OS 3.1.3 on a virtual iPhone 3G with the S5LBox engine: tap Download iPhone OS to fetch Apple's firmware, or import your own IPSW. The Sony tile runs a one-tap Xperia UI 13 GSI on the LineageOS 24 base. The Meta tile explains why Horizon OS has no phone image and links to the community PC builds.
 
 ## What you can run
 
@@ -17,7 +17,7 @@ There are 16 tiles: Xubit, iPhone, Android, Linux Phone, Xiaomi, Samsung, OnePlu
 | Xubit | QuantumOS 1.0, this project's own free phone system | Boots in seconds to a home screen with built-in apps. The easiest first try. |
 | iPhone | iPhone OS 3.1.3 on a virtual iPhone 3G (S5LBox engine) | Real iPhone OS with touch and the Home, Power, volume and Silent buttons. Downloads Apple's firmware or uses your IPSW. |
 | Android (Pixel) | LineageOS 24 | A full Android phone on the ARM engine. |
-| Xiaomi, Samsung, OnePlus, OPPO, Tecno, Infinix | HyperOS 2, One UI 8, OxygenOS 16, ColorOS 16, HiOS 15, XOS 14 (unofficial GSI ports) | Vendor Android interfaces on the LineageOS base, with two quick steps in the boot menu. |
+| Xiaomi, Samsung, OnePlus, OPPO, Tecno, Infinix, Sony | HyperOS 2, One UI 8, OxygenOS 16, ColorOS 16, HiOS 15, XOS 14, Xperia UI 13 (unofficial GSI ports) | Vendor Android interfaces on the LineageOS base, with two quick steps in the boot menu. |
 | Huawei | OpenHarmony 7.0 | Huawei's open phone system on the ARM engine. |
 | Linux Phone | Ubuntu Touch by UBports, or your own Linux disk | Ubuntu Touch runs on the x86 engine; imported disks use the bundled UEFI firmware. |
 | Palm | webOS (LuneOS) | webOS on the x86 engine. |
@@ -25,12 +25,13 @@ There are 16 tiles: Xubit, iPhone, Android, Linux Phone, Xiaomi, Samsung, OnePlu
 | Windows Phone | Windows 10 Mobile 14393 | Windows 10 Mobile on the x86 engine, to the Start screen. |
 | Alcatel | Firefox OS 1.3 (stock firmware, Alcatel One Touch Fire) | Boots Firefox OS on the ARM engine. The 114 MB download unpacks to the phone's boot image and system disk, with a Guest RAM slider from 512 MB to 4 GB (2 GB by default). |
 | Amazon | Fire OS 8.3.3.8 (Fire HD 10, 13th Gen) | Boots Fire OS on the ARM engine. The 1.4 GB update unpacks to the phone's boot image and system disk, with a Guest RAM slider from 512 MB to 4 GB (2 GB by default). |
+| Meta | Horizon OS (Quest VR system; no phone image) | No download. The tile and the Real systems sheet link to the community builds that run Horizon OS on a PC from your own Quest OTA: Prism (Windows) and EmuXR2 (Apple silicon Mac). |
 
 ## Screenshots
 
 | ePhone Library | New ePhone tiles | Xubit setup | Settings |
 | --- | --- | --- | --- |
-| <img src="docs/assets/app-library.png" alt="ePhone Library screen with four phones" width="200"> | <img src="docs/assets/app-tiles.png" alt="New ePhone screen with all 16 brand tiles and their fit badges" width="200"> | <img src="docs/assets/app-setup.png" alt="Xubit setup screen with the fit banner and the Download button" width="200"> | <img src="docs/assets/app-settings.png" alt="ePhone Settings screen with User customisation and the Emulation switches" width="200"> |
+| <img src="docs/assets/app-library.png" alt="ePhone Library screen with four phones" width="200"> | <img src="docs/assets/app-tiles.png" alt="New ePhone screen with all 18 brand tiles and their fit badges" width="200"> | <img src="docs/assets/app-setup.png" alt="Xubit setup screen with the fit banner and the Download button" width="200"> | <img src="docs/assets/app-settings.png" alt="ePhone Settings screen with User customisation and the Emulation switches" width="200"> |
 
 | Xubit home | Windows 10 Mobile Start | Ubuntu Touch |
 | --- | --- | --- |
@@ -74,7 +75,7 @@ ePhone is also featured in ryp0 and AltGallery.
 
 ## Good to know
 
-- **Space:** totals include the ePhone app (about 386 MB installed). Xubit needs about 1.2 GB, Ubuntu Touch 7.1 GB, LuneOS 2.9 GB, BlackBerry 10 5.0 GB, LineageOS 24 4.0 GB, Windows 10 Mobile 6.2 GB and the GSI presets 10.6 to 22.2 GB. ePhone checks free space before the first download and tells you when to make room. The [space table](https://ephone-ios.github.io/ePhone/data/#space) lists every phone, including Alcatel and Amazon, and what stays on your iPhone.
+- **Space:** totals include the ePhone app (about 386 MB installed). Xubit needs about 1.2 GB, Ubuntu Touch 7.1 GB, LuneOS 2.9 GB, BlackBerry 10 5.0 GB, LineageOS 24 4.0 GB, Windows 10 Mobile 6.2 GB and the GSI presets 7.2 to 22.2 GB (Sony needs the least). ePhone checks free space before the first download and tells you when to make room. The [space table](https://ephone-ios.github.io/ePhone/data/#space) lists every phone, including Alcatel and Amazon, and what stays on your iPhone.
 - **GSI boot menu:** in the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from `/dev/block/vdc`.
 - **Image sources:** ePhone links to images on their public homes or uses a file you supply. The owner's terms still apply, so only use images you are allowed to use. The [images page](https://ephone-ios.github.io/ePhone/images/) lists every source and checksum.
 - **One phone at a time.** Phones stop when you leave the emulator screen, because iOS does not let them run in the background.

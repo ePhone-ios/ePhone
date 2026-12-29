@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds ePhone for the iOS Simulator, seeds sample phones into the app's
-# Documents folder and saves real screenshots of the Library, the 16
+# Documents folder and saves real screenshots of the Library, the 18
 # brand tiles, the Xubit setup screen and Settings.
 # Runs on a macOS GitHub Actions runner (the Screenshots workflow); it does
 # not run on Windows or Linux.

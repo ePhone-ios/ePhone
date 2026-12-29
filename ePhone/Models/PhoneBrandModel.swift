@@ -93,9 +93,11 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
     case oppo
     case tecno
     case infinix
+    case sony
     case alcatel
     case blackberry
     case windowsPhone
+    case meta
 
     var id: String { rawValue }
 
@@ -118,6 +120,8 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
         case .huawei: return "Huawei"
         case .amazon: return "Amazon"
         case .windowsPhone: return "Windows Phone"
+        case .sony: return "Sony"
+        case .meta: return "Meta"
         }
     }
 
@@ -140,13 +144,15 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
         case .blackberry: return "BlackBerry 10"
         case .android: return "Pixel / LineageOS 24"
         case .windowsPhone: return "Windows 10 Mobile"
+        case .sony: return "Xperia UI 13 GSI"
+        case .meta: return "Horizon OS · PC guide"
         }
     }
 
     var architecture: PhoneArchitecture {
         switch self {
         case .iphone: return .armQemuIOS
-        case .android, .linux, .quantumOS, .xiaomi, .samsung, .huawei, .amazon, .oneplus, .palm, .oppo, .tecno, .infinix, .alcatel, .blackberry: return .aarch64
+        case .android, .linux, .quantumOS, .xiaomi, .samsung, .huawei, .amazon, .oneplus, .palm, .oppo, .tecno, .infinix, .sony, .alcatel, .blackberry, .meta: return .aarch64
         // Legacy ARM32 Windows Phone installs from older builds report arm32;
         // current x86 installs use their manifest architecture.
         case .windowsPhone: return .arm32
@@ -157,7 +163,7 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
     /// The aarch64 core also runs 32-bit ARM guests, so Windows Phone is
     /// available. The iPhone row uses the bundled S5LBox engine.
     var hasShippedCore: Bool {
-        architecture != .armQemuIOS
+        self != .meta && architecture != .armQemuIOS
     }
 
     /// True for the iPhone tile. Its card opens the iPhone 3G setup screen,
@@ -166,11 +172,17 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
         self == .iphone
     }
 
+    /// True for the Meta tile. Its card opens a guide screen that explains why
+    /// Horizon OS has no phone image and links to the community PC builds.
+    var opensMetaGuide: Bool {
+        self == .meta
+    }
+
     /// True for the brands that use an Android boot path.
     var isAndroidFamily: Bool {
         switch self {
-        case .android, .xiaomi, .samsung, .huawei, .oneplus, .oppo, .tecno, .infinix: return true
-        case .iphone, .linux, .quantumOS, .windowsPhone, .palm, .alcatel, .blackberry, .amazon: return false
+        case .android, .xiaomi, .samsung, .huawei, .oneplus, .oppo, .tecno, .infinix, .sony: return true
+        case .iphone, .linux, .quantumOS, .windowsPhone, .palm, .alcatel, .blackberry, .amazon, .meta: return false
         }
     }
 
@@ -191,7 +203,7 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
     var firmwareFormat: FirmwareFormat {
         switch self {
         case .iphone: return .ipsw
-        case .android, .linux, .quantumOS, .xiaomi, .samsung, .huawei, .amazon, .oneplus, .palm, .oppo, .tecno, .infinix, .alcatel, .blackberry: return .img
+        case .android, .linux, .quantumOS, .xiaomi, .samsung, .huawei, .amazon, .oneplus, .palm, .oppo, .tecno, .infinix, .sony, .alcatel, .blackberry, .meta: return .img
         case .windowsPhone: return .vhd
         }
     }
@@ -215,6 +227,8 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
         case .alcatel: return "flame.fill"
         case .blackberry: return "circle.grid.cross.fill"
         case .windowsPhone: return "rectangle.on.rectangle"
+        case .sony: return "camera.aperture"
+        case .meta: return "infinity"
         }
     }
 
@@ -237,6 +251,8 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
         case .alcatel: return "FF6611"
         case .blackberry: return "2A4B8D"
         case .windowsPhone: return "00A4EF"
+        case .sony: return "A259FF"
+        case .meta: return "0081FB"
         }
     }
 
@@ -259,6 +275,8 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
         case .alcatel: return "331505"
         case .blackberry: return "0A1428"
         case .windowsPhone: return "00243D"
+        case .sony: return "1A0E2E"
+        case .meta: return "07182B"
         }
     }
 
@@ -280,6 +298,8 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
         case .alcatel: return "120702"
         case .blackberry: return "03060D"
         case .windowsPhone: return "000B14"
+        case .sony: return "05020A"
+        case .meta: return "01050B"
         }
     }
 
@@ -288,7 +308,7 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
         switch self {
         case .quantumOS: return 480.0 / 1040.0
         case .iphone: return 2.0 / 3.0
-        case .android, .linux, .xiaomi, .samsung, .huawei, .oneplus, .palm, .oppo, .tecno, .infinix, .alcatel, .blackberry: return 9.0 / 19.5
+        case .android, .linux, .xiaomi, .samsung, .huawei, .oneplus, .palm, .oppo, .tecno, .infinix, .sony, .alcatel, .blackberry, .meta: return 9.0 / 19.5
         case .amazon: return 9.0 / 19.0
         case .windowsPhone: return 9.0 / 16.0
         }
@@ -301,7 +321,7 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
         case .iphone: return 64
         case .linux: return 2048
         case .windowsPhone: return 4096
-        case .android, .xiaomi, .samsung, .huawei, .amazon, .oneplus, .palm, .oppo, .tecno, .infinix, .alcatel, .blackberry: return 2048
+        case .android, .xiaomi, .samsung, .huawei, .amazon, .oneplus, .palm, .oppo, .tecno, .infinix, .sony, .alcatel, .blackberry, .meta: return 2048
         }
     }
 
@@ -312,7 +332,7 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
         case .iphone: return 8
         case .linux: return 8
         case .windowsPhone: return 16
-        case .android, .xiaomi, .samsung, .huawei, .amazon, .oneplus, .palm, .oppo, .tecno, .infinix, .alcatel, .blackberry: return 32
+        case .android, .xiaomi, .samsung, .huawei, .amazon, .oneplus, .palm, .oppo, .tecno, .infinix, .sony, .alcatel, .blackberry, .meta: return 32
         }
     }
 
@@ -322,7 +342,7 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
         case .quantumOS: return CGSize(width: 480, height: 1040)
         case .iphone: return CGSize(width: 320, height: 480)
         case .linux: return CGSize(width: 720, height: 1440)
-        case .android, .xiaomi, .samsung, .huawei, .oneplus, .palm, .oppo, .tecno, .infinix, .alcatel, .blackberry: return CGSize(width: 1080, height: 2340)
+        case .android, .xiaomi, .samsung, .huawei, .oneplus, .palm, .oppo, .tecno, .infinix, .sony, .alcatel, .blackberry, .meta: return CGSize(width: 1080, height: 2340)
         case .amazon: return CGSize(width: 1080, height: 2280)
         case .windowsPhone: return CGSize(width: 720, height: 1280)
         }
@@ -331,8 +351,8 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
     /// True for the Android-family launchers that show a navigation bar.
     var usesAndroidNavigationBar: Bool {
         switch self {
-        case .android, .xiaomi, .samsung, .huawei, .oneplus, .oppo, .tecno, .infinix: return true
-        case .iphone, .linux, .quantumOS, .windowsPhone, .palm, .alcatel, .blackberry, .amazon: return false
+        case .android, .xiaomi, .samsung, .huawei, .oneplus, .oppo, .tecno, .infinix, .sony: return true
+        case .iphone, .linux, .quantumOS, .windowsPhone, .palm, .alcatel, .blackberry, .amazon, .meta: return false
         }
     }
 
@@ -824,6 +844,34 @@ enum FirmwareCatalog {
         guestSystem: "XOS 14"
     )
 
+    // Xperia UI 13.0 (Android 13, ARM64) is an unofficial GSI port from Sony
+    // Xperia firmware by NipponGSI, kept in a community Internet Archive item
+    // made for the AEmulator Plus phone emulator. It is a raw 3.0 GB image, so
+    // one tap also downloads the free LineageOS VM (the base with the kernel
+    // and boot menu) and attaches Xperia UI as the third disk. ePhone links
+    // to it and does not host it.
+    static let xperiaUIGSIID = "sony-xperiaui-gsi"
+    static let xperiaUIGSIURL = "https://archive.org/download/xperiagsiaemulatorplus/XperiaUI-13.0-AB-13-20230720-NipponGSI.img"
+    static let xperiaUIGSIMD5 = "cbaece4b077be6638f6fe524a2250b78"
+    static let xperiaUIGSISizeMB = 3047
+
+    static let sonyXperiaUIGSI = FirmwareCatalogItem(
+        id: xperiaUIGSIID,
+        brand: .sony,
+        title: "Sony / Xperia UI 13 GSI (one tap setup)",
+        version: "Xperia UI 13 · Android 13 · ARM64",
+        downloadURL: xperiaUIGSIURL,
+        archiveType: .raw,
+        sizeMB: xperiaUIGSISizeMB,
+        qemuArgs: [],
+        availability: .outsideDownload,
+        availabilityNote: "An unofficial Xperia UI 13 GSI port from Sony Xperia firmware by NipponGSI, from a community Internet Archive item made for the AEmulator Plus phone emulator. ePhone links to it and does not host it; Sony's firmware terms apply and no open licence is granted. One tap also downloads the free LineageOS 24 VM (1.07 GB) as the base and attaches the 3.0 GB raw image as the third disk. Setup needs about 7 GB free. In the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc.",
+        shipsOwnDisks: true,
+        md5: xperiaUIGSIMD5,
+        basePresetID: "android-lineage-qemu-arm64",
+        guestSystem: "Xperia UI 13"
+    )
+
     // LuneOS is the community webOS build from webOS-ports. Its official
     // qemux86-64 emulator ZIP holds one VMware VMDK disk (1.6 GB) that the x86
     // core boots as an IDE disk with the virtio-gpu display so LuneOS starts
@@ -1002,6 +1050,7 @@ enum FirmwareCatalog {
         oppoColorOSGSI,
         tecnoHiOSGSI,
         infinixXOSGSI,
+        sonyXperiaUIGSI,
         palmLuneOS,
         alcatelFirefoxOS,
         blackberry10Simulator,
