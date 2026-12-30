@@ -4,7 +4,7 @@
   "version": 2,
   "subtitle": "Virtual phones on your iPhone",
   "description": "The official source for ePhone, a free app for iPhone and iPad that runs virtual phones on your screen. Every build comes from the GitHub Releases of https://github.com/ePhone-ios/ePhone.",
-  "iconURL": "https://ephone-ios.github.io/ePhone/assets/icon.png",
+  "iconURL": "https://ephone-ios.github.io/ePhone/assets/icon-square.png",
   "website": "https://ephone-ios.github.io/ePhone/",
   "tintColor": "#86FF75",
   "nsfw": false,
@@ -18,10 +18,20 @@
       "developerName": "ePhone",
       "subtitle": "Run virtual phones on your iPhone or iPad.",
       "localizedDescription": "ePhone runs virtual phones right on your screen. Pick a brand tile, tap Download, and ePhone fetches, checks and unpacks the phone files inside a phone body.\n\nThe 18 tiles include iPhone OS 3.1.3 on a virtual iPhone 3G, Android (LineageOS 24), Xubit with QuantumOS, Linux, Windows Phone, Palm webOS, BlackBerry 10 and Xperia UI 13 on Sony. The Meta tile explains that Horizon OS has no phone image and links to the community builds and phone projects.\n\nePhone's own code is free software under GPL-3.0-or-later. It needs iOS 15.0 or later. Docs and help: https://ephone-ios.github.io/ePhone/",
-      "iconURL": "https://ephone-ios.github.io/ePhone/assets/icon.png",
+      "iconURL": "https://ephone-ios.github.io/ePhone/assets/icon-square.png",
       "tintColor": "#86FF75",
       "category": "utilities",
       "versions": [
+        {
+          "version": "2.2.10",
+          "buildVersion": "77",
+          "date": "2026-12-30T16:48:37Z",
+          "localizedDescription": "Version 2.2.10 gives ePhone and the docs a bigger app icon with no white space around it.\n\n- **App icon.** The icon now fills its whole square, edge to edge, with no white corners. The glowing phone is larger in the frame. iOS rounds the corners itself, so the icon matches the size of other apps on the Home Screen.\n- **Docs, README and app source.** The docs header, download card, favicon, README picture and AltStore/SideStore source use the same bigger icon. The rounded shape stays, with dark corners instead of white.\n\nSHA-256: `0d2450bef9696ebcb78298659a27d20602f671a71fdd7e5cd43d816638313b32`",
+          "downloadURL": "https://github.com/ePhone-ios/ePhone/releases/download/v2.2.10-build.77/ePhone-2.2.10-adhoc.ipa",
+          "size": 63332640,
+          "sha256": "0d2450bef9696ebcb78298659a27d20602f671a71fdd7e5cd43d816638313b32",
+          "minOSVersion": "15.0"
+        },
         {
           "version": "2.2.9",
           "buildVersion": "76",
