@@ -29,7 +29,7 @@ from release_notes import build_notes
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_OUT = ROOT / "docs" / "source.json"
 SITE = "https://ephone-ios.github.io/ePhone"
-ICON_URL = SITE + "/assets/icon.png"
+ICON_URL = SITE + "/assets/icon-square.png"
 BUNDLE_ID = "com.ephone.app"
 # The IPA is ad-hoc signed with get-task-allow (see the signing step in
 # .github/workflows/build-ipa.yml). AltStore and SideStore refuse an app whose

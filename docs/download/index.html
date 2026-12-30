@@ -6,13 +6,13 @@
   <title>Download ePhone · ePhone Docs</title>
   <meta name="description" content="Download ePhone 2.2.9 for iPhone and iPad. Get the IPA, its SHA-256, install steps and what is new, in plain language.">
   <link rel="icon" type="image/png" href="/ePhone/assets/icon.png">
-  <link rel="apple-touch-icon" href="/ePhone/assets/icon.png">
+  <link rel="apple-touch-icon" href="/ePhone/assets/icon-square.png">
   <link rel="stylesheet" href="/ePhone/assets/style.css">
   <meta name="theme-color" content="#06080b">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Download ePhone · ePhone Docs">
   <meta property="og:description" content="Download ePhone 2.2.9 for iPhone and iPad. Get the IPA, its SHA-256, install steps and what is new, in plain language.">
-  <meta property="og:image" content="https://ephone-ios.github.io/ePhone/assets/icon.png">
+  <meta property="og:image" content="https://ephone-ios.github.io/ePhone/assets/icon-square.png">
   <meta property="og:url" content="https://ephone-ios.github.io/ePhone/download/">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Download ePhone · ePhone Docs">
@@ -89,7 +89,14 @@
 
     <p>Using AltStore or SideStore? Add the <a href="/ePhone/installation/#source">ePhone source</a> in your tool to install ePhone and get new builds without the manual download.</p>
 
-    <h2 id="new">What is new in 2.2.9</h2>
+        <h2 id="new">What is new in 2.2.10</h2>
+    <p>Version 2.2.10 gives ePhone and the docs a bigger app icon with no white space around it.</p>
+    <ul>
+      <li><strong>App icon.</strong> The icon now fills its whole square, edge to edge, with no white corners. The glowing phone is larger in the frame. iOS rounds the corners itself, so the icon matches the size of other apps on the Home Screen.</li>
+      <li><strong>Docs, README and app source.</strong> The docs header, download card, favicon, README picture and AltStore/SideStore source use the same bigger icon. The rounded shape stays, with dark corners instead of white.</li>
+    </ul>
+
+    <h2 id="new-prev">What is new in 2.2.9</h2>
     <p>Version 2.2.9 updates the Sony and Meta tiles.</p>
     <ul>
       <li><strong>Sony · Xperia UI 13.</strong> The Sony tile no longer says "Android" anywhere: the tile, the setup screen and the Real systems entries now show only Xperia UI 13 (ARM64). The preset and steps are unchanged.</li>
@@ -97,26 +104,12 @@
       <li><strong>Real systems.</strong> The Real systems sheet for Meta lists Metaport and RVR, and the Sony sources no longer mention Android.</li>
     </ul>
 
-    <h2 id="new-prev">What is new in 2.2.8</h2>
+    <h2 id="new-prev2">What is new in 2.2.8</h2>
     <p>Version 2.2.8 adds two tiles, Sony and Meta.</p>
     <ul>
       <li><strong>Sony · Xperia UI 13.</strong> The Sony tile is a one-tap GSI preset. It downloads the free LineageOS 24 VM as the base and a 3.0 GB raw Xperia UI 13 GSI (an unofficial NipponGSI port from Sony Xperia firmware, from a community Internet Archive item), checks its MD5 and attaches it as the third disk. In the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc. Setup needs about 7.2 GB free.</li>
       <li><strong>Meta · Horizon OS guide.</strong> Meta Horizon OS is Android-based, but it runs only on Quest VR headsets. No community GSI or phone port exists, so the Meta tile has no download. It explains why and links to the community builds that run Horizon OS on a computer from your own Quest OTA: Prism (Windows PC), EmuXR2 (Apple silicon Mac) and OcuBox (Windows research).</li>
       <li><strong>Real systems.</strong> The Real systems sheet now covers Sony and Meta, with the Xperia UI GSI sources and the Horizon OS PC guides.</li>
-    </ul>
-
-    <h2 id="new-prev2">What is new in 2.2.7</h2>
-    <p>Version 2.2.7 fixes bugs and removes dead code across the app. Phone folders stay safer during backup, clone and import, setup screens keep the right state, and more firmware files set up correctly on the Android, BlackBerry 10 and iPhone tiles.</p>
-    <ul>
-      <li><strong>Safer phone library.</strong> <strong>Boot</strong> and <strong>Change RAM</strong> are off while a phone is being cloned or backed up, so a running phone cannot change its disks during a copy. Deleting a phone whose folder is already gone no longer shows a false error. Importing a backup while another backup runs now says why it stopped. A phone row drops its thumbnail when the snapshot is removed. The RAM editor no longer saves a temporary limit caused by the current iOS memory headroom.</li>
-      <li><strong>Setup screens.</strong> A retry after a failed Linux disk import keeps the imported-disk rows and limits instead of switching back to Ubuntu Touch. <strong>Check again</strong> and <strong>JIT &amp; signing</strong> stay off while the core test or a core import runs, and the core report refreshes after the JIT sheet changes the JIT state. The file list shows the right build label for each core name.</li>
-      <li><strong>Android and boot images.</strong> Android archives now pick the real <code>boot.img</code> even when <code>vendor_boot.img</code> or a recovery image comes first. <code>system.transfer.list</code> checks reject empty and inverted block ranges and empty commands.</li>
-      <li><strong>BlackBerry 10, Alcatel and Amazon.</strong> BlackBerry 10 unpacking now shows progress and stops on Cancel. Checksum notes on local file imports no longer claim a check that did not run.</li>
-      <li><strong>Backups and downloads.</strong> A cancelled or failed <code>.gz</code> import removes its partial file. A download never reports success from an old file at the destination, and no progress updates arrive after a download finishes. ZIP extraction reports encrypted entries, accepts a classic ZIP with exactly 65,535 entries and spots a truncated central directory.</li>
-      <li><strong>Emulator screens.</strong> The iPhone tile ignores taps on the black bar beside the screen. The bezel no longer sends a key release twice. A power-off during iPhone start reports Stopped instead of Running or failed. JIT status text matches the real state.</li>
-      <li><strong>System images and disks.</strong> A GSI free-space alert shows MB and GB values instead of <code>0 GB</code>, and a second GSI import for the same phone is refused cleanly. A failed disk creation removes the partial file.</li>
-      <li><strong>New build notice.</strong> The fallback popup now shows the release notes instead of the signing details and checksum lines, and the first sentence stays short.</li>
-      <li><strong>Cleanup.</strong> Removed unused code, views and helpers, including the old QEMU iPhone restore plan, the unused extra-file preset fields and unused model properties.</li>
     </ul>
 
     <h2 id="inside">What is in this download</h2>
