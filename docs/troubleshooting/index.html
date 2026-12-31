@@ -119,7 +119,8 @@
           <tr><td>“QEMU did not start (code …)”</td><td>Read the detail after the code. A bad firmware path or an unsupported setting is the usual cause. Reinstall the IPA if you did not edit the phone by hand.</td></tr>
           <tr><td>“The QEMU core stopped during boot”</td><td>The engine started and exited. Open the app log, then check <code>serial.log</code> in the phone folder for the guest's last lines.</td></tr>
           <tr><td>Stuck on Preparing</td><td>Loading a 33 MB library takes a moment. If it stays stuck, force-quit ePhone and try again. A failed load leaves a message in the log.</td></tr>
-          <tr><td>“All bundled copies … have already been used”</td><td>Each boot loads an unused engine copy; after the bundled copies, the app clones the core into its temporary folder and deletes the file right after it loads. This message appears only if that clone cannot be loaded at all. Close ePhone fully from the app switcher, open it again and tap Boot.</td></tr>
+          <tr><td>“QEMU exited with code 1” or another code</td><td>The engine stopped with an error. The text after the code is the engine's own last error message, and the full text is saved in <code>qemu-stderr.log</code> in the phone folder. <code>unable to map backing store for guest RAM: Cannot allocate memory</code> means iOS did not let the app take enough memory: pick a smaller RAM size, or install with a tool that keeps the Increased Memory Limit permission. <a href="/ePhone/faq/#memory">More about memory</a>.</td></tr>
+          <tr><td>“All bundled copies … have already been used”</td><td>Each boot loads an unused engine copy. When the bundled copies are used up, the app makes a fresh copy in its temporary folder, but iOS 27 does not load engine code from that folder. Close ePhone fully from the app switcher, open it again and tap Boot. Your phones stay installed. <a href="/ePhone/core/#loader">Copies per app launch</a>.</td></tr>
           <tr><td>“Not enough free space” or unpacking stops partway</td><td>Setup checks free space before the first download: the archive, its unpacked image and, for a GSI phone, the LineageOS base. Archives are deleted as soon as they unpack. If the disk fills, ePhone says “Not enough free space”; free some space and tap Download again. Nothing from the failed attempt stays on the phone.</td></tr>
           <tr><td>Xubit stays on its boot screen</td><td>This screen is normal while the QuantumOS kernel and shell start. The first boot takes extra time under the interpreter. Wait a couple of minutes, then read <code>serial.log</code>.</td></tr>
         </tbody>
@@ -177,6 +178,7 @@
         <tbody>
           <tr><td>App log</td><td>Which engine was found, the QEMU settings, the start result and errors.</td></tr>
           <tr><td><code>serial.log</code></td><td>The guest's firmware and kernel messages. In the phone folder, visible in Files.</td></tr>
+          <tr><td><code>qemu-stderr.log</code></td><td>QEMU's own error and warning lines from the last boot, in the phone folder. The last lines also show with the exit code.</td></tr>
           <tr><td>Settings → Core setup</td><td>Which engine file was found, whether it loaded and which piece is missing.</td></tr>
           <tr><td>GitHub Actions</td><td>Build logs for the app and the engines.</td></tr>
           <tr><td>Discord server</td><td>Community help, bug reports, feature requests and update news.</td></tr>

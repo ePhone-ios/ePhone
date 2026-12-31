@@ -119,6 +119,12 @@ void ephone_qemu_unload_core(void);
 /// Clears the cached JIT core folder probe; the next check scans again.
 void ephone_qemu_reset_jit_probe(void);
 
+/// Sets the file that receives QEMU's stderr while the machine runs. Pass
+/// NULL or an empty path to keep stderr unchanged. The file is truncated at
+/// each start, and its last lines are added to the error message when QEMU
+/// exits with a non-zero code.
+void ephone_qemu_set_stderr_path(const char * _Nullable path);
+
 int ephone_qemu_start_lines(const char * _Nonnull arguments);
 
 /// Asks QEMU to quit through its monitor and waits up to 3 seconds.

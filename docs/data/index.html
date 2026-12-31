@@ -82,6 +82,7 @@
 ├── efi_vars.fd              # UEFI settings for Android-family phones
 ├── os.vhd                   # Windows Phone disk
 ├── serial.log               # guest console output
+├── qemu-stderr.log          # engine error output from the last boot
 ├── snapshot.png             # library thumbnail
 ├── ubuntu-touch.img         # Ubuntu Touch 5 GB raw disk (x86 core)
 ├── luneos.vmdk              # LuneOS x86-64 emulator disk (x86 core)
@@ -96,6 +97,7 @@
           <tr><td><code>edk2-aarch64-code.fd</code></td><td>A copy of the bundled UEFI firmware for an imported Linux disk.</td><td>No; the Linux disk needs it to start.</td></tr>
           <tr><td><code>userdata.qcow2</code>, <code>vdb.qcow2</code></td><td>Your data disks. This is where the guest keeps your files.</td><td>This is your data. Back it up first.</td></tr>
           <tr><td><code>serial.log</code></td><td>The guest's console output.</td><td>Yes, it is only a log.</td></tr>
+          <tr><td><code>qemu-stderr.log</code></td><td>The engine's own error and warning lines from the last boot.</td><td>Yes, it is only a log.</td></tr>
           <tr><td><code>snapshot.png</code></td><td>The small picture on the phone row.</td><td>Yes, it is only a picture.</td></tr>
         </tbody>
       </table>

@@ -31,10 +31,16 @@ DEFAULT_OUT = ROOT / "docs" / "source.json"
 SITE = "https://ephone-ios.github.io/ePhone"
 ICON_URL = SITE + "/assets/icon-square.png"
 BUNDLE_ID = "com.ephone.app"
-# The IPA is ad-hoc signed with get-task-allow (see the signing step in
-# .github/workflows/build-ipa.yml). AltStore and SideStore refuse an app whose
-# permissions are not listed here, so keep this in sync with the signing step.
-ENTITLEMENTS = ["get-task-allow"]
+# The IPA is ad-hoc signed with get-task-allow and the Increased Memory Limit
+# permission (see the signing step in .github/workflows/build-ipa.yml).
+# AltStore and SideStore refuse an app whose permissions are not listed here,
+# so keep this in sync with the signing step. The memory permission raises the
+# app budget on iOS 27 from about 3.3 GB to about 6-8 GB when the signing tool
+# can grant it; a tool that cannot grant it drops it and the app still opens.
+ENTITLEMENTS = [
+    "get-task-allow",
+    "com.apple.developer.kernel.increased-memory-limit",
+]
 MAX_VERSIONS = 20
 
 SOURCE_NAME = "ePhone"

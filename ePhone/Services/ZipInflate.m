@@ -8,7 +8,13 @@
 #import <errno.h>
 #import <stdio.h>
 #import <string.h>
+#import <unistd.h>
 #import <zlib.h>
+
+/* iOS counts dirty file pages against the app's memory limit. A multi-gigabyte
+   extract would otherwise pile up gigabytes of dirty pages and iOS can end the
+   app with no error, so the writer flushes to disk at this interval. */
+static const uint64_t kEPhoneFlushInterval = 64u * 1024u * 1024u;
 
 static void ephoneSetInflateError(char *buffer, size_t size, NSString *message) {
     if (buffer == NULL || size == 0) {
@@ -99,6 +105,7 @@ int64_t ephone_inflate_raw(const char *sourcePath,
 
     uint64_t remaining = compressedSize;
     uint64_t written = 0;
+    uint64_t synced = 0;
     uint32_t crc = 0;
     int result = Z_OK;
     int failure = 0;
@@ -151,6 +158,16 @@ int64_t ephone_inflate_raw(const char *sourcePath,
             }
             crc = ephone_crc32_update(crc, output, produced);
             written += produced;
+            if (written - synced >= kEPhoneFlushInterval) {
+                errno = 0;
+                if (fflush(destination) != 0 || fsync(fileno(destination)) != 0) {
+                    failure = 1;
+                    ephoneSetWriteError(errorBuffer, errorBufferSize, errno,
+                                        @"Cannot write the extracted file.");
+                    break;
+                }
+                synced = written;
+            }
         }
 
         if (result == Z_STREAM_END) {
@@ -237,6 +254,7 @@ int64_t ephone_gunzip_file(const char *sourcePath,
     }
 
     uint64_t written = 0;
+    uint64_t synced = 0;
     int failure = 0;
     for (;;) {
         if (cancelFlag != NULL && *cancelFlag != 0) {
@@ -264,6 +282,16 @@ int64_t ephone_gunzip_file(const char *sourcePath,
             break;
         }
         written += (uint64_t)received;
+        if (written - synced >= kEPhoneFlushInterval) {
+            errno = 0;
+            if (fflush(destination) != 0 || fsync(fileno(destination)) != 0) {
+                ephoneSetWriteError(errorBuffer, errorBufferSize, errno,
+                                    @"Cannot write the extracted file.");
+                failure = 1;
+                break;
+            }
+            synced = written;
+        }
     }
 
     free(buffer);

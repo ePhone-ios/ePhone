@@ -234,6 +234,7 @@ enum AndroidSparseImage {
 
         try handle.seek(toOffset: UInt64(fileHeaderSize))
         var written: Int64 = 0
+        var lastSync: Int64 = 0
         progress?(0)
 
         for chunkIndex in 0..<totalChunks {
@@ -304,11 +305,18 @@ enum AndroidSparseImage {
             default:
                 throw AndroidImageError.sparseBadChunk("unknown chunk type \(type)")
             }
+            // iOS counts dirty file pages against the app's memory limit.
+            // Flush in steps so a multi-gigabyte image cannot use it up.
+            if written - lastSync >= 64 * 1_048_576 {
+                try output.synchronize()
+                lastSync = written
+            }
             progress?(min(1.0, Double(written) / Double(expectedSize)))
         }
 
         // Pad to the declared size so trailing holes read as zeros.
         try output.truncate(atOffset: UInt64(expectedSize))
+        try output.synchronize()
         } catch {
             try? FileManager.default.removeItem(at: destination)
             throw error

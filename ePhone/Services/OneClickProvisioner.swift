@@ -718,6 +718,7 @@ final class OneClickProvisioner: NSObject, ObservableObject {
             }
         }
         var copied: Int64 = 0
+        var lastSync: Int64 = 0
         do {
             while true {
                 try checkCancelled(token: token)
@@ -725,10 +726,17 @@ final class OneClickProvisioner: NSObject, ObservableObject {
                 if chunk.isEmpty { break }
                 try output.write(contentsOf: chunk)
                 copied += Int64(chunk.count)
+                // iOS counts dirty file pages against the app's memory limit.
+                // Flush in steps so a multi-gigabyte copy cannot use it up.
+                if copied - lastSync >= 64 * 1_048_576 {
+                    try output.synchronize()
+                    lastSync = copied
+                }
                 let fraction = min(1.0, Double(copied) / Double(max(size, 1)))
                 let detail = "Copied \(ByteCountFormatter.string(fromByteCount: copied, countStyle: .file)) of \(ByteCountFormatter.string(fromByteCount: size, countStyle: .file))"
                 updateProgress(progressBase + fraction * progressSpan, detail: detail)
             }
+            try output.synchronize()
         } catch {
             throw mapCopyError(error)
         }

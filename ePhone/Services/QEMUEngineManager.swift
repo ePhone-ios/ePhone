@@ -425,6 +425,10 @@ final class QEMUEngineManager: ObservableObject {
     }
 
     private func startCore(with arguments: [String]) -> Int32 {
+        // QEMU prints fatal errors to stderr and then exits. Keep that text so
+        // the exit message shows the real reason and the log keeps the rest.
+        let stderrPath = instance.directoryURL.appendingPathComponent("qemu-stderr.log").path
+        ephone_qemu_set_stderr_path(stderrPath)
         let commandLine = arguments.joined(separator: "\n")
         return commandLine.withCString { ephone_qemu_start_lines($0) }
     }

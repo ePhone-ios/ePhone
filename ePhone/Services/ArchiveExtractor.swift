@@ -156,6 +156,7 @@ struct ArchiveExtractor {
             let output = try FileHandle(forWritingTo: destination)
             defer { try? output.close() }
             var copied: Int64 = 0
+            var lastSync: Int64 = 0
             let chunkSize = 1_048_576
             progress(0.05)
             while true {
@@ -163,6 +164,12 @@ struct ArchiveExtractor {
                 guard let chunk = try input.read(upToCount: chunkSize), !chunk.isEmpty else { break }
                 try output.write(contentsOf: chunk)
                 copied += Int64(chunk.count)
+                // iOS counts dirty file pages against the app's memory limit.
+                // Flush in steps so a multi-gigabyte copy cannot use it up.
+                if copied - lastSync >= 64 * 1_048_576 {
+                    try output.synchronize()
+                    lastSync = copied
+                }
                 let fraction = sourceSize > 0
                     ? min(0.95, 0.05 + 0.9 * Double(copied) / Double(sourceSize))
                     : 0.95
@@ -672,6 +679,7 @@ struct ArchiveExtractor {
 
             var remaining = length
             var crc: UInt32 = 0
+            var lastSync: Int64 = 0
             let chunkSize = 1_048_576
             while remaining > 0 {
                 if isCancelled?() == true { throw ArchiveError.cancelled }
@@ -684,7 +692,15 @@ struct ArchiveExtractor {
                     crc = ephone_crc32_update(crc, raw.baseAddress, raw.count)
                 }
                 remaining -= Int64(chunk.count)
+                // iOS counts dirty file pages against the app's memory limit.
+                // Flush in steps so a multi-gigabyte copy cannot use it up.
+                let done = length - remaining
+                if done - lastSync >= 64 * 1_048_576 {
+                    try output.synchronize()
+                    lastSync = done
+                }
             }
+            try output.synchronize()
             guard crc == expectedCRC32 else {
                 throw ArchiveError.corruptArchive("The ZIP entry checksum is wrong.")
             }

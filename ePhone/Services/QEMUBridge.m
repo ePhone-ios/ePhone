@@ -11,6 +11,7 @@
 #import "QEMUBridge.h"
 
 #import <dlfcn.h>
+#import <fcntl.h>
 #import <os/proc.h>
 #import <pthread.h>
 #import <stdatomic.h>
@@ -92,6 +93,13 @@ static int gLoadedPathCount = 0;
 static NSString *const kEPhoneRuntimeCoreFolder = @"ephone-cores";
 static int gRuntimeCoreCounter = 0;
 static int gRuntimeCoreSwept = 0;
+/* 1 when iOS refused a fresh core copy in the app's data folder with a code
+   signature error (iOS 27 blocks executable code outside the signed app).
+   Later boots in this app session then skip the temporary copies. */
+static int gRuntimeCoreBlocked = 0;
+/* File that receives QEMU's stderr while the machine runs. Empty when the
+   app did not ask for one. */
+static char gQemuStderrPath[PATH_MAX] = "";
 
 static _Atomic int gRunning = 0;
 static _Atomic int gLastExitCode = -1;
@@ -111,6 +119,93 @@ static void ephoneSetError(NSString *message) {
     pthread_mutex_lock(&gLock);
     snprintf(gError, sizeof(gError), "%s", message.UTF8String ?: "");
     pthread_mutex_unlock(&gLock);
+}
+
+static BOOL ephoneRuntimeCoreBlocked(void) {
+    pthread_mutex_lock(&gLock);
+    BOOL blocked = gRuntimeCoreBlocked != 0;
+    pthread_mutex_unlock(&gLock);
+    return blocked;
+}
+
+void ephone_qemu_set_stderr_path(const char *path) {
+    pthread_mutex_lock(&gLock);
+    if (path != NULL && path[0] != '\0') {
+        snprintf(gQemuStderrPath, sizeof(gQemuStderrPath), "%s", path);
+    } else {
+        gQemuStderrPath[0] = '\0';
+    }
+    pthread_mutex_unlock(&gLock);
+}
+
+/* Reads the last lines of QEMU's stderr log and joins them on one line, so a
+   fatal QEMU message can be shown with the exit code. */
+static NSString *ephoneReadQemuStderr(const char *path) {
+    if (path == NULL || path[0] == '\0') {
+        return @"";
+    }
+    FILE *file = fopen(path, "rb");
+    if (file == NULL) {
+        return @"";
+    }
+    if (fseek(file, 0, SEEK_END) != 0) {
+        fclose(file);
+        return @"";
+    }
+    long size = ftell(file);
+    long start = size > 8192 ? size - 8192 : 0;
+    if (start < 0 || fseek(file, start, SEEK_SET) != 0) {
+        fclose(file);
+        return @"";
+    }
+    char buffer[8193];
+    size_t count = fread(buffer, 1, 8192, file);
+    fclose(file);
+    size_t offset = 0;
+    if (start > 0) {
+        /* The tail starts in the middle of a line: skip to the next one. */
+        while (offset < count && buffer[offset] != '\n') {
+            offset++;
+        }
+        if (offset < count) {
+            offset++;
+        }
+    }
+    if (offset >= count) {
+        return @"";
+    }
+    NSString *text = [[NSString alloc] initWithBytes:buffer + offset length:count - offset encoding:NSUTF8StringEncoding];
+    if (text == nil) {
+        text = [[NSString alloc] initWithBytes:buffer + offset length:count - offset encoding:NSISOLatin1StringEncoding];
+    }
+    if (text == nil) {
+        return @"";
+    }
+    NSArray<NSString *> *lines = [text componentsSeparatedByCharactersInSet:
+        [NSCharacterSet newlineCharacterSet]];
+    NSMutableArray<NSString *> *kept = [NSMutableArray array];
+    NSUInteger total = 0;
+    /* Keep the last lines: QEMU prints the fatal reason just before it exits. */
+    for (NSUInteger index = lines.count; index > 0; index--) {
+        NSString *line = [lines[index - 1] stringByTrimmingCharactersInSet:
+            [NSCharacterSet whitespaceCharacterSet]];
+        if (line.length == 0) {
+            continue;
+        }
+        if (total + line.length > 360 && kept.count > 0) {
+            break;
+        }
+        [kept insertObject:line atIndex:0];
+        total += line.length + 1;
+        if (total >= 360) {
+            break;
+        }
+    }
+    NSString *joined = [kept componentsJoinedByString:@" | "];
+    if (joined.length > 420) {
+        joined = [[joined substringToIndex:420] stringByAppendingString:@"..."];
+    }
+    return joined;
 }
 
 static int ephoneReadIntSysctl(const char *name, int *value) {
@@ -676,6 +771,17 @@ static int ephoneTryRuntimeCore(NSString *source,
                                   loadErrors, jitUnavailable, jitFallbackUsed, jitFailureDetail)) {
             return 1;
         }
+        /* On iOS 27 the kernel refuses to load engine code from the app's data
+           folder, even when the file is a signed copy of a bundled core. More
+           copies and retries cannot work in this app session. */
+        NSString *lastError = loadErrors.lastObject;
+        if (lastError != nil &&
+            [lastError rangeOfString:@"code signature invalid"].location != NSNotFound) {
+            pthread_mutex_lock(&gLock);
+            gRuntimeCoreBlocked = 1;
+            pthread_mutex_unlock(&gLock);
+            return 0;
+        }
         /* Only a clone is worth a second attempt: a plain copy failed as it is. */
         if (!cloned || (isJITCore && jitUnavailable != NULL && *jitUnavailable)) {
             return 0;
@@ -746,9 +852,11 @@ int ephone_qemu_load_core(const char *binaryName, int jitEnabled) {
 
     /* Every bundled copy is in use (or no bundled copy loaded). Clone the
        bundled core to a fresh file in the temporary folder and load that, so
-       one app session can boot more than 3 ARM64 or 2 x86 times. */
+       older iOS versions can boot more often in one app session. iOS 27
+       rejects engine code in the data folder; once that happens, the rest of
+       the runtime copies are skipped. */
     NSString *runtimeError = nil;
-    if (jitEnabled != 0 && !jitUnavailable) {
+    if (!ephoneRuntimeCoreBlocked() && jitEnabled != 0 && !jitUnavailable) {
         NSString *jitSource = ephoneFirstCoreFile([baseName stringByAppendingString:@"-jit"]);
         if (jitSource != nil &&
             ephoneTryRuntimeCore(jitSource, YES, jitEnabled != 0, requestedKey, loadErrors,
@@ -761,6 +869,9 @@ int ephone_qemu_load_core(const char *binaryName, int jitEnabled) {
         baseName
     ];
     for (NSString *stem in interpreterStems) {
+        if (ephoneRuntimeCoreBlocked()) {
+            break;
+        }
         NSString *source = ephoneFirstCoreFile(stem);
         if (source == nil) {
             continue;
@@ -772,7 +883,14 @@ int ephone_qemu_load_core(const char *binaryName, int jitEnabled) {
     }
 
     NSString *message = nil;
-    if (jitFailureDetail != nil) {
+    if (ephoneRuntimeCoreBlocked()) {
+        NSString *headline = (foundAnyFile && !foundUnusedFile)
+            ? [NSString stringWithFormat:@"All bundled copies of the %@ QEMU core have already been used in this app session", baseName]
+            : @"No more copies of the QEMU core can be loaded in this app session";
+        message = [NSString stringWithFormat:
+            @"%@, and iOS did not accept a fresh copy in the app's data folder. Close ePhone fully from the app switcher, open it again and tap Boot.",
+            headline];
+    } else if (jitFailureDetail != nil) {
         /* Skip the JIT detail itself: the interpreter error is what is missing. */
         NSString *interpreterDetail = runtimeError;
         for (NSString *entry in [loadErrors reverseObjectEnumerator]) {
@@ -843,20 +961,55 @@ static void *ephoneQemuThread(void *context) {
     (void)context;
 
     EPhoneQemuMainFn mainSymbol = NULL;
+    char stderrPath[PATH_MAX] = "";
     pthread_mutex_lock(&gLock);
     mainSymbol = gQemuMain;
+    snprintf(stderrPath, sizeof(stderrPath), "%s", gQemuStderrPath);
     pthread_mutex_unlock(&gLock);
+
+    /* QEMU prints fatal errors (for example a guest RAM mapping failure) to
+       stderr and then exits. Send stderr into the log file so that message is
+       kept and shown with the exit code instead of being lost. */
+    int savedStderr = -1;
+    if (stderrPath[0] != '\0') {
+        int stderrFile = open(stderrPath, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+        if (stderrFile < 0) {
+            /* No log file: do not read an older run's text as this run's. */
+            stderrPath[0] = '\0';
+        } else {
+            savedStderr = dup(STDERR_FILENO);
+            if (savedStderr < 0 || dup2(stderrFile, STDERR_FILENO) < 0) {
+                if (savedStderr >= 0) {
+                    close(savedStderr);
+                    savedStderr = -1;
+                }
+            }
+            if (stderrFile != STDERR_FILENO) {
+                close(stderrFile);
+            }
+        }
+    }
 
     int exitCode = -1;
     if (mainSymbol != NULL) {
         exitCode = mainSymbol(gArgCount, (const char **)gArguments);
     }
 
-    char message[256];
-    snprintf(message, sizeof(message), "QEMU exited with code %d.", exitCode);
+    if (savedStderr >= 0) {
+        dup2(savedStderr, STDERR_FILENO);
+        close(savedStderr);
+    }
+
+    NSString *stderrText = ephoneReadQemuStderr(stderrPath);
+    NSString *exitMessage = nil;
+    if (stderrText.length > 0) {
+        exitMessage = [NSString stringWithFormat:@"QEMU exited with code %d: %@", exitCode, stderrText];
+    } else {
+        exitMessage = [NSString stringWithFormat:@"QEMU exited with code %d.", exitCode];
+    }
     /* Publish the message before the exit code and the running flag, so a
        watcher that sees gRunning == 0 always reads this run's result. */
-    ephoneSetError([NSString stringWithUTF8String:message]);
+    ephoneSetError(exitMessage);
     atomic_store(&gLastExitCode, exitCode);
     atomic_store(&gRunning, 0);
     return NULL;

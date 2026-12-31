@@ -90,14 +90,23 @@
 
     <p>Using AltStore or SideStore? Add the <a href="/ePhone/installation/#source">ePhone source</a> in your tool to install ePhone and get new builds without the manual download.</p>
 
-        <h2 id="new">What is new in 2.2.10</h2>
+        <h2 id="new">What is new in 2.2.11</h2>
+    <p>Version 2.2.11 adds memory, large-write and iOS 27 repeat-boot fixes for the problems that stopped large GSIs (ColorOS 16) and Xubit on new iPhones.</p>
+    <ul>
+      <li><strong>More memory on iOS 27.</strong> ePhone now asks for Apple's Increased Memory Limit permission (<code>com.apple.developer.kernel.increased-memory-limit</code>). Without it, iOS 27 gives a sideloaded app only about 3.3 GB, even on an iPhone 18 Pro, and iOS ended ePhone with no error when a large GSI used up that budget. With the permission, iOS gives ePhone about 6–8 GB. Xcode with a Personal Team, AltStore, current SideStore builds and iloader grant it on free Apple IDs. A signing tool that cannot grant it drops the permission, and ePhone still installs with the old limit.</li>
+      <li><strong>Steady large writes.</strong> The ZIP and gzip unpackers, the firmware copy and the Android sparse image converter now flush to disk every 64 MB instead of keeping gigabytes of dirty data in memory. Large images unpack and copy without using up the app memory budget.</li>
+      <li><strong>Real engine errors.</strong> When QEMU stops with a code, the card now shows QEMU's own last error message after the code, and the full text goes to <code>qemu-stderr.log</code> in the phone folder. Before, QEMU's message was lost and the card only said “QEMU exited with code 1.”</li>
+      <li><strong>Boots on iOS 27.</strong> iOS 27 refuses to load engine copies from the app's data folder, so the temporary copies no longer load there. The IPA now carries five signed copies of each ARM64 engine instead of three: one app launch gives 5 boots with JIT off, or 5 JIT boots plus 5 interpreter fallback boots with JIT on. When the copies are used, the card now says to close ePhone fully from the app switcher, open it again and tap Boot. The IPA is about 25 MB larger.</li>
+    </ul>
+
+    <h2 id="new-prev">What is new in 2.2.10</h2>
     <p>Version 2.2.10 gives ePhone and the docs a bigger app icon with no white space around it.</p>
     <ul>
       <li><strong>App icon.</strong> The icon now fills its whole square, edge to edge, with no white corners. The glowing phone is larger in the frame. iOS rounds the corners itself, so the icon matches the size of other apps on the Home Screen.</li>
       <li><strong>Docs, README and app source.</strong> The docs header, download card, favicon, README picture and AltStore/SideStore source use the same bigger icon. The rounded shape stays, with dark corners instead of white.</li>
     </ul>
 
-    <h2 id="new-prev">What is new in 2.2.9</h2>
+    <h2 id="new-prev2">What is new in 2.2.9</h2>
     <p>Version 2.2.9 updates the Sony and Meta tiles.</p>
     <ul>
       <li><strong>Sony · Xperia UI 13.</strong> The Sony tile no longer says "Android" anywhere: the tile, the setup screen and the Real systems entries now show only Xperia UI 13 (ARM64). The preset and steps are unchanged.</li>
@@ -105,7 +114,7 @@
       <li><strong>Real systems.</strong> The Real systems sheet for Meta lists Metaport and RVR, and the Sony sources no longer mention Android.</li>
     </ul>
 
-    <h2 id="new-prev2">What is new in 2.2.8</h2>
+    <h2 id="new-prev3">What is new in 2.2.8</h2>
     <p>Version 2.2.8 adds two tiles, Sony and Meta.</p>
     <ul>
       <li><strong>Sony · Xperia UI 13.</strong> The Sony tile is a one-tap GSI preset. It downloads the free LineageOS 24 VM as the base and a 3.0 GB raw Xperia UI 13 GSI (an unofficial NipponGSI port from Sony Xperia firmware, from a community Internet Archive item), checks its MD5 and attaches it as the third disk. In the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc. Setup needs about 7.2 GB free.</li>
@@ -119,8 +128,8 @@
         <thead><tr><th>Part</th><th>Size</th><th>What it does</th></tr></thead>
         <tbody>
           <tr><td>The ePhone app</td><td>—</td><td>SwiftUI interface, controls, downloads, phone library and the S5LBox S5L8900 engine for the iPhone tile.</td></tr>
-          <tr><td>ARM engine (interpreter and JIT)</td><td>about 33.5 MB each</td><td>Runs Android phones and imported Linux disks. Each boot loads a fresh copy; the app clones new copies as needed, so one session has no boot limit.</td></tr>
-          <tr><td>x86 engine (interpreter and JIT)</td><td>about 28 MB each</td><td>Runs Windows 10 Mobile 14393, Ubuntu Touch, LuneOS and the BlackBerry 10 simulator. Uses fresh copies the same way.</td></tr>
+          <tr><td>ARM engine (interpreter and JIT)</td><td>about 33.5 MB each</td><td>Runs Android phones and imported Linux disks. Each boot loads a fresh copy of the engine. <a href="/ePhone/core/#loader">How the app loads the engine</a>.</td></tr>
+          <tr><td>x86 engine (interpreter and JIT)</td><td>about 28 MB each</td><td>Runs Windows 10 Mobile 14393, Ubuntu Touch, LuneOS and the BlackBerry 10 simulator. Uses fresh copies the same way. <a href="/ePhone/core/#loader">How copies work</a>.</td></tr>
           <tr><td>Firmware</td><td>one 64 MB file plus small BIOS files</td><td>UEFI firmware for ARM64, and BIOS/VGA ROMs for x86. QuantumOS starts its kernel directly and does not need UEFI.</td></tr>
           <tr><td>The IPA itself</td><td>63.3 MB download</td><td>About 386 MB after install. It is compressed, so the engines take more space once installed.</td></tr>
         </tbody>

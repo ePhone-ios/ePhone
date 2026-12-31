@@ -102,6 +102,7 @@
 
     <h2 id="certificate">Which certificate should you use?</h2>
     <p>ePhone comes as an ad-hoc IPA, which means you sign it yourself. A <strong>development certificate</strong> is the best choice: it includes a permission called <code>get-task-allow</code> that the optional JIT mode needs. Without it, ePhone still works, just in the slower interpreter mode.</p>
+    <p>ePhone also asks for <code>com.apple.developer.kernel.increased-memory-limit</code>. This Apple permission raises the memory iOS lets the app use from about 3.3 GB to about 6–8 GB on iPhone, so large phones and large GSI downloads finish without iOS closing ePhone. Xcode with a Personal Team, AltStore and iloader grant it on free Apple IDs; some SideStore versions drop it. A tool that cannot grant the permission usually drops it, and ePhone opens with the lower memory limit. If ePhone closes on launch after signing, the tool kept the permission without a profile that allows it; re-sign with AltStore, SideStore or Xcode. <a href="/ePhone/faq/#memory">More about memory</a>.</p>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Certificate</th><th>How long it lasts</th><th>JIT mode</th><th>Should you use it?</th></tr></thead>
@@ -150,7 +151,7 @@
         <tbody>
           <tr><td>“Unable to Install”</td><td>The certificate or profile does not match the bundle ID.</td><td>Sign it again with a development certificate. Do not change the bundle ID.</td></tr>
           <tr><td>“App integrity could not be verified”</td><td>The developer is not trusted yet.</td><td>Trust the developer in Settings, then open the app again.</td></tr>
-          <tr><td>The app closes on launch</td><td>The certificate expired, or the profile lacks a permission the app needs.</td><td>Sign it with a development certificate and refresh the profile.</td></tr>
+          <tr><td>The app closes on launch</td><td>The certificate expired, or the profile lacks a permission the app needs. Builds that ask for the Increased Memory Limit permission also close on launch if a signing tool keeps the permission without a profile that allows it.</td><td>Sign it with a development certificate and refresh the profile. If it starts right after signing such a build, re-sign with AltStore, SideStore or Xcode.</td></tr>
           <tr><td>The app stops opening after some time</td><td>The 7-day free certificate expired, or Apple revoked the certificate the tool used.</td><td>Sign it again with your own development certificate and install it over the old app.</td></tr>
           <tr><td>“No QEMU core found” or the engine did not load</td><td>iOS could not load the bundled engine. The current IPA has it, but a signing tool may have skipped it.</td><td>Reinstall the IPA from the download page and sign the whole app, including the <code>Frameworks</code> folder. <a href="/ePhone/troubleshooting/#core">More help</a>.</td></tr>
         </tbody>

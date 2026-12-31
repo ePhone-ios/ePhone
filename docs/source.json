@@ -75,7 +75,8 @@
       ],
       "appPermissions": {
         "entitlements": [
-          "get-task-allow"
+          "get-task-allow",
+          "com.apple.developer.kernel.increased-memory-limit"
         ],
         "privacy": {
           "NSLocalNetworkUsageDescription": "ePhone uses the local network for its guest downloads and device tools.",

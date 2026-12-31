@@ -201,22 +201,32 @@ jobs:
           /usr/bin/codesign --force --sign - --timestamp=none "$APP_PATH/Frameworks/libqemu-system-x86_64-jit.dylib"
           # QEMU cannot be initialised twice in one loaded image. Extra copies
           # of each core (interpreter and JIT) let the bridge load a fresh
-          # copy for every boot without copying: 3 ARM64 and 2 x86 boots per
-          # core type. After that the bridge copies the bundled core to its
-          # temporary folder and loads that copy. The interpreter copies use
-          # the base name and are the default fallback; the JIT copies use
+          # copy for every boot without copying: 5 ARM64 and 2 x86 boots per
+          # core type. iOS 27 refuses to load engine copies from the app's
+          # data folder, so the bundled copies are the boots one app launch
+          # gets. On older iOS versions the bridge then copies the bundled core
+          # to its temporary folder and loads that copy. The interpreter copies
+          # use the base name and are the default fallback; the JIT copies use
           # -jit.
           cp CoreArtifact/libqemu-system-aarch64.dylib "$APP_PATH/Frameworks/libqemu-system-aarch64-copy2.dylib"
           cp CoreArtifact/libqemu-system-aarch64.dylib "$APP_PATH/Frameworks/libqemu-system-aarch64-copy3.dylib"
+          cp CoreArtifact/libqemu-system-aarch64.dylib "$APP_PATH/Frameworks/libqemu-system-aarch64-copy4.dylib"
+          cp CoreArtifact/libqemu-system-aarch64.dylib "$APP_PATH/Frameworks/libqemu-system-aarch64-copy5.dylib"
           cp CoreArtifact/libqemu-system-x86_64.dylib "$APP_PATH/Frameworks/libqemu-system-x86_64-copy2.dylib"
           cp CoreArtifact/libqemu-system-aarch64-jit.dylib "$APP_PATH/Frameworks/libqemu-system-aarch64-jit-copy2.dylib"
           cp CoreArtifact/libqemu-system-aarch64-jit.dylib "$APP_PATH/Frameworks/libqemu-system-aarch64-jit-copy3.dylib"
+          cp CoreArtifact/libqemu-system-aarch64-jit.dylib "$APP_PATH/Frameworks/libqemu-system-aarch64-jit-copy4.dylib"
+          cp CoreArtifact/libqemu-system-aarch64-jit.dylib "$APP_PATH/Frameworks/libqemu-system-aarch64-jit-copy5.dylib"
           cp CoreArtifact/libqemu-system-x86_64-jit.dylib "$APP_PATH/Frameworks/libqemu-system-x86_64-jit-copy2.dylib"
           /usr/bin/codesign --force --sign - --timestamp=none "$APP_PATH/Frameworks/libqemu-system-aarch64-copy2.dylib"
           /usr/bin/codesign --force --sign - --timestamp=none "$APP_PATH/Frameworks/libqemu-system-aarch64-copy3.dylib"
+          /usr/bin/codesign --force --sign - --timestamp=none "$APP_PATH/Frameworks/libqemu-system-aarch64-copy4.dylib"
+          /usr/bin/codesign --force --sign - --timestamp=none "$APP_PATH/Frameworks/libqemu-system-aarch64-copy5.dylib"
           /usr/bin/codesign --force --sign - --timestamp=none "$APP_PATH/Frameworks/libqemu-system-x86_64-copy2.dylib"
           /usr/bin/codesign --force --sign - --timestamp=none "$APP_PATH/Frameworks/libqemu-system-aarch64-jit-copy2.dylib"
           /usr/bin/codesign --force --sign - --timestamp=none "$APP_PATH/Frameworks/libqemu-system-aarch64-jit-copy3.dylib"
+          /usr/bin/codesign --force --sign - --timestamp=none "$APP_PATH/Frameworks/libqemu-system-aarch64-jit-copy4.dylib"
+          /usr/bin/codesign --force --sign - --timestamp=none "$APP_PATH/Frameworks/libqemu-system-aarch64-jit-copy5.dylib"
           /usr/bin/codesign --force --sign - --timestamp=none "$APP_PATH/Frameworks/libqemu-system-x86_64-jit-copy2.dylib"
           echo "ARM64 and x86 interpreter and JIT QEMU cores embedded, with fresh copies for repeat boots."
           cp CoreArtifact/pcbios/* "$APP_PATH/pcbios/"
@@ -228,12 +238,15 @@ jobs:
             echo "AArch64 UEFI firmware embedded."
           fi
 
-      - name: Ad-hoc sign with get-task-allow
+      - name: Ad-hoc sign with app entitlements
         run: |
           set -euo pipefail
           APP_PATH="build/ePhone.xcarchive/Products/Applications/ePhone.app"
           ENTITLEMENTS="ePhone/Support/ePhone.entitlements"
           test -d "$APP_PATH"
+          # XcodeGen writes this file from project.yml (get-task-allow and the
+          # Increased Memory Limit permission). The fallback below only covers
+          # a checkout where the file was not generated.
           if [ ! -f "$ENTITLEMENTS" ]; then
             mkdir -p "$(dirname "$ENTITLEMENTS")"
             cat > "$ENTITLEMENTS" <<'PLIST'
@@ -242,6 +255,8 @@ jobs:
           <plist version="1.0">
           <dict>
             <key>get-task-allow</key>
+            <true/>
+            <key>com.apple.developer.kernel.increased-memory-limit</key>
             <true/>
           </dict>
           </plist>
@@ -252,6 +267,7 @@ jobs:
           echo "Entitlements in the signed app:"
           cat build/entitlements.plist
           grep -q "get-task-allow" build/entitlements.plist
+          grep -q "com.apple.developer.kernel.increased-memory-limit" build/entitlements.plist
 
       - name: Package the IPA
         run: |
@@ -274,11 +290,15 @@ jobs:
           unzip -l build/ePhone-adhoc.ipa | grep -q "Payload/ePhone.app/Frameworks/libqemu-system-aarch64.dylib"
           unzip -l build/ePhone-adhoc.ipa | grep -q "Payload/ePhone.app/Frameworks/libqemu-system-aarch64-copy2.dylib"
           unzip -l build/ePhone-adhoc.ipa | grep -q "Payload/ePhone.app/Frameworks/libqemu-system-aarch64-copy3.dylib"
+          unzip -l build/ePhone-adhoc.ipa | grep -q "Payload/ePhone.app/Frameworks/libqemu-system-aarch64-copy4.dylib"
+          unzip -l build/ePhone-adhoc.ipa | grep -q "Payload/ePhone.app/Frameworks/libqemu-system-aarch64-copy5.dylib"
           unzip -l build/ePhone-adhoc.ipa | grep -q "Payload/ePhone.app/Frameworks/libqemu-system-x86_64.dylib"
           unzip -l build/ePhone-adhoc.ipa | grep -q "Payload/ePhone.app/Frameworks/libqemu-system-x86_64-copy2.dylib"
           unzip -l build/ePhone-adhoc.ipa | grep -q "Payload/ePhone.app/Frameworks/libqemu-system-aarch64-jit.dylib"
           unzip -l build/ePhone-adhoc.ipa | grep -q "Payload/ePhone.app/Frameworks/libqemu-system-aarch64-jit-copy2.dylib"
           unzip -l build/ePhone-adhoc.ipa | grep -q "Payload/ePhone.app/Frameworks/libqemu-system-aarch64-jit-copy3.dylib"
+          unzip -l build/ePhone-adhoc.ipa | grep -q "Payload/ePhone.app/Frameworks/libqemu-system-aarch64-jit-copy4.dylib"
+          unzip -l build/ePhone-adhoc.ipa | grep -q "Payload/ePhone.app/Frameworks/libqemu-system-aarch64-jit-copy5.dylib"
           unzip -l build/ePhone-adhoc.ipa | grep -q "Payload/ePhone.app/Frameworks/libqemu-system-x86_64-jit.dylib"
           unzip -l build/ePhone-adhoc.ipa | grep -q "Payload/ePhone.app/Frameworks/libqemu-system-x86_64-jit-copy2.dylib"
           unzip -l build/ePhone-adhoc.ipa | grep -q "Payload/ePhone.app/pcbios/bios-256k.bin"
@@ -304,7 +324,7 @@ jobs:
             echo "- App bundle: $APP_SIZE"
             echo "- Ad-hoc IPA: $IPA_SIZE"
             echo "- Artifact: \`ePhone-adhoc-ipa\`"
-            echo "- The app is ad-hoc signed with \`get-task-allow\`. The entitlements are printed in the signing step."
+            echo "- The app is ad-hoc signed with \`get-task-allow\` and \`com.apple.developer.kernel.increased-memory-limit\`. The entitlements are printed in the signing step."
             echo "- Re-sign the IPA with AltStore, SideStore or Sideloadly using a development certificate. Distribution certificates do not include get-task-allow."
             echo "- The IPA always includes the QEMU core and UEFI firmware; the build fails without them."
           } >> "$GITHUB_STEP_SUMMARY"
