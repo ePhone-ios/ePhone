@@ -60,7 +60,7 @@ ePhone does not carry any phone system inside the app. When you create a phone, 
 
 ## Get ePhone
 
-Download the free IPA from the [download page](https://ephone-ios.github.io/ePhone/download/). The current version is 2.2.10, build 77 (63.3 MB), and it needs iOS 15.0 or later. Every build is also on [GitHub Releases](https://github.com/ePhone-ios/ePhone/releases), with the IPA and its SHA-256 attached. For AltStore or SideStore, add the ePhone source: `https://ephone-ios.github.io/ePhone/source.json` (steps on the [install page](https://ephone-ios.github.io/ePhone/installation/#source)).
+Download the free IPA from the [download page](https://ephone-ios.github.io/ePhone/download/). The current version is 2.2.11, build 78 (89.3 MB), and it needs iOS 15.0 or later. Every build is also on [GitHub Releases](https://github.com/ePhone-ios/ePhone/releases), with the IPA and its SHA-256 attached. For AltStore or SideStore, add the ePhone source: `https://ephone-ios.github.io/ePhone/source.json` (steps on the [install page](https://ephone-ios.github.io/ePhone/installation/#source)).
 
 The IPA is ad-hoc signed, so sign it again with your own Apple ID before you install it. AltStore, SideStore, Sideloadly, Feather or Scarlet all work, or you can use Xcode. TrollStore and LiveContainer also work on supported iOS versions. If you want to try JIT, pick a **development certificate**.
 
@@ -76,11 +76,11 @@ ePhone is also featured in ryp0 and AltGallery.
 
 ## Good to know
 
-- **Space:** totals include the ePhone app (about 386 MB installed). Xubit needs about 1.2 GB, Ubuntu Touch 7.1 GB, LuneOS 2.9 GB, BlackBerry 10 5.0 GB, LineageOS 24 4.0 GB, Windows 10 Mobile 6.2 GB and the GSI presets 7.2 to 22.2 GB (Sony needs the least). ePhone checks free space before the first download and tells you when to make room. The [space table](https://ephone-ios.github.io/ePhone/data/#space) lists every phone, including Alcatel and Amazon, and what stays on your iPhone.
+- **Space:** totals include the ePhone app (about 520 MB installed). Xubit needs about 1.3 GB, Ubuntu Touch 7.2 GB, LuneOS 3.0 GB, BlackBerry 10 5.1 GB, LineageOS 24 4.1 GB, Windows 10 Mobile 6.3 GB and the GSI presets 7.3 to 22.3 GB (Sony needs the least). ePhone checks free space before the first download and tells you when to make room. The [space table](https://ephone-ios.github.io/ePhone/data/#space) lists every phone, including Alcatel and Amazon, and what stays on your iPhone.
 - **GSI boot menu:** in the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from `/dev/block/vdc`.
 - **Image sources:** ePhone links to images on their public homes or uses a file you supply. The owner's terms still apply, so only use images you are allowed to use. The [images page](https://ephone-ios.github.io/ePhone/images/) lists every source and checksum.
 - **One phone at a time.** Phones stop when you leave the emulator screen, because iOS does not let them run in the background.
-- **iPhone 3G:** tap the iPhone tile, then **Download iPhone OS** to fetch Apple's 239 MB firmware or **Import IPSW** to pick your own. Setup needs about 1.5 GB free and keeps about 900 MB. The first boot takes a few minutes; the Home, Power, volume and Silent buttons sit below the screen.
+- **iPhone 3G:** tap the iPhone tile, then **Download iPhone OS** to fetch Apple's 239 MB firmware or **Import IPSW** to pick your own. Setup needs about 1.6 GB free and keeps about 900 MB. The first boot takes a few minutes; the Home, Power, volume and Silent buttons sit below the screen.
 - **Storage trouble:** if ePhone is using far more space than expected or a partial download was left behind, delete the phone from the Library first. If the space does not return, delete ePhone, install it again and remove its old data folder. You can also report bugs on [GitHub](https://github.com/ePhone-ios/ePhone/issues) or in the [Discord server](https://discord.gg/W5KYmvntRf).
 - **Full-screen emulation:** turn on **Settings → Emulation → Full-screen emulation** to hide the phone frame and show only the screen, like UTM. A small **Controls** button at the top brings up the emulator controls when you need them. It works for every phone, including the iPhone tile.
 - **JIT:** JIT makes emulated phones much faster, roughly 10 to 20 times faster than the interpreter. You can turn it on with AltServer, StikDebug, SideStore or another JIT enabler on a supported iOS version. Without JIT, ePhone uses the interpreter, which is sluggish

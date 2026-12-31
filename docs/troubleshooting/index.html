@@ -60,7 +60,7 @@
     <a href="/ePhone/build/">Build from source</a>
     <a href="/ePhone/credits/">Credits and licenses</a>
     <a href="https://github.com/ePhone-ios/ePhone/actions" class="side-external">Build runs</a>
-    <div class="side-meta">v2.2.10<br>iOS 15.0 or later</div>
+    <div class="side-meta">v2.2.11<br>iOS 15.0 or later</div>
   </aside>
   <div class="nav-overlay"></div>
 
@@ -104,8 +104,8 @@
     <p>A normal install with any signing tool, or with TrollStore, skips this extra step.</p>
 
     <h2 id="iphone-core">The iPhone or Windows Phone tile does nothing</h2>
-    <p><strong>iPhone tile:</strong> it does not use QEMU. Tapping iPhone opens the iPhone 3G setup screen, where you download Apple's firmware or import your own 3.1.3 IPSW. Setup needs about 1.5 GB free and a few minutes; the first boot takes a few more. If the iPhone will not boot, delete the phone, make sure about 1.5 GB is free, and run setup again. <a href="/ePhone/engine/">About the engine</a>.</p>
-    <p><strong>Windows Phone tile:</strong> the preset downloads 2.2 GB and unpacks a 2.9 GB VHD. It needs the x86 engine and the BIOS files from the IPA, plus about 6.2 GB free in total with the app. If the SHA-256 check fails, the download was damaged; try again on Wi-Fi. <a href="/ePhone/brands/#windows">Windows Phone notes</a>.</p>
+    <p><strong>iPhone tile:</strong> it does not use QEMU. Tapping iPhone opens the iPhone 3G setup screen, where you download Apple's firmware or import your own 3.1.3 IPSW. Setup needs about 1.6 GB free and a few minutes; the first boot takes a few more. If the iPhone will not boot, delete the phone, make sure about 1.6 GB is free, and run setup again. <a href="/ePhone/engine/">About the engine</a>.</p>
+    <p><strong>Windows Phone tile:</strong> the preset downloads 2.2 GB and unpacks a 2.9 GB VHD. It needs the x86 engine and the BIOS files from the IPA, plus about 6.3 GB free in total with the app. If the SHA-256 check fails, the download was damaged; try again on Wi-Fi. <a href="/ePhone/brands/#windows">Windows Phone notes</a>.</p>
 
     <h2 id="framebuffer">“Core loaded, but it has no frame copy hook”</h2>
     <p>The engine loaded, but it is not ePhone's build and cannot send screen frames to the app. ePhone stops instead of showing a fake screen. Install the IPA from the <a href="/ePhone/download/">download page</a>, or rebuild the engines with the project's adapter. <a href="/ePhone/core/#loader">How the loader checks the engine</a>.</p>
