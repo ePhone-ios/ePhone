@@ -23,6 +23,16 @@
       "category": "utilities",
       "versions": [
         {
+          "version": "2.2.11",
+          "buildVersion": "78",
+          "date": "2026-12-31T15:15:30Z",
+          "localizedDescription": "Version 2.2.11 adds memory, large-write and iOS 27 repeat-boot fixes for the problems that stopped large GSIs (ColorOS 16) and Xubit on new iPhones.\n\n- **More memory on iOS 27.** ePhone now asks for Apple's Increased Memory Limit permission (`com.apple.developer.kernel.increased-memory-limit`). Without it, iOS 27 gives a sideloaded app only about 3.3 GB, even on an iPhone 18 Pro, and iOS ended ePhone with no error when a large GSI used up that budget. With the permission, iOS gives ePhone about 6–8 GB. Xcode with a Personal Team, AltStore, current SideStore builds and iloader grant it on free Apple IDs. A signing tool that cannot grant it drops the permission, and ePhone still installs with the old limit.\n- **Steady large writes.** The ZIP and gzip unpackers, the firmware copy and the Android sparse image converter now flush to disk every 64 MB instead of keeping gigabytes of dirty data in memory. Large images unpack and copy without using up the app memory budget.\n- **Real engine errors.** When QEMU stops with a code, the card now shows QEMU's own last error message after the code, and the full text goes to `qemu-stderr.log` in the phone folder. Before, QEMU's message was lost and the card only said “QEMU exited with code 1.”\n- **Boots on iOS 27.** iOS 27 refuses to load engine copies from the app's data folder, so the temporary copies no longer load there. The IPA now carries five signed copies of each ARM64 engine instead of three: one app launch gives 5 boots with JIT off, or 5 JIT boots plus 5 interpreter fallback boots with JIT on. When the copies are used, the card now says to close ePhone fully from the app switcher, open it again and tap Boot. The IPA is about 25 MB larger.\n\nSHA-256: `ae05cddfaeffd49c0da9935738eaf391cd6d59cffdd7fb4c5da64c6b4885c2d6`",
+          "downloadURL": "https://github.com/ePhone-ios/ePhone/releases/download/v2.2.11-build.78/ePhone-2.2.11-adhoc.ipa",
+          "size": 89265108,
+          "sha256": "ae05cddfaeffd49c0da9935738eaf391cd6d59cffdd7fb4c5da64c6b4885c2d6",
+          "minOSVersion": "15.0"
+        },
+        {
           "version": "2.2.10",
           "buildVersion": "77",
           "date": "2026-12-30T16:48:37Z",
