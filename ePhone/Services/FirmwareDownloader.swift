@@ -167,7 +167,6 @@ final class FirmwareDownloader: NSObject, URLSessionDownloadDelegate {
              NSURLErrorInternationalRoamingOff,
              NSURLErrorCallIsActive,
              NSURLErrorDataNotAllowed,
-             NSURLErrorSecureConnectionFailed,
              NSURLErrorBadServerResponse,
              NSURLErrorZeroByteResource:
             return true
@@ -181,29 +180,30 @@ final class FirmwareDownloader: NSObject, URLSessionDownloadDelegate {
         status == 408 || status == 429 || (500...599).contains(status)
     }
 
-    /// Tries a failed download again after a short pause. Uses the system's
-    /// resume data when there is some, so a long file does not start over.
-    /// Gives up and reports the last error after `maxRetries` attempts.
-    private func retry(taskIdentifier: Int, resumeData: Data?, error: Error) {
+    /// Tries a failed download again after a short pause. `retryable` is true
+    /// for temporary errors (network drops and HTTP 408, 429 and 5xx). Uses
+    /// the system's resume data when there is some, so a long file does not
+    /// start over. Gives up and reports the last error after `maxRetries`
+    /// attempts.
+    private func retry(taskIdentifier: Int, resumeData: Data?, retryable: Bool, error: Error) {
         lock.lock()
         guard !finished, currentTaskIdentifier == taskIdentifier else {
             lock.unlock()
             return
         }
         let wasResumed = currentTaskResumed
-        let transient = isTransientNetworkError(error)
         let attempt = retryCount + 1
-        guard transient || wasResumed, attempt <= maxRetries else {
+        // A resumed task that the server rejects (for example, an expired
+        // link or a byte range it no longer offers) gets a fresh start from
+        // the first byte instead of stopping at once.
+        guard retryable || wasResumed, attempt <= maxRetries else {
             lock.unlock()
             finish(.failure(error))
             return
         }
         retryCount = attempt
-        // A resumed task that failed for a reason that is not a network error
-        // (for example, the server no longer offers that byte range) starts
-        // again from the first byte.
         var nextResumeData = resumeData
-        if wasResumed && !transient {
+        if wasResumed && !retryable {
             nextResumeData = nil
         }
         if let data = nextResumeData, data.isEmpty {
@@ -284,11 +284,10 @@ final class FirmwareDownloader: NSObject, URLSessionDownloadDelegate {
         let response = downloadTask.response as? HTTPURLResponse
         if let response = response, !(200...299).contains(response.statusCode) {
             let error = DownloadError.httpStatus(response.statusCode)
-            if isTransientStatus(response.statusCode) {
-                retry(taskIdentifier: taskIdentifier, resumeData: nil, error: error)
-            } else {
-                failIfCurrent(taskIdentifier, error: error)
-            }
+            retry(taskIdentifier: taskIdentifier,
+                  resumeData: nil,
+                  retryable: isTransientStatus(response.statusCode),
+                  error: error)
             return
         }
 
@@ -338,7 +337,10 @@ final class FirmwareDownloader: NSObject, URLSessionDownloadDelegate {
                 failIfCurrent(taskIdentifier, error: DownloadError.cancelled)
             } else {
                 let resumeData = nsError.userInfo[NSURLSessionDownloadTaskResumeData] as? Data
-                retry(taskIdentifier: taskIdentifier, resumeData: resumeData, error: error)
+                retry(taskIdentifier: taskIdentifier,
+                      resumeData: resumeData,
+                      retryable: isTransientNetworkError(error),
+                      error: error)
             }
         } else {
             lock.lock()
