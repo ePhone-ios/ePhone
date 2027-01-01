@@ -574,6 +574,9 @@ final class OneClickProvisioner: NSObject, ObservableObject {
 
             let message = error.localizedDescription
             publishCurrent {
+                ErrorLogStore.record(area: "Setup",
+                                     context: "\(brand.displayName) · \(preset.title)",
+                                     message: message)
                 self.phase = .failed
                 self.progress = 0
                 self.statusText = "Setup stopped"

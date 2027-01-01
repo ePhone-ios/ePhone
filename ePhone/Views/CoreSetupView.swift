@@ -365,12 +365,15 @@ struct CoreSetupSheet: View {
                         messageIsError = false
                         if isShowing { onCoreLoaded?() }
                     } else {
-                        message = "Added \(destination.lastPathComponent), but ePhone cannot use it right now. Expected \(refreshed.expectedFileName) or \(refreshed.fallbackFileName)."
+                        let warning = "Added \(destination.lastPathComponent), but ePhone cannot use it right now. Expected \(refreshed.expectedFileName) or \(refreshed.fallbackFileName)."
+                        message = warning
                         messageIsError = true
+                        ErrorLogStore.record(area: "Core", context: brand.displayName, message: warning)
                     }
                 case .failure(let error):
                     message = error.localizedDescription
                     messageIsError = true
+                    ErrorLogStore.record(area: "Core", context: brand.displayName, message: error.localizedDescription)
                 }
             }
         }
@@ -396,6 +399,8 @@ struct CoreSetupSheet: View {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
                         if isShowing { onCoreLoaded?() }
                     }
+                } else {
+                    ErrorLogStore.record(area: "Core", context: brand.displayName, message: result.message)
                 }
             }
         }

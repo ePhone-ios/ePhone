@@ -170,6 +170,7 @@ struct HomeLibraryView: View {
             case .failure(let error):
                 let nsError = error as NSError
                 if nsError.code != NSUserCancelledError {
+                    ErrorLogStore.record(area: "Backup", context: "File picker", message: error.localizedDescription)
                     presentAfterPicker(title: "Could not import the backup",
                                        message: error.localizedDescription)
                 }
@@ -342,8 +343,9 @@ struct HomeLibraryView: View {
     /// from a link, shows where to find the folder instead.
     private func openSharedFolder() {
         guard AppPaths.ensureSharedFolder() != nil else {
-            activeAlert = .message(title: "Shared folder",
-                                   message: "The Shared folder could not be created. A file named Shared blocks its place in the ePhone folder.")
+            let message = "The Shared folder could not be created. A file named Shared blocks its place in the ePhone folder."
+            ErrorLogStore.record(area: "Backup", context: "Shared folder", message: message)
+            activeAlert = .message(title: "Shared folder", message: message)
             return
         }
         let path = AppPaths.sharedFolder.path

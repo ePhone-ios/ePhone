@@ -83,6 +83,12 @@ final class LibraryStore: ObservableObject {
         reload(cleanupOrphans: true)
     }
 
+    /// Sets `lastError` and adds the message to Settings -> Error log.
+    private func setError(_ message: String, context: String = "") {
+        lastError = message
+        ErrorLogStore.record(area: "Library", context: context, message: message)
+    }
+
     /// Scans the library folder and loads every instance.json. On app launch
     /// (`cleanupOrphans`) it also removes device folders that never got an
     /// instance.json (an interrupted setup), old download temp files and the
@@ -152,7 +158,7 @@ final class LibraryStore: ObservableObject {
             instances = loaded.sorted { $0.createdAt > $1.createdAt }
             lastError = nil
         } catch {
-            lastError = error.localizedDescription
+            setError(error.localizedDescription, context: "Phone list")
         }
     }
 
@@ -241,7 +247,7 @@ final class LibraryStore: ObservableObject {
             lastError = nil
             return true
         } catch {
-            lastError = error.localizedDescription
+            setError(error.localizedDescription, context: instance.name)
             return false
         }
     }
@@ -252,11 +258,11 @@ final class LibraryStore: ObservableObject {
     func delete(_ instance: VirtualPhoneInstance) -> Bool {
         lastError = nil
         if cloningSourceIDs.contains(instance.id) {
-            lastError = "The phone is being cloned. Wait for the clone to finish."
+            setError("The phone is being cloned. Wait for the clone to finish.", context: instance.name)
             return false
         }
         if backupActivity != nil {
-            lastError = "A backup is running. Wait for it to finish or cancel it."
+            setError("A backup is running. Wait for it to finish or cancel it.", context: instance.name)
             return false
         }
         do {
@@ -274,7 +280,7 @@ final class LibraryStore: ObservableObject {
                 lastError = nil
                 return true
             }
-            lastError = error.localizedDescription
+            setError(error.localizedDescription, context: instance.name)
             return false
         }
     }
@@ -290,7 +296,7 @@ final class LibraryStore: ObservableObject {
         guard !cloningSourceIDs.contains(instance.id) else { return }
         let source = instance.directoryURL
         guard fileManager.fileExists(atPath: source.path) else {
-            lastError = "The phone folder is missing."
+            setError("The phone folder is missing.", context: instance.name)
             completion?(false)
             return
         }
@@ -359,7 +365,11 @@ final class LibraryStore: ObservableObject {
         if let copy = copy, !instances.contains(where: { $0.id == copy.id }) {
             instances.insert(copy, at: 0)
         }
-        lastError = error
+        if let error = error {
+            setError(error, context: name)
+        } else {
+            lastError = nil
+        }
         completion?(error == nil)
     }
 
@@ -543,6 +553,9 @@ final class LibraryStore: ObservableObject {
                     guard let self = self, self.backupCancelFlag === flag else { return }
                     self.backupCancelFlag = nil
                     self.backupActivity = nil
+                    if !PhoneBackup.isCancellation(error) {
+                        ErrorLogStore.record(area: "Backup", context: instance.name, message: error.localizedDescription)
+                    }
                     completion(.failure(error))
                 }
             }
@@ -614,6 +627,9 @@ final class LibraryStore: ObservableObject {
                     guard let self = self, self.backupCancelFlag === flag else { return }
                     self.backupCancelFlag = nil
                     self.backupActivity = nil
+                    if !PhoneBackup.isCancellation(error) {
+                        ErrorLogStore.record(area: "Backup", context: url.lastPathComponent, message: error.localizedDescription)
+                    }
                     completion(.failure(error))
                 }
             }

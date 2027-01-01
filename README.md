@@ -57,6 +57,7 @@ ePhone does not carry any phone system inside the app. When you create a phone, 
 - **Clipboard:** the emulator menu has two tools. Paste iPhone clipboard types your iPhone clipboard text into the phone as key presses (QEMU phones, US keyboard, with a text box open in the phone). Copy text from phone screen reads the text on the phone screen with on-device text recognition and copies it to the iPhone clipboard. The menu item is on every phone, including the iPhone tile.
 - **Backups and Shared folder:** long press a phone and choose Export backup to save the whole phone as a zip in the Shared folder. Shared shows in the Files app under On My iPhone → ePhone → Shared. Import phone backup… in the Library restores a phone from a zip as a new phone, so the original stays. The backup format uses ZIP64, so it can hold phones over 4 GB.
 - **New build notice:** ePhone checks the ePhone source file for a newer build and shows one popup for each new build, with Download and Later buttons. It stays quiet when you are offline.
+- **Error log:** Settings → Error log shows saved errors from setup, downloads, boots, installs, system images, cores, backups and library actions. Copy the list or clear it. The log stays on this iPhone and keeps the last 100 errors.
 
 ## Get ePhone
 

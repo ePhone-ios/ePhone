@@ -122,8 +122,10 @@ final class IPhoneEngineManager: ObservableObject {
         Self.workerGate.unlock()
         if otherWorkers > 0 {
             guard waitAttempts < 40 else {
-                state = .failed("The previous iPhone is still stopping. Wait a moment and tap Boot again.")
+                let message = "The previous iPhone is still stopping. Wait a moment and tap Boot again."
+                state = .failed(message)
                 statusLine = "Previous iPhone still stopping"
+                ErrorLogStore.record(area: "iPhone boot", context: instance.name, message: message)
                 return
             }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { [weak self] in
@@ -511,6 +513,7 @@ final class IPhoneEngineManager: ObservableObject {
         publishOnMain(generation: generation) {
             self.state = .failed(message)
             self.statusLine = "Stopped"
+            ErrorLogStore.record(area: "iPhone boot", context: self.instance.name, message: message)
         }
     }
 
@@ -559,6 +562,7 @@ final class IPhoneInstaller: ObservableObject {
     static let requiredFreeText = "about 1.5 GB"
 
     private var cancellation: InstallCancellation?
+    private var installName = "iPhone 3G"
 
     deinit {
         cancellation?.cancel()
@@ -574,6 +578,7 @@ final class IPhoneInstaller: ObservableObject {
         guard !isBusy, phase != .finished else { return }
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         let finalName = trimmed.isEmpty ? "iPhone 3G" : trimmed
+        installName = finalName
 
         let cancel = InstallCancellation()
         cancellation = cancel
@@ -935,6 +940,7 @@ final class IPhoneInstaller: ObservableObject {
                 self.errorMessage = error
                 self.stageText = ""
                 self.progress = 0
+                ErrorLogStore.record(area: "iPhone setup", context: self.installName, message: error)
             }
         }
     }

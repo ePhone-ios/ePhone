@@ -217,6 +217,12 @@ final class QEMUEngineManager: ObservableObject {
 
     // MARK: - Boot control
 
+    /// Sets the failed state and adds the error to Settings -> Error log.
+    private func fail(_ message: String) {
+        state = .failed(message)
+        ErrorLogStore.record(area: "Boot", context: instance.name, message: message)
+    }
+
     /// Loads the matching QEMU core and starts the machine.
     func boot() {
         bootWatchdog?.cancel()
@@ -237,7 +243,7 @@ final class QEMUEngineManager: ObservableObject {
         if state == .stopping || ephone_qemu_is_running() == 1 {
             guard waitAttempts < 80 else {
                 let reason = "The previous QEMU machine is still running. Wait for it to stop, or close ePhone completely from the app switcher and open it again."
-                state = .failed(reason)
+                fail(reason)
                 appendLog("Boot blocked: a QEMU machine is still running.")
                 return
             }
@@ -251,7 +257,7 @@ final class QEMUEngineManager: ObservableObject {
         if GSIImporter.isBusy(for: instance) {
             guard waitAttempts < 40 else {
                 let reason = "A system image import is still finishing. Wait a moment and tap Boot again."
-                state = .failed(reason)
+                fail(reason)
                 appendLog("Boot blocked: the system image import is still finishing.")
                 return
             }
@@ -263,7 +269,7 @@ final class QEMUEngineManager: ObservableObject {
         guard instance.brand.hasShippedCore else {
             let reason = instance.brand.coreUnavailableReason
                 ?? "This build has no core for \(instance.brand.displayName)."
-            state = .failed(reason)
+            fail(reason)
             appendLog("Boot blocked: \(reason)")
             return
         }
@@ -373,6 +379,9 @@ final class QEMUEngineManager: ObservableObject {
                     // Without the change GRUB still shows its menu, so keep
                     // starting QEMU instead of blocking the boot.
                     appendLog("Boot menu default was not changed: \(error.localizedDescription)")
+                    ErrorLogStore.record(area: "Boot",
+                                         context: instance.name,
+                                         message: "Boot menu default was not changed: \(error.localizedDescription)")
                 }
             }
 
@@ -440,7 +449,7 @@ final class QEMUEngineManager: ObservableObject {
             appendLog("Boot failed: \(message)")
             DispatchQueue.main.async { [weak self] in
                 guard let self = self, self.currentGeneration == generation else { return }
-                self.state = .failed(message)
+                self.fail(message)
             }
         }
     }
@@ -476,7 +485,7 @@ final class QEMUEngineManager: ObservableObject {
                     self.appendLog("Guest powered off.")
                 } else {
                     let message = String(cString: ephone_qemu_last_error())
-                    self.state = .failed(message.isEmpty ? "The QEMU core stopped during boot." : message)
+                    self.fail(message.isEmpty ? "The QEMU core stopped during boot." : message)
                     self.appendLog("QEMU stopped: \(message)")
                 }
             }
@@ -524,7 +533,7 @@ final class QEMUEngineManager: ObservableObject {
                         self.fps = 0
                         if ephone_qemu_is_running() == 1 {
                             self.audioStream.stop()
-                            self.state = .failed("The QEMU core did not stop. Close ePhone completely from the app switcher and open it again.")
+                            self.fail("The QEMU core did not stop. Close ePhone completely from the app switcher and open it again.")
                             self.appendLog("QEMU did not stop within 11 seconds.")
                         } else {
                             self.audioStream.stop()
@@ -562,7 +571,7 @@ final class QEMUEngineManager: ObservableObject {
             appendLog("Guest powered off.")
         } else {
             let message = String(cString: ephone_qemu_last_error())
-            state = .failed(message.isEmpty ? "The QEMU core stopped." : message)
+            fail(message.isEmpty ? "The QEMU core stopped." : message)
             appendLog("QEMU stopped: \(message)")
         }
     }

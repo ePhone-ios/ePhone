@@ -554,7 +554,11 @@ struct EmulatorScreenView: View {
     private func finishGSI(_ error: String?) {
         isImportingGSI = false
         gsiDownload.downloader = nil
-        if error == nil {
+        if let message = error {
+            if message != Self.gsiCancelledMessage {
+                ErrorLogStore.record(area: "System image", context: engine.instance.name, message: message)
+            }
+        } else {
             hasGSI = true
         }
         // A cancelled import can finish after the screen closed; do not show

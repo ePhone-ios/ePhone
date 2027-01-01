@@ -297,10 +297,13 @@ struct SettingsView: View {
             Link(destination: discordURL) {
                 Label("Join the Discord server", systemImage: "bubble.left.and.bubble.right")
             }
+            NavigationLink(destination: ErrorLogView()) {
+                Label("Error log", systemImage: "exclamationmark.triangle")
+            }
         } header: {
             Text("Community")
         } footer: {
-            Text("Get help, report bugs, ask for new features and hear about updates first on the ePhone Discord server.")
+            Text("Get help, report bugs, ask for new features and hear about updates first on the ePhone Discord server. Error log shows saved errors from setup, downloads, boots, installs, system images, cores and library actions on this iPhone.")
         }
     }
 
