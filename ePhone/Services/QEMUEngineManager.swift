@@ -579,14 +579,16 @@ final class QEMUEngineManager: ObservableObject {
         arguments += ["-smp", "\(resources.cpuCount)"]
         // The interpreter core has no JIT backend, so multi-threaded TCG is not
         // available there. The JIT core uses MTTCG when JIT is active.
-        // tb-size comes from ephone_qemu_jit_tb_size_mb(), which is also the
-        // size of the prewarmed JIT region.
+        // Every core gets tb-size from ephone_qemu_jit_tb_size_mb(), which is
+        // also the size of the prewarmed JIT region. Without it QEMU can size
+        // its translation cache up to 1 GB from host RAM, which risks iOS
+        // killing a large guest during boot.
         let interpreterCore = ephone_qemu_interpreter_core() == 1
         let jitActive = jitStatus.isActive || JITDetector.current().isActive
+        let tbSizeMB = Int(ephone_qemu_jit_tb_size_mb())
         if interpreterCore || !jitActive {
-            arguments += ["-accel", "tcg,thread=single"]
+            arguments += ["-accel", "tcg,thread=single,tb-size=\(tbSizeMB)"]
         } else {
-            let tbSizeMB = Int(ephone_qemu_jit_tb_size_mb())
             arguments += ["-accel", "tcg,thread=multi,tb-size=\(tbSizeMB)"]
         }
         arguments += ["-display", "none"]
@@ -775,9 +777,7 @@ final class QEMUEngineManager: ObservableObject {
             arguments += ["-device", "usb-kbd"]
             arguments += ["-nic", "user,model=e1000"]
             arguments += ["-boot", "c"]
-            if let biosDirectory = x86BIOSDirectory(videoDevice: manifest.videoDevice) {
-                arguments += ["-L", biosDirectory.path]
-            }
+            arguments += biosSearchArguments(videoDevice: manifest.videoDevice)
         } else if isX86VM {
             // The generic x86 guests use the PC device set: SeaBIOS and the
             // VGA ROM from pcbios, an IDE disk, USB input and an e1000 NIC.
@@ -795,16 +795,17 @@ final class QEMUEngineManager: ObservableObject {
             arguments += ["-device", "usb-kbd"]
             arguments += ["-nic", "user,model=e1000"]
             arguments += ["-boot", "c"]
-            if let biosDirectory = x86BIOSDirectory(videoDevice: manifest.videoDevice) {
-                arguments += ["-L", biosDirectory.path]
-            }
+            arguments += biosSearchArguments(videoDevice: manifest.videoDevice)
         } else if instance.brand == .windowsPhone {
             // Legacy ARM32 Windows Phone installs use VGA and USB input, not
-            // virtio devices that Windows has no drivers for.
+            // virtio devices that Windows has no drivers for. The VGA device
+            // loads its option ROM from -L; without it QEMU looks for
+            // vgabios-stdvga.bin in its build folder and stops with code 1.
             arguments += ["-device", "VGA"]
             arguments += ["-device", "ich9-usb-ehci1"]
             arguments += ["-device", "usb-kbd"]
             arguments += ["-device", "usb-tablet"]
+            arguments += biosSearchArguments()
         } else {
             if instance.brand != .iphone {
                 // Give the guest the phone panel size in its EDID. Without
@@ -910,6 +911,13 @@ final class QEMUEngineManager: ObservableObject {
         }
         let trimmed = result.trimmingCharacters(in: .whitespacesAndNewlines)
         return trimmed.isEmpty ? "ePhone" : String(trimmed.prefix(48))
+    }
+
+    /// QEMU arguments that point -L at the bundled pcbios folder, so a VGA or
+    /// e1000 device finds its option ROM. Empty when the folder is missing.
+    private func biosSearchArguments(videoDevice: String? = nil) -> [String] {
+        guard let directory = x86BIOSDirectory(videoDevice: videoDevice) else { return [] }
+        return ["-L", directory.path]
     }
 
     /// Folder with the SeaBIOS, std VGA and e1000 option ROMs for the x86 core.
