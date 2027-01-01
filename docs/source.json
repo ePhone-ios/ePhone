@@ -23,6 +23,16 @@
       "category": "utilities",
       "versions": [
         {
+          "version": "2.2.16",
+          "buildVersion": "83",
+          "date": "2027-01-01T21:06:25Z",
+          "localizedDescription": "Version 2.2.16 fixes the remaining setup, download, memory and crash risks found in a full check of every tile.\n\n- **OpenHarmony data disk.** The package stores `userdata.img` as a GNU sparse tar file. Before, setup wrote the packed map as the disk, so the 2 GB data disk was broken. ePhone now rebuilds the real file with its holes and full size.\n- **iPhone tile download.** The iPhone 3G firmware download now uses the same downloader as the other tiles. A dropped connection or a temporary Apple server error is retried up to four times, and a dropped connection resumes when the server allows it.\n- **Empty downloads.** A mirror that answers with an empty file is now retried like a temporary error, so a busy mirror gets another chance instead of stopping setup.\n- **GSI boot safety.** A damaged GSI base disk can no longer crash the app during the one-tap boot setup. Bad partition or file table values stop the boot patch with an error, and QEMU still starts so the boot menu can be used.\n- **Recommended memory.** Large profiles now keep their full tested RAM default when the iPhone has enough memory headroom: 4 GB for GSI and OpenHarmony, and 2 GB for LuneOS, Ubuntu Touch and BlackBerry 10. The 512 MB safety step now applies only when iOS memory headroom is the limit.\n- **Copy text memory.** “Copy text from phone screen” no longer copies the whole frame, builds the image off the main thread, and ignores extra taps while it works.\n- **Small fixes.** Backup import alerts no longer get lost while the file picker closes. Library thumbnails and the Settings storage scan ignore late results. Restart keeps waiting when QEMU exits slowly. A quick stop and Boot on the iPhone tile no longer shows the old Stopped state. JIT Details now reports an unknown core build correctly, and the JIT core check keeps a fresh result after a refresh.\n- **What to do.** Install 2.2.16. Your installed phones stay as they are. Delete an old OpenHarmony phone and set it up again to get the fixed data disk.\n\nSHA-256: `d023414bdeddea6280a3e8bd2d424f5776234eb9f72cb9dc4611919bd273b168`",
+          "downloadURL": "https://github.com/ePhone-ios/ePhone/releases/download/v2.2.16-build.83/ePhone-2.2.16-adhoc.ipa",
+          "size": 89289092,
+          "sha256": "d023414bdeddea6280a3e8bd2d424f5776234eb9f72cb9dc4611919bd273b168",
+          "minOSVersion": "15.0"
+        },
+        {
           "version": "2.2.15",
           "buildVersion": "82",
           "date": "2027-01-01T19:16:46Z",
