@@ -23,6 +23,16 @@
       "category": "utilities",
       "versions": [
         {
+          "version": "2.2.13",
+          "buildVersion": "80",
+          "date": "2027-01-01T16:40:42Z",
+          "localizedDescription": "Version 2.2.13 caps QEMU's translation cache to free memory for large GSI boots such as ColorOS 16, and fixes the missing VGA ROM error on the old ARM32 Windows Phone path.\n\n- **Capped QEMU translation cache.** QEMU translates guest code into its own form before it runs. Every boot now tells QEMU to use a 128 MB cache for that code. Before, only JIT boots set the size, so interpreter boots let QEMU size the cache from the iPhone's memory, up to 1 GB. On an iPhone where the signing tool drops the Increased Memory Limit permission, iOS allows ePhone only about 3.3 GB. The 128 MB cap leaves room inside the 512 MB that ePhone keeps free for QEMU. When the cache fills, QEMU clears old entries and keeps running.\n- **Old Windows Phone display file.** The legacy ARM32 Windows Phone boot path added a VGA display without the bundled VGA ROM folder, so QEMU stopped with `failed to find romfile \"vgabios-stdvga.bin\"`. That path now loads the ROM from the app's `pcbios` folder, like the x86 phones do.\n- **What to do.** Install 2.2.13 and tap Boot on the phone again. The phone image does not change.\n\nSHA-256: `99e79d11b9397336aba7983a61ab9ac0dbc341b0a6fe992f68ff59a70b5493a9`",
+          "downloadURL": "https://github.com/ePhone-ios/ePhone/releases/download/v2.2.13-build.80/ePhone-2.2.13-adhoc.ipa",
+          "size": 89265157,
+          "sha256": "99e79d11b9397336aba7983a61ab9ac0dbc341b0a6fe992f68ff59a70b5493a9",
+          "minOSVersion": "15.0"
+        },
+        {
           "version": "2.2.12",
           "buildVersion": "79",
           "date": "2027-01-01T15:53:02Z",
