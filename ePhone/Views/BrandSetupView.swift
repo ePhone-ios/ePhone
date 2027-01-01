@@ -392,7 +392,7 @@ struct BrandSetupView: View {
             return "The ZIP is about 2.2 GB and unpacks to a 2.9 GB dynamic VHD that can grow to 10 GB as Windows writes. Keep free space for it. The first boot takes extra time under the interpreter; StikDebug JIT speeds it up."
         }
         if preset.basePresetID != nil {
-            return "After setup, open the phone and, in the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc. The RAM slider starts at the value recommended for this iPhone and can be lowered. A GSI uses up to 8 cores, never more than this iPhone has."
+            return "After setup, open the phone and tap Boot. ePhone starts the system image for you, with no boot-menu choices. The RAM slider starts at the value recommended for this iPhone and can be lowered. A GSI uses up to 8 cores, never more than this iPhone has."
         }
         if isX86VM {
             return "This preset runs on the x86 core with the PC machine, SeaBIOS, an IDE disk, USB input and an e1000 network card. The first boot takes extra time under the interpreter; StikDebug JIT speeds it up."

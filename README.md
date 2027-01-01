@@ -17,8 +17,8 @@ There are 18 tiles: Xubit, iPhone, Android, Linux Phone, Xiaomi, Samsung, OnePlu
 | Xubit | QuantumOS 1.0, this project's own free phone system | Boots in seconds to a home screen with built-in apps. The easiest first try. |
 | iPhone | iPhone OS 3.1.3 on a virtual iPhone 3G (S5LBox engine) | Real iPhone OS with touch and the Home, Power, volume and Silent buttons. Downloads Apple's firmware or uses your IPSW. |
 | Android (Pixel) | LineageOS 24 | A full Android phone on the ARM engine. |
-| Xiaomi, Samsung, OnePlus, OPPO, Tecno, Infinix | HyperOS 2, One UI 8, OxygenOS 16, ColorOS 16, HiOS 15, XOS 14 (unofficial GSI ports) | Vendor interfaces on the LineageOS base, with two quick steps in the boot menu. |
-| Sony | Xperia UI 13 (unofficial GSI port) | Xperia UI on the LineageOS base, with two quick steps in the boot menu. |
+| Xiaomi, Samsung, OnePlus, OPPO, Tecno, Infinix | HyperOS 2, One UI 8, OxygenOS 16, ColorOS 16, HiOS 15, XOS 14 (unofficial GSI ports) | Vendor interfaces on the LineageOS base, started with one tap on Boot. |
+| Sony | Xperia UI 13 (unofficial GSI port) | Xperia UI on the LineageOS base, started with one tap on Boot. |
 | Huawei | OpenHarmony 7.0 | Huawei's open phone system on the ARM engine. |
 | Linux Phone | Ubuntu Touch by UBports, or your own Linux disk | Ubuntu Touch runs on the x86 engine; imported disks use the bundled UEFI firmware. |
 | Palm | webOS (LuneOS) | webOS on the x86 engine. |
@@ -77,7 +77,7 @@ ePhone is also featured in ryp0 and AltGallery.
 ## Good to know
 
 - **Space:** totals include the ePhone app (about 520 MB installed). Xubit needs about 1.3 GB, Ubuntu Touch 7.2 GB, LuneOS 3.0 GB, BlackBerry 10 5.1 GB, LineageOS 24 4.1 GB, Windows 10 Mobile 6.3 GB and the GSI presets 7.3 to 22.3 GB (Sony needs the least). ePhone checks free space before the first download and tells you when to make room. The [space table](https://ephone-ios.github.io/ePhone/data/#space) lists every phone, including Alcatel and Amazon, and what stays on your iPhone.
-- **GSI boot menu:** in the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from `/dev/block/vdc`.
+- **GSI boot:** GSI phones (ColorOS, HyperOS, One UI, OxygenOS, HiOS, XOS and Xperia UI) start the vendor system image with one tap on Boot. ePhone sets the LineageOS boot menu and SELinux for you, so there are no boot-menu steps.
 - **Image sources:** ePhone links to images on their public homes or uses a file you supply. The owner's terms still apply, so only use images you are allowed to use. The [images page](https://ephone-ios.github.io/ePhone/images/) lists every source and checksum.
 - **One phone at a time.** Phones stop when you leave the emulator screen, because iOS does not let them run in the background.
 - **iPhone 3G:** tap the iPhone tile, then **Download iPhone OS** to fetch Apple's 239 MB firmware or **Import IPSW** to pick your own. Setup needs about 1.6 GB free and keeps about 900 MB. The first boot takes a few minutes; the Home, Power, volume and Silent buttons sit below the screen.

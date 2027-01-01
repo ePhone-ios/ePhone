@@ -134,22 +134,18 @@
     <p class="small">ZIP and XZ files unpack inside the app, so keep room for the unpacked image. XZ files unpack in memory, so XZ files of 512 MB or more compressed are not accepted; unpack larger XZ files on a computer first. Match the CPU type: ARM64 for Android and imported Linux disks, 32-bit x86 for Windows 10 Mobile, x86-64 for Ubuntu Touch, LuneOS and BlackBerry 10. On the Linux tile, an imported disk uses the ARM64 core and the bundled UEFI firmware, as described in the <a href="/ePhone/linux/#import">Linux guide</a>.</p>
 
     <h2 id="gsi">Boot a GSI (HyperOS, One UI, OxygenOS and others)</h2>
-    <div class="callout warn">
-      <strong>GSI in two extra steps.</strong>
-      <p>A GSI needs the LineageOS 24 base for the kernel, disks and boot menu. The preset downloads the vendor image and attaches it for you; the last two steps happen in the LineageOS boot menu.</p>
+    <div class="callout">
+      <strong>GSI with one tap.</strong>
+      <p>A GSI uses the LineageOS 24 base for the kernel and disks. The preset downloads the vendor image, attaches it and starts it for you when you tap Boot. There are no boot-menu steps.</p>
     </div>
     <ol class="steps">
       <li>
         <h3>Create the phone</h3>
-        <p>Use the GSI preset on its brand tile. To attach a different GSI to a LineageOS phone, power it off, open its menu and tap <strong>Add System Image (GSI)</strong>, or <strong>Add System Image from URL</strong> for a direct link. Pick a raw ARM64 <code>.img</code> file, or a ZIP or XZ that contains one.</p>
+        <p>Use the GSI preset on its brand tile. To attach a different GSI yourself, power the phone off, open its menu and tap <strong>Add System Image (GSI)</strong>, or <strong>Add System Image from URL</strong> for a direct link. Pick a raw ARM64 <code>.img</code> file, or a ZIP or XZ that contains one. Use a new LineageOS phone for this: a phone that has already booted LineageOS keeps its old data and may not start the GSI.</p>
       </li>
       <li>
         <h3>Tap Boot</h3>
-        <p>Wait for the LineageOS boot menu. It can take a while without JIT.</p>
-      </li>
-      <li>
-        <h3>Change two settings in the boot menu</h3>
-        <p>Open <strong>Settings</strong> and set <strong>SELinux</strong> to <strong>Permissive</strong>. Then open <strong>Advanced options</strong> and choose <strong>Boot GSI from /dev/block/vdc</strong>.</p>
+        <p>ePhone selects the GSI in the boot menu and turns SELinux permissive for you, so the phone starts the GSI by itself. There are no menu choices. The first boot can take a while without JIT.</p>
       </li>
     </ol>
     <p>With a GSI attached, the phone can use up to 8 CPU cores, never more than your iPhone has, and 1–4 GB of RAM capped by iOS memory headroom.</p>
@@ -173,7 +169,7 @@
 
     <h2 id="sony">Sony · Xperia UI 13</h2>
     <p><span class="pill info">GSI preset</span></p>
-    <p>One preset: <strong>Sony / Xperia UI 13 GSI</strong>. One tap downloads the free LineageOS 24 VM (1.12 GB) as the base disk and a 3.0 GB raw Xperia UI 13 GSI (ARM64) ported from Sony Xperia firmware by NipponGSI, from a community Internet Archive item made for the AEmulator Plus phone emulator. ePhone checks the MD5 and attaches the image as the third disk. Setup needs about 7.3 GB free in total with the app. In the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc. ePhone does not host the image and no licence is granted.</p>
+    <p>One preset: <strong>Sony / Xperia UI 13 GSI</strong>. One tap downloads the free LineageOS 24 VM (1.12 GB) as the base disk and a 3.0 GB raw Xperia UI 13 GSI (ARM64) ported from Sony Xperia firmware by NipponGSI, from a community Internet Archive item made for the AEmulator Plus phone emulator. ePhone checks the MD5 and attaches the image as the third disk. Setup needs about 7.3 GB free in total with the app. ePhone boots into the GSI with one tap; there are no boot-menu steps. ePhone does not host the image and no licence is granted.</p>
 
     <h2 id="meta">Meta · Horizon OS (guide)</h2>
     <p><span class="pill info">No phone image</span></p>

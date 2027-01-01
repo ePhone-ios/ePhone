@@ -355,6 +355,27 @@ final class QEMUEngineManager: ObservableObject {
             // not load or start a core for an abandoned boot.
             guard isCurrentBoot(generation) else { return }
 
+            // A GSI phone boots through the LineageOS GRUB menu. Point the
+            // saved menu default at the GSI on vdc and set SELinux
+            // permissive, so one tap on Boot starts the GSI with no menu
+            // choices. Only the GRUBENV file inside the base qcow2 changes.
+            if currentManifest.usesAndroidVM,
+               let gsiName = currentManifest.gsiDisk,
+               let gsiURL = currentManifest.url(for: gsiName, directory: directory),
+               FileManager.default.fileExists(atPath: gsiURL.path),
+               let primaryURL = currentManifest.url(for: currentManifest.primaryDisk, directory: directory),
+               primaryURL.pathExtension.lowercased() == "qcow2" {
+                do {
+                    let changed = try LineageGSIBootDefault.apply(toDiskAt: primaryURL)
+                    appendLog(changed ? "System image is now the boot default."
+                                      : "System image is already the boot default.")
+                } catch {
+                    // Without the change GRUB still shows its menu, so keep
+                    // starting QEMU instead of blocking the boot.
+                    appendLog("Boot menu default was not changed: \(error.localizedDescription)")
+                }
+            }
+
             // Hold the core bridge from load to start, so a Core Setup test
             // cannot load another core in between.
             QEMUCoreSupport.lockCoreBridge()
@@ -707,8 +728,9 @@ final class QEMUEngineManager: ObservableObject {
         }
 
         // A raw ARM64 GSI goes on the third virtio disk. The LineageOS VM
-        // boots from vda, keeps its data on vdb, and offers the GSI on vdc
-        // from its own boot menu. No bootindex: vdc is not a boot disk.
+        // boots from vda, keeps its data on vdb, and starts the GSI on vdc
+        // after LineageGSIBootDefault points the saved GRUB default there.
+        // No bootindex: vdc is not a boot disk.
         if let gsi = manifest.url(for: manifest.gsiDisk, directory: directory),
            FileManager.default.fileExists(atPath: gsi.path) {
             arguments += ["-drive", "file=\(gsi.path),format=raw,if=none,id=vdc,media=disk"]

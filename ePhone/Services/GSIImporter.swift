@@ -3,7 +3,8 @@
 //  ePhone
 //
 //  Attaches a raw ARM64 Generic System Image to a ready LineageOS VM as the
-//  third virtio disk. The LineageOS boot menu then offers it on /dev/block/vdc.
+//  third virtio disk. LineageGSIBootDefault then makes the LineageOS boot
+//  menu start it with one tap.
 //
 
 import Foundation

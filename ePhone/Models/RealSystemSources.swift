@@ -120,12 +120,12 @@ enum RealSystemsCatalog {
         RealSystemBrandNote(
             brand: .samsung,
             headline: "One UI 8 has a one-tap GSI preset.",
-            note: "Samsung ships One UI only for Galaxy phones. The Samsung tile's one preset downloads the free LineageOS 24 VM as the base disk and a 4.5 GB One UI 8 GSI (an unofficial Mystic GSI port from Galaxy Z Flip 6 F741B firmware, from a community Internet Archive copy), checks the MD5 and attaches it as the third disk. In the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc. ePhone does not host the image and no licence is granted."
+            note: "Samsung ships One UI only for Galaxy phones. The Samsung tile's one preset downloads the free LineageOS 24 VM as the base disk and a 4.5 GB One UI 8 GSI (an unofficial Mystic GSI port from Galaxy Z Flip 6 F741B firmware, from a community Internet Archive copy), checks the MD5 and attaches it as the third disk. ePhone boots into the GSI with one tap; there are no boot-menu steps. ePhone does not host the image and no licence is granted."
         ),
         RealSystemBrandNote(
             brand: .xiaomi,
             headline: "HyperOS comes to the Redmi tile as a one-tap GSI preset.",
-            note: "Xiaomi ships HyperOS as a fastboot package for one model. The Redmi tile has a one-tap HyperOS preset: it downloads the free LineageOS 24 VM as the base and a 6.1 GB raw HyperOS 2 GSI (an unofficial port by beyondgsi, from a community Internet Archive item), checks the copies and attaches the GSI as the third disk. In the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc. ePhone does not host the GSI and no licence is granted."
+            note: "Xiaomi ships HyperOS as a fastboot package for one model. The Redmi tile has a one-tap HyperOS preset: it downloads the free LineageOS 24 VM as the base and a 6.1 GB raw HyperOS 2 GSI (an unofficial port by beyondgsi, from a community Internet Archive item), checks the copies and attaches the GSI as the third disk. ePhone boots into the GSI with one tap; there are no boot-menu steps. ePhone does not host the GSI and no licence is granted."
         ),
         RealSystemBrandNote(
             brand: .huawei,
@@ -140,22 +140,22 @@ enum RealSystemsCatalog {
         RealSystemBrandNote(
             brand: .oneplus,
             headline: "OxygenOS 16 has a one-tap GSI preset.",
-            note: "OnePlus ships OxygenOS only for OnePlus phones. The OnePlus tile has one preset: it downloads the free LineageOS 24 VM (1.07 GB) as the base disk and a 5.0 GB OxygenOS 16 GSI (an unofficial Mystic GSI port from OnePlus OP595DL1 firmware, from the project's SourceForge folder), checks the MD5 and attaches the image as the third disk. In the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc. ePhone does not host the image and no licence is granted."
+            note: "OnePlus ships OxygenOS only for OnePlus phones. The OnePlus tile has one preset: it downloads the free LineageOS 24 VM (1.07 GB) as the base disk and a 5.0 GB OxygenOS 16 GSI (an unofficial Mystic GSI port from OnePlus OP595DL1 firmware, from the project's SourceForge folder), checks the MD5 and attaches the image as the third disk. ePhone boots into the GSI with one tap; there are no boot-menu steps. ePhone does not host the image and no licence is granted."
         ),
         RealSystemBrandNote(
             brand: .oppo,
             headline: "ColorOS has a one-tap GSI preset.",
-            note: "OPPO ships ColorOS only for its phones. The OPPO tile has one preset: it downloads the free LineageOS 24 VM (1.07 GB) as the base disk and a 4.5 GB ColorOS 16 GSI (an unofficial Mystic GSI port from OPPO/OnePlus ColorOS firmware, build OP64DDL1, from the project's SourceForge folder), checks the MD5 and attaches the image as the third disk. In the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc. ePhone does not host the image and no licence is granted."
+            note: "OPPO ships ColorOS only for its phones. The OPPO tile has one preset: it downloads the free LineageOS 24 VM (1.07 GB) as the base disk and a 4.5 GB ColorOS 16 GSI (an unofficial Mystic GSI port from OPPO/OnePlus ColorOS firmware, build OP64DDL1, from the project's SourceForge folder), checks the MD5 and attaches the image as the third disk. ePhone boots into the GSI with one tap; there are no boot-menu steps. ePhone does not host the image and no licence is granted."
         ),
         RealSystemBrandNote(
             brand: .tecno,
             headline: "HiOS has a one-tap GSI preset.",
-            note: "TECNO ships HiOS only for its phones. The Tecno tile has one preset: it downloads the free LineageOS 24 VM (1.07 GB) as the base disk and the 6.7 GB HiOS 15 GSI for TECNO CM5 (build 112074, December 2026) from the free community NOPSGSI project on SourceForge, checks the MD5 and attaches the image as the third disk. In the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc. ePhone does not host the image and no licence is granted."
+            note: "TECNO ships HiOS only for its phones. The Tecno tile has one preset: it downloads the free LineageOS 24 VM (1.07 GB) as the base disk and the 6.7 GB HiOS 15 GSI for TECNO CM5 (build 112074, December 2026) from the free community NOPSGSI project on SourceForge, checks the MD5 and attaches the image as the third disk. ePhone boots into the GSI with one tap; there are no boot-menu steps. ePhone does not host the image and no licence is granted."
         ),
         RealSystemBrandNote(
             brand: .infinix,
             headline: "XOS has a one-tap GSI preset.",
-            note: "Infinix ships XOS only for its phones. The Infinix tile has one preset: it downloads the free LineageOS 24 VM (1.07 GB) as the base disk and the 5.4 GB XOS 14 GSI for Infinix X6882 (build 260116V1721, November 2026) from the free community NOPSGSI project on SourceForge, checks the MD5 and attaches the image as the third disk. In the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc. ePhone does not host the image and no licence is granted."
+            note: "Infinix ships XOS only for its phones. The Infinix tile has one preset: it downloads the free LineageOS 24 VM (1.07 GB) as the base disk and the 5.4 GB XOS 14 GSI for Infinix X6882 (build 260116V1721, November 2026) from the free community NOPSGSI project on SourceForge, checks the MD5 and attaches the image as the third disk. ePhone boots into the GSI with one tap; there are no boot-menu steps. ePhone does not host the image and no licence is granted."
         ),
         RealSystemBrandNote(
             brand: .palm,
@@ -185,7 +185,7 @@ enum RealSystemsCatalog {
         RealSystemBrandNote(
             brand: .sony,
             headline: "Xperia UI has a one-tap GSI preset.",
-            note: "Sony ships Xperia UI only on Xperia phones. The Sony tile has one preset: it downloads the free LineageOS 24 VM (1.07 GB) as the base disk and a 3.0 GB Xperia UI 13 GSI (an unofficial NipponGSI port from Sony Xperia firmware, from a community Internet Archive item made for the AEmulator Plus phone emulator), checks the MD5 and attaches the image as the third disk. In the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc. ePhone does not host the image and no licence is granted."
+            note: "Sony ships Xperia UI only on Xperia phones. The Sony tile has one preset: it downloads the free LineageOS 24 VM (1.07 GB) as the base disk and a 3.0 GB Xperia UI 13 GSI (an unofficial NipponGSI port from Sony Xperia firmware, from a community Internet Archive item made for the AEmulator Plus phone emulator), checks the MD5 and attaches the image as the third disk. ePhone boots into the GSI with one tap; there are no boot-menu steps. ePhone does not host the image and no licence is granted."
         ),
         RealSystemBrandNote(
             brand: .meta,
@@ -248,7 +248,7 @@ enum RealSystemsCatalog {
             urlString: hyperOSGSIPage,
             license: "Xiaomi firmware port, no open licence",
             status: .gsi,
-            detail: "An ARM64 system image for the LineageOS VM. The SamuraiArtem project shows a HyperOS 3 GSI booting in QEMU. The Redmi tile also has a one-tap HyperOS preset that uses a different copy (HyperOS 2.0.3.0, from the Internet Archive). You can still save this image yourself and choose Add System Image (GSI) and Boot GSI from /dev/block/vdc. The image is a proprietary port with no open licence; ePhone does not host it."
+            detail: "An ARM64 system image for the LineageOS VM. The SamuraiArtem project shows a HyperOS 3 GSI booting in QEMU. The Redmi tile also has a one-tap HyperOS preset that uses a different copy (HyperOS 2.0.3.0, from the Internet Archive). You can still save this image yourself and use Add System Image (GSI); ePhone then boots it with one tap. The image is a proprietary port with no open licence; ePhone does not host it."
         ),
         RealSystemSource(
             id: "xiaomi-hyperos-archive-gsi",

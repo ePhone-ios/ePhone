@@ -455,7 +455,7 @@ final class OneClickProvisioner: NSObject, ObservableObject {
                                                          isCancelled: { [weak self] in self?.isCancelled(token: token) ?? true })
             if hasBase {
                 // Attach the payload as the third disk (vdc). The LineageOS
-                // boot menu offers it there. Use the biggest .img from the
+                // boot menu can start it there. Use the biggest .img from the
                 // payload, never the base disks.
                 let baseNames: Set<String> = ["vda.qcow2", "vdb.qcow2", "efi_vars.fd"]
                 let payloadFiles = extracted.filter {
@@ -502,8 +502,8 @@ final class OneClickProvisioner: NSObject, ObservableObject {
                 let systemName = preset.guestSystem ?? "Android GSI"
                 let gsiNotes = [
                     "The guest system is \(systemName), an unofficial community GSI port. ePhone links to it and does not host it. The vendor's firmware terms apply and no open licence is granted.",
-                    "The base is the free LineageOS 24 VM, which supplies the kernel, the two disks and the boot menu. The \(systemName) image is attached as the third disk (vdc).",
-                    "Tap Boot. In the LineageOS boot menu, open Settings and set SELinux to Permissive. Then open Advanced options and choose Boot GSI from /dev/block/vdc. With a GSI attached, the VM uses up to 8 cores, never more than the iPhone has. Its RAM comes from the phone's Guest RAM setting (up to 4 GB), capped by the memory headroom iOS reports for the app. Change it in Settings (RAM tuning).",
+                    "The base is the free LineageOS 24 VM, which supplies the kernel and the two disks. The \(systemName) image is attached as the third disk (vdc).",
+                    "Tap Boot. ePhone sets the LineageOS boot menu to start the system image and turns SELinux permissive, so the GSI boots with one tap and no menu choices. With a GSI attached, the VM uses up to 8 cores, never more than the iPhone has. Its RAM comes from the phone's Guest RAM setting (up to 4 GB), capped by the memory headroom iOS reports for the app. Change it in Settings (RAM tuning).",
                     "The first boot takes extra time under the interpreter; StikDebug JIT speeds it up."
                 ]
                 manifest.notes.insert(contentsOf: gsiNotes, at: 0)

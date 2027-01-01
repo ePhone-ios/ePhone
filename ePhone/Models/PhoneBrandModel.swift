@@ -651,6 +651,10 @@ enum FirmwareCatalog {
     /// one download. It is a third-party build; ePhone links to it. One free
     /// image serves every Android-family tile. The installer deletes the
     /// archive after it unpacks, so only the unpacked disks stay on the phone.
+    // LineageGSIBootDefault relies on this image's layout: a GPT "persist"
+    // partition holding a FAT32 GRUBENV file, and the GRUB entry id
+    // advancedoptions-virtio_common>android-virtio_common-gsifromvdc.
+    // Check both when this image URL or its SHA-256 changes.
     static let lineageVMURL = "https://github.com/jqssun/android-lineage-qemu/releases/download/v2026.11.29/UTM-VM-lineage-24.0-20261129-jqssun-virtio_arm64only.zip"
     static let lineageVMSHA256 = "a3f70a6fb2b354fe15a18daeaaeae55617d0436c5e4a1e40b710adf51fcc2480"
     static let lineageVMSizeMB = 1071
@@ -696,7 +700,7 @@ enum FirmwareCatalog {
         sizeMB: oneUIGSISizeMB,
         qemuArgs: [],
         availability: .outsideDownload,
-        availabilityNote: "An unofficial One UI 8 GSI port from Samsung Galaxy Z Flip 6 (F741B) firmware by Mystic GSI, from a community Internet Archive copy of the MysticGSI ZIP. ePhone links to it and does not host it; Samsung's firmware terms apply and no open licence is granted. One tap also downloads the free LineageOS 24 VM (1.07 GB) as the base and attaches the One UI image as the third disk. Setup needs about 17 GB free. In the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc.",
+        availabilityNote: "An unofficial One UI 8 GSI port from Samsung Galaxy Z Flip 6 (F741B) firmware by Mystic GSI, from a community Internet Archive copy of the MysticGSI ZIP. ePhone links to it and does not host it; Samsung's firmware terms apply and no open licence is granted. One tap also downloads the free LineageOS 24 VM (1.07 GB) as the base and attaches the One UI image as the third disk. Setup needs about 17 GB free. ePhone starts the GSI with one tap; there are no boot-menu steps.",
         shipsOwnDisks: true,
         expandedSizeMB: oneUIGSIExpandedMB,
         md5: oneUIGSIMD5,
@@ -726,7 +730,7 @@ enum FirmwareCatalog {
         sizeMB: oxygenOSGSISizeMB,
         qemuArgs: [],
         availability: .outsideDownload,
-        availabilityNote: "An unofficial OxygenOS 16 GSI port from OnePlus (OP595DL1) firmware by Mystic GSI, from the project's free SourceForge folder. ePhone checks the MD5 of the 5.0 GB ZIP (one 9.5 GB system.img inside). ePhone links to it and does not host it; OnePlus firmware terms apply and no open licence is granted. One tap also downloads the free LineageOS 24 VM (1.07 GB) as the base and attaches the OxygenOS image as the third disk. Setup needs about 20 GB free. In the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc.",
+        availabilityNote: "An unofficial OxygenOS 16 GSI port from OnePlus (OP595DL1) firmware by Mystic GSI, from the project's free SourceForge folder. ePhone checks the MD5 of the 5.0 GB ZIP (one 9.5 GB system.img inside). ePhone links to it and does not host it; OnePlus firmware terms apply and no open licence is granted. One tap also downloads the free LineageOS 24 VM (1.07 GB) as the base and attaches the OxygenOS image as the third disk. Setup needs about 20 GB free. ePhone starts the GSI with one tap; there are no boot-menu steps.",
         shipsOwnDisks: true,
         expandedSizeMB: oxygenOSGSIExpandedMB,
         md5: oxygenOSGSIMD5,
@@ -736,7 +740,7 @@ enum FirmwareCatalog {
     // HyperOS 2.0.3.0 (Android 15, ARM64) is an unofficial GSI port from Xiaomi
     // 12S Ultra (unicorn) firmware by beyondgsi, kept in a community Internet
     // Archive item. It is a raw 6.1 GB image, so one tap also downloads the
-    // free LineageOS VM (the base with the kernel and boot menu) and attaches
+    // free LineageOS VM (the base with the kernel and disks) and attaches
     // HyperOS as the third disk. ePhone links to it and does not host it.
     static let hyperOSGSIID = "xiaomi-hyperos-gsi"
     static let hyperOSGSIURL = "https://archive.org/download/hyperos-unicorn-15-os-2.0.3.0.-vlecnxm-ab-20261113-beyond-gsi/Hyperos-unicorn-15-OS2.0.3.0.VLECNXM-AB-20261113-BeyondGSI.img"
@@ -753,7 +757,7 @@ enum FirmwareCatalog {
         sizeMB: hyperOSGSISizeMB,
         qemuArgs: [],
         availability: .outsideDownload,
-        availabilityNote: "An unofficial HyperOS 2 GSI port from Xiaomi 12S Ultra firmware by beyondgsi, from a community Internet Archive item. ePhone links to it and does not host it; Xiaomi's firmware terms apply and no open licence is granted. One tap also downloads the free LineageOS 24 VM (1.07 GB) as the base and attaches the 6.1 GB raw image as the third disk. Setup needs about 11 GB free. In the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc.",
+        availabilityNote: "An unofficial HyperOS 2 GSI port from Xiaomi 12S Ultra firmware by beyondgsi, from a community Internet Archive item. ePhone links to it and does not host it; Xiaomi's firmware terms apply and no open licence is granted. One tap also downloads the free LineageOS 24 VM (1.07 GB) as the base and attaches the 6.1 GB raw image as the third disk. Setup needs about 11 GB free. ePhone starts the GSI with one tap; there are no boot-menu steps.",
         shipsOwnDisks: true,
         md5: hyperOSGSIMD5,
         basePresetID: "android-lineage-qemu-arm64",
@@ -782,7 +786,7 @@ enum FirmwareCatalog {
         sizeMB: oppoColorOSSizeMB,
         qemuArgs: [],
         availability: .outsideDownload,
-        availabilityNote: "An unofficial ColorOS 16 GSI port from OPPO/OnePlus ColorOS firmware (OP64DDL1) by Mystic GSI, from the project's free SourceForge folder. ePhone links to it and does not host it; the vendor's firmware terms apply and no open licence is granted. One tap also downloads the free LineageOS 24 VM (1.07 GB) as the base and attaches the ColorOS image as the third disk. Setup needs about 18 GB free. In the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc.",
+        availabilityNote: "An unofficial ColorOS 16 GSI port from OPPO/OnePlus ColorOS firmware (OP64DDL1) by Mystic GSI, from the project's free SourceForge folder. ePhone links to it and does not host it; the vendor's firmware terms apply and no open licence is granted. One tap also downloads the free LineageOS 24 VM (1.07 GB) as the base and attaches the ColorOS image as the third disk. Setup needs about 18 GB free. ePhone starts the GSI with one tap; there are no boot-menu steps.",
         shipsOwnDisks: true,
         expandedSizeMB: oppoColorOSExpandedMB,
         md5: oppoColorOSMD5,
@@ -809,7 +813,7 @@ enum FirmwareCatalog {
         sizeMB: tecnoHiOSSizeMB,
         qemuArgs: [],
         availability: .outsideDownload,
-        availabilityNote: "An unofficial HiOS 15 GSI port for TECNO phones (CM5, build 112074, December 2026) from the free community NOPSGSI project on SourceForge. ePhone links to it and does not host it; the vendor's firmware terms apply and no open licence is granted. One tap also downloads the free LineageOS 24 VM (1.07 GB) as the base and attaches the HiOS image as the third disk. Setup needs about 22 GB free. In the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc.",
+        availabilityNote: "An unofficial HiOS 15 GSI port for TECNO phones (CM5, build 112074, December 2026) from the free community NOPSGSI project on SourceForge. ePhone links to it and does not host it; the vendor's firmware terms apply and no open licence is granted. One tap also downloads the free LineageOS 24 VM (1.07 GB) as the base and attaches the HiOS image as the third disk. Setup needs about 22 GB free. ePhone starts the GSI with one tap; there are no boot-menu steps.",
         shipsOwnDisks: true,
         expandedSizeMB: tecnoHiOSExpandedMB,
         md5: tecnoHiOSMD5,
@@ -836,7 +840,7 @@ enum FirmwareCatalog {
         sizeMB: infinixXOSSizeMB,
         qemuArgs: [],
         availability: .outsideDownload,
-        availabilityNote: "An unofficial XOS 14 GSI port for Infinix phones (X6882, build 260116V1721, November 2026) from the free community NOPSGSI project on SourceForge. ePhone links to it and does not host it; the vendor's firmware terms apply and no open licence is granted. One tap also downloads the free LineageOS 24 VM (1.07 GB) as the base and attaches the XOS image as the third disk. Setup needs about 19 GB free. In the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc.",
+        availabilityNote: "An unofficial XOS 14 GSI port for Infinix phones (X6882, build 260116V1721, November 2026) from the free community NOPSGSI project on SourceForge. ePhone links to it and does not host it; the vendor's firmware terms apply and no open licence is granted. One tap also downloads the free LineageOS 24 VM (1.07 GB) as the base and attaches the XOS image as the third disk. Setup needs about 19 GB free. ePhone starts the GSI with one tap; there are no boot-menu steps.",
         shipsOwnDisks: true,
         expandedSizeMB: infinixXOSExpandedMB,
         md5: infinixXOSMD5,
@@ -848,7 +852,7 @@ enum FirmwareCatalog {
     // Xperia firmware by NipponGSI, kept in a community Internet Archive item
     // made for the AEmulator Plus phone emulator. It is a raw 3.0 GB image, so
     // one tap also downloads the free LineageOS VM (the base with the kernel
-    // and boot menu) and attaches Xperia UI as the third disk. ePhone links
+    // and disks) and attaches Xperia UI as the third disk. ePhone links
     // to it and does not host it.
     static let xperiaUIGSIID = "sony-xperiaui-gsi"
     static let xperiaUIGSIURL = "https://archive.org/download/xperiagsiaemulatorplus/XperiaUI-13.0-AB-13-20230720-NipponGSI.img"
@@ -865,7 +869,7 @@ enum FirmwareCatalog {
         sizeMB: xperiaUIGSISizeMB,
         qemuArgs: [],
         availability: .outsideDownload,
-        availabilityNote: "An unofficial Xperia UI 13 GSI port from Sony Xperia firmware by NipponGSI, from a community Internet Archive item made for the AEmulator Plus phone emulator. ePhone links to it and does not host it; Sony's firmware terms apply and no open licence is granted. One tap also downloads the free LineageOS 24 VM (1.07 GB) as the base and attaches the 3.0 GB raw image as the third disk. Setup needs about 7 GB free. In the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc.",
+        availabilityNote: "An unofficial Xperia UI 13 GSI port from Sony Xperia firmware by NipponGSI, from a community Internet Archive item made for the AEmulator Plus phone emulator. ePhone links to it and does not host it; Sony's firmware terms apply and no open licence is granted. One tap also downloads the free LineageOS 24 VM (1.07 GB) as the base and attaches the 3.0 GB raw image as the third disk. Setup needs about 7 GB free. ePhone starts the GSI with one tap; there are no boot-menu steps.",
         shipsOwnDisks: true,
         md5: xperiaUIGSIMD5,
         basePresetID: "android-lineage-qemu-arm64",

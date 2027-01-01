@@ -493,7 +493,7 @@ struct EmulatorScreenView: View {
     }
 
     /// Copies a GSI into the phone and records it as the third disk. The next
-    /// boot shows it in the LineageOS boot menu.
+    /// boot starts it as the system image, with no menu choices.
     private func importGSI(_ url: URL) {
         // The picker copies the file into the app's tmp folder. Delete that
         // copy when the import does not start, so a multi-GB image never stays
@@ -738,7 +738,7 @@ struct EmulatorScreenView: View {
 
     private var gsiReadyMessage: String {
         let resolved = GuestResources.resolve(for: engine.instance)
-        return "The GSI is on the third disk. Tap Boot. In the LineageOS boot menu, open Settings and set SELinux to Permissive. Then open Advanced options and choose Boot GSI from /dev/block/vdc. This boot uses \(resolved.ramMB) MB of RAM and \(resolved.cpuCount) core\(resolved.cpuCount == 1 ? "" : "s"). You can change the RAM in Settings (RAM tuning). ePhone uses the interpreter core when JIT is off, so it can be slow or stop."
+        return "The GSI is on the third disk. Tap Boot. ePhone starts the system image for you, with no boot-menu choices. A LineageOS phone that has already been used keeps its old data and may not start the GSI; the brand-tile preset gives a clean one-tap GSI phone. This boot uses \(resolved.ramMB) MB of RAM and \(resolved.cpuCount) core\(resolved.cpuCount == 1 ? "" : "s"). You can change the RAM in Settings (RAM tuning). ePhone uses the interpreter core when JIT is off, so it can be slow or stop."
     }
 }
 
