@@ -23,6 +23,16 @@
       "category": "utilities",
       "versions": [
         {
+          "version": "2.2.14",
+          "buildVersion": "81",
+          "date": "2027-01-01T17:44:17Z",
+          "localizedDescription": "Version 2.2.14 starts every GSI phone (ColorOS 16, HyperOS, One UI, OxygenOS, HiOS, XOS and Xperia UI) with one tap on Boot, with no LineageOS boot-menu steps.\n\n- **One-tap GSI boot.** Before, a GSI phone stopped at the LineageOS boot menu and needed manual choices there. Now ePhone points the LineageOS boot menu at the GSI and sets SELinux permissive for you before QEMU starts, so the phone starts the GSI by itself when you tap Boot. This also works for GSI phones created on older versions.\n- **What to do.** Install 2.2.14, open the GSI phone and tap Boot. The phone image does not change.\n\nSHA-256: `96c9fc3983c216d729faf1457e819b5f0e879b4456af9e0f6a2bf1724eb5adba`",
+          "downloadURL": "https://github.com/ePhone-ios/ePhone/releases/download/v2.2.14-build.81/ePhone-2.2.14-adhoc.ipa",
+          "size": 89280758,
+          "sha256": "96c9fc3983c216d729faf1457e819b5f0e879b4456af9e0f6a2bf1724eb5adba",
+          "minOSVersion": "15.0"
+        },
+        {
           "version": "2.2.13",
           "buildVersion": "80",
           "date": "2027-01-01T16:40:42Z",
