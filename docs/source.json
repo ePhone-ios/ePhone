@@ -23,6 +23,16 @@
       "category": "utilities",
       "versions": [
         {
+          "version": "2.2.17",
+          "buildVersion": "84",
+          "date": "2027-01-01T21:50:23Z",
+          "localizedDescription": "Version 2.2.17 adds an error log to Settings so errors are easy to find and share.\n\n- **Error log.** Settings now has an Error log row. It shows saved errors from setup, downloads, boots, installs, system image imports, cores, backups and library actions, newest first. Each entry shows the time, area, phone or source, and message.\n- **Copy and clear.** Tap Copy to put the whole log on the clipboard, for example to paste it into the Discord server. Clear removes all saved errors. ePhone keeps the last 100 errors on this iPhone.\n- **What to do.** Install 2.2.17. Your installed phones stay as they are.\n\nSHA-256: `094cf9bbfb5540765ca26014fb4e3d2769c0d84b8e9574a8e737f9972bb3f05c`",
+          "downloadURL": "https://github.com/ePhone-ios/ePhone/releases/download/v2.2.17-build.84/ePhone-2.2.17-adhoc.ipa",
+          "size": 89309049,
+          "sha256": "094cf9bbfb5540765ca26014fb4e3d2769c0d84b8e9574a8e737f9972bb3f05c",
+          "minOSVersion": "15.0"
+        },
+        {
           "version": "2.2.16",
           "buildVersion": "83",
           "date": "2027-01-01T21:06:25Z",
