@@ -668,6 +668,11 @@ final class QEMUEngineManager: ObservableObject {
         // boots directly with no firmware and uses the PCI disk too: its
         // initramfs carries the virtio-pci modules, not virtio-mmio.
         let diskDevice = (manifest.bios == nil && !isQuantumOS && instance.brand != .linux) ? "virtio-blk-device" : "virtio-blk-pci"
+        // ARM guests use this virtio NIC. An empty romfile stops QEMU from
+        // looking for efi-virtio.rom, an x86-only network boot ROM that the
+        // app does not bundle. Without it QEMU stops with code 1 and the
+        // error `failed to find romfile "efi-virtio.rom"` on iPhone.
+        let armNetworkDevice = "virtio-net-pci,netdev=net0,romfile="
         // Linux identifies its two disks by serial, not by vda/vdb order.
         // The serial belongs on the virtio device, not on the raw drive.
         let primarySerial: String
@@ -740,7 +745,7 @@ final class QEMUEngineManager: ObservableObject {
             // the guest.
             arguments += ["-device", "virtio-rng-pci"]
             arguments += ["-netdev", "user,id=net0"]
-            arguments += ["-device", "virtio-net-pci,netdev=net0"]
+            arguments += ["-device", armNetworkDevice]
         }
 
         if isQuantumOS {
@@ -754,7 +759,7 @@ final class QEMUEngineManager: ObservableObject {
             // and an entropy device. Android has no VirtIO input driver.
             arguments += ["-device", "virtio-rng-pci"]
             arguments += ["-netdev", "user,id=net0"]
-            arguments += ["-device", "virtio-net-pci,netdev=net0"]
+            arguments += ["-device", armNetworkDevice]
             arguments += ["-device", "qemu-xhci,id=usb-bus"]
             arguments += ["-device", "usb-tablet,bus=usb-bus.0"]
             arguments += ["-device", "usb-kbd,bus=usb-bus.0"]
