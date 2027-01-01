@@ -163,6 +163,10 @@ int ephone_qemu_has_framebuffer(void);
 /// Such a core needs `-accel tcg,thread=single`.
 int ephone_qemu_interpreter_core(void);
 
+/// 1 when the loaded core is a JIT build, 0 when it is an interpreter build,
+/// and -1 when no core is loaded or the core does not report its kind.
+int ephone_qemu_loaded_core_jit_state(void);
+
 /// Last bridge error, never NULL.
 const char *ephone_qemu_last_error(void);
 

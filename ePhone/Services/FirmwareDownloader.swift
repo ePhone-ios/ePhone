@@ -202,13 +202,14 @@ final class FirmwareDownloader: NSObject, URLSessionDownloadDelegate {
             return
         }
         retryCount = attempt
-        var nextResumeData = resumeData
+        var preparedResumeData = resumeData
         if wasResumed && !retryable {
-            nextResumeData = nil
+            preparedResumeData = nil
         }
-        if let data = nextResumeData, data.isEmpty {
-            nextResumeData = nil
+        if let data = preparedResumeData, data.isEmpty {
+            preparedResumeData = nil
         }
+        let nextResumeData = preparedResumeData
         let session = self.session
         let request = self.request
         let delay = min(Double(attempt) * 2.0, 8.0)
@@ -312,7 +313,12 @@ final class FirmwareDownloader: NSObject, URLSessionDownloadDelegate {
         do {
             let values = try location.resourceValues(forKeys: [.fileSizeKey])
             if let size = values.fileSize, size == 0 {
-                finish(.failure(DownloadError.emptyFile))
+                // Some busy mirrors answer with an empty 200 page. Treat it
+                // like a temporary server error and try again.
+                retry(taskIdentifier: taskIdentifier,
+                      resumeData: nil,
+                      retryable: true,
+                      error: DownloadError.emptyFile)
                 return
             }
 

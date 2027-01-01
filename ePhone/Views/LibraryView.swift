@@ -170,8 +170,8 @@ struct HomeLibraryView: View {
             case .failure(let error):
                 let nsError = error as NSError
                 if nsError.code != NSUserCancelledError {
-                    activeAlert = .message(title: "Could not import the backup",
-                                           message: error.localizedDescription)
+                    presentAfterPicker(title: "Could not import the backup",
+                                       message: error.localizedDescription)
                 }
             }
         }
@@ -384,26 +384,32 @@ struct HomeLibraryView: View {
         }
     }
 
+    /// Shows an alert after the document picker has finished closing, because
+    /// SwiftUI drops an alert set in the same frame as the dismissal.
+    private func presentAfterPicker(title: String, message: String) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+            activeAlert = .message(title: title, message: message)
+        }
+    }
+
     /// Starts an import of a zip the picker returned.
     private func startImport(_ url: URL) {
         guard store.backupActivity == nil else {
             // Let the file picker finish closing before the alert is shown.
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-                activeAlert = .message(title: "Backup in progress",
-                                       message: "Wait for the current backup to finish, or cancel it, then import the backup again.")
-            }
+            presentAfterPicker(title: "Backup in progress",
+                               message: "Wait for the current backup to finish, or cancel it, then import the backup again.")
             return
         }
         store.importBackup(from: url) { result in
             switch result {
             case .success(let instance):
                 refreshRuntimeState()
-                activeAlert = .message(title: "Imported \(instance.name)",
-                                       message: "The phone is in your Library with its own copy of the files. The original phone was not changed.")
+                presentAfterPicker(title: "Imported \(instance.name)",
+                                   message: "The phone is in your Library with its own copy of the files. The original phone was not changed.")
             case .failure(let error):
                 if PhoneBackup.isCancellation(error) { return }
-                activeAlert = .message(title: "Could not import the backup",
-                                       message: error.localizedDescription)
+                presentAfterPicker(title: "Could not import the backup",
+                                   message: error.localizedDescription)
             }
         }
     }
@@ -546,6 +552,8 @@ struct DeviceLibraryRow: View {
     let onDelete: () -> Void
 
     @State private var thumbnail: UIImage?
+    /// Numbers thumbnail loads so a slower, older load cannot replace a newer one.
+    @State private var thumbnailLoadID = 0
 
     var body: some View {
         HStack(spacing: 12) {
@@ -644,10 +652,13 @@ struct DeviceLibraryRow: View {
     /// Downsample off the main thread so a full-size snapshot never stalls
     /// scrolling or stays decoded in memory.
     private func loadThumbnail() {
+        thumbnailLoadID += 1
+        let loadID = thumbnailLoadID
         let url = instance.snapshotThumbnailURL
         guard FileManager.default.fileExists(atPath: url.path) else {
             // Drop a thumbnail left from an earlier run when the snapshot was
-            // removed, so the row never shows an old screen.
+            // removed, so the row never shows an old screen. The bumped ID
+            // also stops a load that is still running from setting it back.
             if thumbnail != nil { thumbnail = nil }
             return
         }
@@ -664,6 +675,7 @@ struct DeviceLibraryRow: View {
             }
             let thumbnail = UIImage(cgImage: image)
             DispatchQueue.main.async {
+                guard loadID == thumbnailLoadID else { return }
                 self.thumbnail = thumbnail
             }
         }

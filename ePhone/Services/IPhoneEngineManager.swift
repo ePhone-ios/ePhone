@@ -76,6 +76,10 @@ final class IPhoneEngineManager: ObservableObject {
     private var lastFrameHeight = 0
     private var workerAlive = false
     private var stopRequested = false
+    /// Bumped each time a worker starts. Late UI updates queued by an older
+    /// worker are ignored, so a quick stop and Boot cannot show the old
+    /// worker's stopped state over the new machine.
+    private var workerGeneration = 0
     private var pendingTouches: [(phase: Int32, x: Int32, y: Int32)] = []
     private var pendingButtons: [(button: Int32, pressed: Bool)] = []
     private var pendingPulses: [ButtonPulse] = []
@@ -135,6 +139,8 @@ final class IPhoneEngineManager: ObservableObject {
         }
         workerAlive = true
         stopRequested = false
+        workerGeneration += 1
+        let generation = workerGeneration
         pendingTouches.removeAll()
         pendingButtons.removeAll()
         pendingPulses.removeAll()
@@ -152,7 +158,7 @@ final class IPhoneEngineManager: ObservableObject {
 
         // Hold self until the worker ends, so the gate count is always
         // released and the machine always finishes its stop.
-        let thread = Thread { self.workerMain() }
+        let thread = Thread { self.workerMain(generation: generation) }
         thread.name = "ePhone.iPhoneEngine"
         thread.qualityOfService = .userInitiated
         thread.start()
@@ -209,7 +215,7 @@ final class IPhoneEngineManager: ObservableObject {
         return stopRequested
     }
 
-    private func workerMain() {
+    private func workerMain(generation: Int) {
         defer {
             lock.lock()
             workerAlive = false
@@ -225,12 +231,13 @@ final class IPhoneEngineManager: ObservableObject {
 
         let readiness = s5l_iphone_probe(fw, work, &detail, detail.count)
         if readiness == S5L_IPHONE_NEEDS_WORK_IMAGE {
-            publishStatus("Preparing the iPhone disk…")
+            publishStatus("Preparing the iPhone disk…", generation: generation)
             // A copy of about 450 MB: report progress and let Power Off or a
             // closed screen cancel it through the S5LBox cancel callback.
             let progressBox = InstallProgressBox { [weak self] _, _, done, total in
                 let fraction = total > 0 ? min(1.0, Double(done) / Double(total)) : 0
-                self?.publishStatus("Preparing the iPhone disk… \(Int(fraction * 100))%")
+                self?.publishStatus("Preparing the iPhone disk… \(Int(fraction * 100))%",
+                                    generation: generation)
             }
             let progressPointer = Unmanaged.passUnretained(progressBox).toOpaque()
             let enginePointer = Unmanaged.passUnretained(self).toOpaque()
@@ -245,26 +252,28 @@ final class IPhoneEngineManager: ObservableObject {
                                      detail.count)
             }
             if shouldStop {
-                finishStopped()
+                finishStopped(generation: generation)
                 return
             }
             if rc != 0 {
-                finishWithFailure("The iPhone disk could not be prepared. \(cString(detail))")
+                finishWithFailure("The iPhone disk could not be prepared. \(cString(detail))",
+                                  generation: generation)
                 return
             }
         } else if readiness != S5L_IPHONE_READY {
             let reason = cString(detail)
-            finishWithFailure(reason.isEmpty ? "The iPhone firmware files are incomplete." : reason)
+            finishWithFailure(reason.isEmpty ? "The iPhone firmware files are incomplete." : reason,
+                              generation: generation)
             return
         }
 
         if shouldStop {
-            finishStopped()
+            finishStopped(generation: generation)
             return
         }
 
         guard let iphone = s5l_iphone_create() else {
-            finishWithFailure("The S5LBox engine could not start.")
+            finishWithFailure("The S5LBox engine could not start.", generation: generation)
             return
         }
         defer { s5l_iphone_destroy(iphone) }
@@ -273,15 +282,16 @@ final class IPhoneEngineManager: ObservableObject {
         let rc = s5l_iphone_start(iphone, fw, work, &summary, summary.count, &detail, detail.count)
         if rc != 0 {
             let reason = cString(detail)
-            finishWithFailure(reason.isEmpty ? "iPhone OS could not start." : reason)
+            finishWithFailure(reason.isEmpty ? "iPhone OS could not start." : reason,
+                              generation: generation)
             return
         }
         if shouldStop {
-            finishStopped()
+            finishStopped(generation: generation)
             return
         }
 
-        publish(.running, status: "Booting iPhone OS…")
+        publish(.running, status: "Booting iPhone OS…", generation: generation)
 
         var lastFrameAt: UInt64 = 0
         var lastReportAt: UInt64 = 0
@@ -300,7 +310,7 @@ final class IPhoneEngineManager: ObservableObject {
                 lastFrameAt = now
                 if publishFrame(iphone) && !announcedFrame {
                     announcedFrame = true
-                    DispatchQueue.main.async {
+                    publishOnMain(generation: generation) {
                         self.hasFrame = true
                     }
                 }
@@ -310,40 +320,41 @@ final class IPhoneEngineManager: ObservableObject {
                 let status = cStringCopy(s5l_iphone_status(iphone))
                 if status != lastStatus {
                     lastStatus = status
-                    publishStatus(status)
+                    publishStatus(status, generation: generation)
                 }
                 let console = cStringCopy(s5l_iphone_console(iphone))
                 if console != lastConsole {
                     lastConsole = console
-                    publishConsole(console)
+                    publishConsole(console, generation: generation)
                 }
                 let count = s5l_iphone_instructions(iphone)
                 if count != lastInstructions {
                     lastInstructions = count
-                    publishInstructions(count)
+                    publishInstructions(count, generation: generation)
                 }
             }
 
             if result != 0 {
                 let status = cStringCopy(s5l_iphone_status(iphone))
                 let console = cStringCopy(s5l_iphone_console(iphone))
-                publishConsole(console)
-                publishInstructions(s5l_iphone_instructions(iphone))
+                publishConsole(console, generation: generation)
+                publishInstructions(s5l_iphone_instructions(iphone), generation: generation)
                 publishFrame(iphone)
                 saveThumbnail()
                 if result == 1 {
-                    publish(.stopped, status: "iPhone OS powered off")
+                    publish(.stopped, status: "iPhone OS powered off", generation: generation)
                 } else {
                     let reason = status.isEmpty ? "The guest stopped with a fault." : status
-                    publish(.failed(reason), status: status.isEmpty ? "Fault" : status)
+                    publish(.failed(reason), status: status.isEmpty ? "Fault" : status,
+                            generation: generation)
                 }
                 return
             }
         }
 
         publishFrame(iphone)
-        publishInstructions(s5l_iphone_instructions(iphone))
-        finishStopped()
+        publishInstructions(s5l_iphone_instructions(iphone), generation: generation)
+        finishStopped(generation: generation)
     }
 
     private func drainInput(_ iphone: OpaquePointer, now: UInt64) {
@@ -414,8 +425,25 @@ final class IPhoneEngineManager: ObservableObject {
 
     // MARK: Publishing
 
-    private func publish(_ newState: IPhoneEngineState, status: String) {
+    /// True when `generation` is still the worker that owns this manager.
+    /// Call on the main thread from queued UI updates.
+    private func isCurrentWorker(_ generation: Int) -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return generation == workerGeneration
+    }
+
+    /// Runs a UI update on the main queue only while `generation` still owns
+    /// this manager, so updates from an older worker are dropped.
+    private func publishOnMain(generation: Int, _ update: @escaping () -> Void) {
         DispatchQueue.main.async {
+            guard self.isCurrentWorker(generation) else { return }
+            update()
+        }
+    }
+
+    private func publish(_ newState: IPhoneEngineState, status: String, generation: Int) {
+        publishOnMain(generation: generation) {
             if self.state != newState {
                 self.state = newState
             }
@@ -423,31 +451,31 @@ final class IPhoneEngineManager: ObservableObject {
         }
     }
 
-    private func publishStatus(_ status: String) {
-        DispatchQueue.main.async {
+    private func publishStatus(_ status: String, generation: Int) {
+        publishOnMain(generation: generation) {
             self.statusLine = status
         }
     }
 
-    private func publishConsole(_ text: String) {
-        DispatchQueue.main.async {
+    private func publishConsole(_ text: String, generation: Int) {
+        publishOnMain(generation: generation) {
             if self.consoleText != text {
                 self.consoleText = text
             }
         }
     }
 
-    private func publishInstructions(_ count: UInt64) {
-        DispatchQueue.main.async {
+    private func publishInstructions(_ count: UInt64, generation: Int) {
+        publishOnMain(generation: generation) {
             if self.instructionCount != count {
                 self.instructionCount = count
             }
         }
     }
 
-    private func finishStopped() {
+    private func finishStopped(generation: Int) {
         saveThumbnail()
-        DispatchQueue.main.async {
+        publishOnMain(generation: generation) {
             self.state = .stopped
             self.statusLine = "Stopped"
         }
@@ -479,8 +507,8 @@ final class IPhoneEngineManager: ObservableObject {
         }
     }
 
-    private func finishWithFailure(_ message: String) {
-        DispatchQueue.main.async {
+    private func finishWithFailure(_ message: String, generation: Int) {
+        publishOnMain(generation: generation) {
             self.state = .failed(message)
             self.statusLine = "Stopped"
         }
@@ -927,7 +955,6 @@ final class IPhoneInstaller: ObservableObject {
 final class InstallCancellation {
     private let lock = NSLock()
     private var cancelled = false
-    private var task: URLSessionTask?
 
     var isCancelled: Bool {
         lock.lock()
@@ -938,24 +965,6 @@ final class InstallCancellation {
     func cancel() {
         lock.lock()
         cancelled = true
-        let current = task
-        lock.unlock()
-        current?.cancel()
-    }
-
-    func attach(_ newTask: URLSessionTask) {
-        lock.lock()
-        task = newTask
-        let alreadyCancelled = cancelled
-        lock.unlock()
-        if alreadyCancelled {
-            newTask.cancel()
-        }
-    }
-
-    func detach() {
-        lock.lock()
-        task = nil
         lock.unlock()
     }
 }
@@ -1026,53 +1035,52 @@ private enum DownloadBox {
                          onProgress: @escaping (Double, Int64, Int64) -> Void) -> Outcome {
         let destination = FileManager.default.temporaryDirectory
             .appendingPathComponent("ephone-iphone3g-\(UUID().uuidString).ipsw")
+        if cancellation.isCancelled {
+            return .cancelled
+        }
         let semaphore = DispatchSemaphore(value: 0)
         var outcome: Outcome = .failure("The download did not finish.")
+        let downloader = FirmwareDownloader()
+        var lastProgressAt = CFAbsoluteTimeGetCurrent() - 1
 
-        let task = URLSession.shared.downloadTask(with: url) { tempURL, response, error in
-            defer { semaphore.signal() }
+        // FirmwareDownloader retries dropped connections and temporary
+        // server errors by itself, and resumes when the server allows it.
+        downloader.download(from: url, to: destination, progress: { received, expected, _ in
+            if cancellation.isCancelled { return }
+            let now = CFAbsoluteTimeGetCurrent()
+            guard now - lastProgressAt >= 0.2 else { return }
+            lastProgressAt = now
+            let fraction: Double
+            if expected > 0 {
+                fraction = min(max(Double(received) / Double(expected), 0), 1)
+            } else {
+                fraction = 0
+            }
+            onProgress(fraction, received, max(expected, 0))
+        }, completion: { result in
             if cancellation.isCancelled {
                 outcome = .cancelled
-                return
-            }
-            if let error = error {
-                if (error as NSError).code == NSURLErrorCancelled {
-                    outcome = .cancelled
-                } else {
-                    outcome = .failure("The download failed: \(error.localizedDescription)")
+            } else {
+                switch result {
+                case .success(let savedURL):
+                    outcome = .success(savedURL)
+                case .failure(let error):
+                    if let downloadError = error as? DownloadError,
+                       case .cancelled = downloadError {
+                        outcome = .cancelled
+                    } else {
+                        outcome = .failure("The download failed: \(error.localizedDescription)")
+                    }
                 }
-                return
             }
-            if let http = response as? HTTPURLResponse, http.statusCode != 200 {
-                outcome = .failure("Apple's firmware server answered with error \(http.statusCode).")
-                return
-            }
-            guard let tempURL = tempURL else {
-                outcome = .failure("The firmware download produced no file.")
-                return
-            }
-            do {
-                try? FileManager.default.removeItem(at: destination)
-                try FileManager.default.moveItem(at: tempURL, to: destination)
-                outcome = .success(destination)
-            } catch {
-                outcome = .failure("The firmware file could not be saved: \(error.localizedDescription)")
-            }
-        }
-        cancellation.attach(task)
-        task.resume()
+            semaphore.signal()
+        })
 
         while semaphore.wait(timeout: .now() + 0.25) == .timedOut {
             if cancellation.isCancelled {
-                task.cancel()
-                continue
+                downloader.cancel()
             }
-            let fraction = task.progress.fractionCompleted
-            let done = task.countOfBytesReceived > 0 ? task.countOfBytesReceived : Int64(task.progress.completedUnitCount)
-            let total = task.countOfBytesExpectedToReceive > 0 ? task.countOfBytesExpectedToReceive : Int64(task.progress.totalUnitCount)
-            onProgress(min(max(fraction, 0), 1), done, max(total, 0))
         }
-        cancellation.detach()
 
         let final = outcome
         if case .cancelled = final {

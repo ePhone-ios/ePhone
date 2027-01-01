@@ -17,6 +17,7 @@ struct EmulatorScreenView: View {
     @State private var hasGSI: Bool
     @State private var activeAlert: EmulatorNotice?
     @State private var isPasting = false
+    @State private var isCopyingText = false
     @State private var isImportingGSI = false
     @State private var isOnScreen = false
     @AppStorage(AppPreferences.fullScreenEmulationKey) private var fullScreenEmulation = false
@@ -204,9 +205,10 @@ struct EmulatorScreenView: View {
                 }
                 .disabled(!canUseClipboard || isPasting)
                 Button(action: { copyScreenText() }) {
-                    Label("Copy text from phone screen", systemImage: "text.viewfinder")
+                    Label(isCopyingText ? "Copying…" : "Copy text from phone screen",
+                          systemImage: "text.viewfinder")
                 }
-                .disabled(!canUseClipboard)
+                .disabled(!canUseClipboard || isCopyingText)
                 Divider()
                 Button(action: toggleFullScreen) {
                     Label(fullScreenEmulation ? "Turn off full-screen" : "Turn on full-screen",
@@ -472,14 +474,18 @@ struct EmulatorScreenView: View {
     /// Waits until the core has really stopped, then boots a fresh core copy.
     private func waitForStopAndBoot(attemptsLeft: Int) {
         guard isOnScreen else { return }
-        if engine.state.isActive {
+        // After a powerOff timeout the UI state can be failed while the core
+        // is still alive. Keep waiting until the core really stops, so
+        // Restart never gives up on a phone that is about to exit.
+        let coreRunning = ephone_qemu_is_running() != 0
+        if engine.state.isActive || coreRunning {
             guard attemptsLeft > 0 else { return }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
                 if isOnScreen { waitForStopAndBoot(attemptsLeft: attemptsLeft - 1) }
             }
         } else if engine.state == .stopped || engine.state == .idle {
             engine.boot()
-        } else if case .failed = engine.state, ephone_qemu_is_running() == 0 {
+        } else if case .failed = engine.state {
             // The previous stop ended in a failed state with no live core.
             // Restart still starts a fresh machine.
             engine.boot()
@@ -700,17 +706,19 @@ struct EmulatorScreenView: View {
     /// Reads the text on the guest screen with on-device text recognition and
     /// puts it on the iPhone clipboard.
     private func copyScreenText() {
-        guard canUseClipboard else { return }
+        guard canUseClipboard, !isCopyingText else { return }
         guard let frame = engine.copyCurrentFrame() else {
             activeAlert = .notice(title: "Copy text",
                                   message: "The phone has not drawn a screen yet.")
             return
         }
+        isCopyingText = true
         ScreenTextRecognizer.recognize(pixels: frame.pixels,
                                        width: frame.width,
                                        height: frame.height,
                                        bytesPerRow: frame.bytesPerRow,
                                        pixelFormat: frame.pixelFormat) { result in
+            isCopyingText = false
             switch result {
             case .success(let text):
                 deliverCopiedText(text)

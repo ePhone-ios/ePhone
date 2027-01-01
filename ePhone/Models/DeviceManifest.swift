@@ -127,11 +127,13 @@ struct DeviceManifest: Codable {
 
 /// Guest RAM limits for one phone, in MB. The upper limit is always capped
 /// by the memory headroom iOS gives ePhone, so a large value cannot make iOS
-/// stop the app when a phone boots.
+/// stop the app when a phone boots. `headroomLimited` is true when that
+/// headroom cap, not the profile's own cap, set `maximumMB`.
 struct GuestRAMLimits: Equatable {
     let minimumMB: Int
     let maximumMB: Int
     let preferredMB: Int
+    let headroomLimited: Bool
 }
 
 /// The VM memory and core count that QEMU really receives. One resolver serves
@@ -188,7 +190,8 @@ struct GuestResources: Equatable {
         var preferred: Int?
         if brand == .iphone || profile == "iphone3g" {
             // The S5LBox S5L8900 machine has the iPhone 3G's fixed 128 MB.
-            return GuestRAMLimits(minimumMB: 128, maximumMB: 128, preferredMB: 128)
+            return GuestRAMLimits(minimumMB: 128, maximumMB: 128, preferredMB: 128,
+                                  headroomLimited: false)
         } else if brand == .quantumOS || profile == "quantumos" || preset?.id == FirmwareCatalog.quantumOS.id {
             rawMin = 512
             rawMax = quantumMaxMemoryMB
@@ -217,14 +220,19 @@ struct GuestResources: Equatable {
                 preferred = gsiMaxMemoryMB
             }
         } else if brand == .windowsPhone {
+            // Current x86 installs take the x86 branch above. Legacy ARM32
+            // Windows 10 Mobile installs from older builds keep the 4 GB
+            // default the brand has always used.
             rawMin = 1024
-            rawMax = windowsX86MaxMemoryMB
-            preferred = 1536
+            rawMax = gsiMaxMemoryMB
+            preferred = brand.defaultRAMMB
         } else {
             rawMin = 512
             rawMax = gsiMaxMemoryMB
         }
-        let cap = max(256, min(rawMax, headroomAvailableMB()))
+        let headroom = headroomAvailableMB()
+        let cap = max(256, min(rawMax, headroom))
+        let headroomLimited = headroom < rawMax
         // When the headroom cap is below the profile floor the limits
         // collapse to one value. The sliders hide themselves in that case
         // and the UI shows a fixed value, so no zero-width Slider is built.
@@ -232,7 +240,8 @@ struct GuestResources: Equatable {
         let wanted = preferred ?? brand.defaultRAMMB
         return GuestRAMLimits(minimumMB: minimum,
                               maximumMB: cap,
-                              preferredMB: min(max(wanted, minimum), cap))
+                              preferredMB: min(max(wanted, minimum), cap),
+                              headroomLimited: headroomLimited)
     }
 
     /// Clamps a guest RAM request to the headroom iOS gives this app. A guest
@@ -277,7 +286,7 @@ struct GuestResources: Equatable {
             // one core. It does not use the QEMU memory limits.
             return GuestResources(ramMB: 128, cpuCount: 1, gsiAttached: false)
         }
-        let usesAndroidVM = instance.brand.isAndroidFamily && manifest?.firmwareVars != nil
+        let usesAndroidVM = manifest?.usesAndroidVM ?? false
         let gsiURL = manifest.flatMap { $0.url(for: $0.gsiDisk, directory: instance.directoryURL) }
         let gsiAttached = usesAndroidVM && (gsiURL.map { FileManager.default.fileExists(atPath: $0.path) } ?? false)
         let limits = ramLimits(brand: instance.brand,

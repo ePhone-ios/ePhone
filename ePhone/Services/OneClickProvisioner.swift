@@ -126,6 +126,9 @@ final class OneClickProvisioner: NSObject, ObservableObject {
 
     /// Cancels the running pipeline.
     func cancel() {
+        // A late tap after the run finished must not replace the completed
+        // state with a "Cancelling..." message.
+        guard isBusy else { return }
         setCancelled(true)
         cancelDownloader()
         // The cancelled flag is already set, so this one update must bypass
@@ -792,7 +795,7 @@ final class OneClickProvisioner: NSObject, ObservableObject {
             return suffix
         }
         let extensionName = url.pathExtension.lowercased()
-        let known = ["zip", "ipsw", "xz", "img", "bin", "qcow2", "iso", "vhd", "vhdx", "vmdk", "gz"]
+        let known = ["zip", "ipsw", "xz", "img", "raw", "bin", "qcow2", "iso", "vhd", "vhdx", "vmdk", "gz"]
         return known.contains(extensionName) ? extensionName : nil
     }
 

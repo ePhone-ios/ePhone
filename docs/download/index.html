@@ -90,22 +90,35 @@
 
     <p>Using AltStore or SideStore? Add the <a href="/ePhone/installation/#source">ePhone source</a> in your tool to install ePhone and get new builds without the manual download.</p>
 
-        <h2 id="new">What is new in 2.2.15</h2>
+        <h2 id="new">What is new in 2.2.16</h2>
+    <p>Version 2.2.16 fixes the remaining setup, download, memory and crash risks found in a full check of every tile.</p>
+    <ul>
+      <li><strong>OpenHarmony data disk.</strong> The package stores <code>userdata.img</code> as a GNU sparse tar file. Before, setup wrote the packed map as the disk, so the 2 GB data disk was broken. ePhone now rebuilds the real file with its holes and full size.</li>
+      <li><strong>iPhone tile download.</strong> The iPhone 3G firmware download now uses the same downloader as the other tiles. A dropped connection or a temporary Apple server error is retried up to four times, and a dropped connection resumes when the server allows it.</li>
+      <li><strong>Empty downloads.</strong> A mirror that answers with an empty file is now retried like a temporary error, so a busy mirror gets another chance instead of stopping setup.</li>
+      <li><strong>GSI boot safety.</strong> A damaged GSI base disk can no longer crash the app during the one-tap boot setup. Bad partition or file table values stop the boot patch with an error, and QEMU still starts so the boot menu can be used.</li>
+      <li><strong>Recommended memory.</strong> Large profiles now keep their full tested RAM default when the iPhone has enough memory headroom: 4 GB for GSI and OpenHarmony, and 2 GB for LuneOS, Ubuntu Touch and BlackBerry 10. The 512 MB safety step now applies only when iOS memory headroom is the limit.</li>
+      <li><strong>Copy text memory.</strong> “Copy text from phone screen” no longer copies the whole frame, builds the image off the main thread, and ignores extra taps while it works.</li>
+      <li><strong>Small fixes.</strong> Backup import alerts no longer get lost while the file picker closes. Library thumbnails and the Settings storage scan ignore late results. Restart keeps waiting when QEMU exits slowly. A quick stop and Boot on the iPhone tile no longer shows the old Stopped state. JIT Details now reports an unknown core build correctly, and the JIT core check keeps a fresh result after a refresh.</li>
+      <li><strong>What to do.</strong> Install 2.2.16. Your installed phones stay as they are. Delete an old OpenHarmony phone and set it up again to get the fixed data disk.</li>
+    </ul>
+
+        <h2 id="new-prev">What is new in 2.2.15</h2>
     <p>Version 2.2.15 makes downloads continue through short network drops and busy server moments, and retries a failed download by itself.</p>
     <ul>
-      <li><strong>Automatic download retry.</strong> A long download from a public mirror can stop with a lost connection or a temporary HTTP 500 error from the server. Before, ePhone stopped and started again from zero on the next try. Now ePhone retries the same download up to four times, after 2, 4, 6 and 8 seconds. When the server supports it, the download continues from the bytes already saved instead of starting over.</li>
+      <li><strong>Automatic download retry.</strong> A long download from a public mirror can stop with a lost connection or a temporary HTTP 500 error from the server. Before, ePhone stopped and started again from zero on the next try. Now ePhone retries the same download up to four times, after 2, 4, 6 and 8 seconds. When a connection drops and the server supports it, the download continues from the bytes already saved instead of starting over.</li>
       <li><strong>Clear result when a retry cannot help.</strong> When a link is wrong, a web page is returned, or the file is empty, setup still stops with the same clear message. Only temporary network and server errors are retried.</li>
       <li><strong>What to do.</strong> Install 2.2.15. Your installed phones stay as they are. Tap Download on any tile and keep ePhone open while setup runs.</li>
     </ul>
 
-    <h2 id="new-prev">What is new in 2.2.14</h2>
+    <h2 id="new-prev2">What is new in 2.2.14</h2>
     <p>Version 2.2.14 starts every GSI phone (ColorOS 16, HyperOS, One UI, OxygenOS, HiOS, XOS and Xperia UI) with one tap on Boot, with no LineageOS boot-menu steps.</p>
     <ul>
       <li><strong>One-tap GSI boot.</strong> Before, a GSI phone stopped at the LineageOS boot menu and needed manual choices there. Now ePhone points the LineageOS boot menu at the GSI and sets SELinux permissive for you before QEMU starts, so the phone starts the GSI by itself when you tap Boot. This also works for GSI phones created on older versions.</li>
       <li><strong>What to do.</strong> Install 2.2.14, open the GSI phone and tap Boot. The phone image does not change.</li>
     </ul>
 
-    <h2 id="new-prev2">What is new in 2.2.13</h2>
+    <h2 id="new-prev3">What is new in 2.2.13</h2>
     <p>Version 2.2.13 caps QEMU's translation cache to free memory for large GSI boots such as ColorOS 16, and fixes the missing VGA ROM error on the old ARM32 Windows Phone path.</p>
     <ul>
       <li><strong>Capped QEMU translation cache.</strong> QEMU translates guest code into its own form before it runs. Every boot now tells QEMU to use a 128 MB cache for that code. Before, only JIT boots set the size, so interpreter boots let QEMU size the cache from the iPhone's memory, up to 1 GB. On an iPhone where the signing tool drops the Increased Memory Limit permission, iOS allows ePhone only about 3.3 GB. The 128 MB cap leaves room inside the 512 MB that ePhone keeps free for QEMU. When the cache fills, QEMU clears old entries and keeps running.</li>
@@ -113,14 +126,14 @@
       <li><strong>What to do.</strong> Install 2.2.13 and tap Boot on the phone again. The phone image does not change.</li>
     </ul>
 
-    <h2 id="new-prev3">What is new in 2.2.12</h2>
+    <h2 id="new-prev4">What is new in 2.2.12</h2>
     <p>Version 2.2.12 fixes the boot error <code>failed to find romfile "efi-virtio.rom"</code> that stopped Android phones, including ColorOS 16 GSIs, and imported ARM64 Linux disks with <code>QEMU exited with code 1</code>.</p>
     <ul>
       <li><strong>Android and Linux boot fix.</strong> The QEMU network card (<code>virtio-net-pci</code>) asked for an option ROM file called <code>efi-virtio.rom</code>. That file is only for x86 network boot, and the app does not include it. On iPhone, QEMU could not find the file and stopped before the guest started. The Android and Linux boot paths now turn that option ROM off with <code>romfile=</code>. The guest network still works.</li>
       <li><strong>What to do.</strong> Install 2.2.12 and tap Boot on the phone again. The fix is in the app, so the phone image does not change. If QEMU stops for another reason, the card shows its last error message and the full text is in <code>qemu-stderr.log</code> in the phone folder.</li>
     </ul>
 
-    <h2 id="new-prev4">What is new in 2.2.11</h2>
+    <h2 id="new-prev5">What is new in 2.2.11</h2>
     <p>Version 2.2.11 adds memory, large-write and iOS 27 repeat-boot fixes for the problems that stopped large GSIs (ColorOS 16) and Xubit on new iPhones.</p>
     <ul>
       <li><strong>More memory on iOS 27.</strong> ePhone now asks for Apple's Increased Memory Limit permission (<code>com.apple.developer.kernel.increased-memory-limit</code>). Without it, iOS 27 gives a sideloaded app only about 3.3 GB, even on an iPhone 18 Pro, and iOS ended ePhone with no error when a large GSI used up that budget. With the permission, iOS gives ePhone about 6–8 GB. Xcode with a Personal Team, AltStore, current SideStore builds and iloader grant it on free Apple IDs. A signing tool that cannot grant it drops the permission, and ePhone still installs with the old limit.</li>
@@ -129,14 +142,14 @@
       <li><strong>Boots on iOS 27.</strong> iOS 27 refuses to load engine copies from the app's data folder, so the temporary copies no longer load there. The IPA now carries five signed copies of each ARM64 engine instead of three: one app launch gives 5 boots with JIT off, or 5 JIT boots plus 5 interpreter fallback boots with JIT on. When the copies are used, the card now says to close ePhone fully from the app switcher, open it again and tap Boot. The IPA is about 25 MB larger.</li>
     </ul>
 
-    <h2 id="new-prev5">What is new in 2.2.10</h2>
+    <h2 id="new-prev6">What is new in 2.2.10</h2>
     <p>Version 2.2.10 gives ePhone and the docs a bigger app icon with no white space around it.</p>
     <ul>
       <li><strong>App icon.</strong> The icon now fills its whole square, edge to edge, with no white corners. The glowing phone is larger in the frame. iOS rounds the corners itself, so the icon matches the size of other apps on the Home Screen.</li>
       <li><strong>Docs, README and app source.</strong> The docs header, download card, favicon, README picture and AltStore/SideStore source use the same bigger icon. The rounded shape stays, with dark corners instead of white.</li>
     </ul>
 
-    <h2 id="new-prev6">What is new in 2.2.9</h2>
+    <h2 id="new-prev7">What is new in 2.2.9</h2>
     <p>Version 2.2.9 updates the Sony and Meta tiles.</p>
     <ul>
       <li><strong>Sony · Xperia UI 13.</strong> The Sony tile no longer says "Android" anywhere: the tile, the setup screen and the Real systems entries now show only Xperia UI 13 (ARM64). The preset and steps are unchanged.</li>
@@ -144,7 +157,7 @@
       <li><strong>Real systems.</strong> The Real systems sheet for Meta lists Metaport and RVR, and the Sony sources no longer mention Android.</li>
     </ul>
 
-    <h2 id="new-prev7">What is new in 2.2.8</h2>
+    <h2 id="new-prev8">What is new in 2.2.8</h2>
     <p>Version 2.2.8 adds two tiles, Sony and Meta.</p>
     <ul>
       <li><strong>Sony · Xperia UI 13.</strong> The Sony tile is a one-tap GSI preset. It downloads the free LineageOS 24 VM as the base and a 3.0 GB raw Xperia UI 13 GSI (an unofficial NipponGSI port from Sony Xperia firmware, from a community Internet Archive item), checks its MD5 and attaches it as the third disk. In the LineageOS boot menu, set SELinux to Permissive and choose Boot GSI from /dev/block/vdc. Setup needs about 7.2 GB free.</li>

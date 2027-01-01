@@ -20,7 +20,8 @@ struct BrandSetupView: View {
 
     @State private var name = ""
     @State private var ramMB = 1024
-    @State private var limits = GuestRAMLimits(minimumMB: 512, maximumMB: 512, preferredMB: 512)
+    @State private var limits = GuestRAMLimits(minimumMB: 512, maximumMB: 512, preferredMB: 512,
+                                                headroomLimited: false)
     @State private var didPrepare = false
     @State private var activeSheet: BrandSetupSheet?
     @State private var savedInstanceID: UUID?

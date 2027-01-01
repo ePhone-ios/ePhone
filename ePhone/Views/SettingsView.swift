@@ -18,6 +18,8 @@ struct SettingsView: View {
     @State private var optimizeFailed = false
     @State private var coreTarget = CoreSetupTarget(brand: .linux, architecture: .aarch64, installed: QEMUCoreSupport.hasAnyCore())
     @State private var storage = StorageSummary()
+    /// Numbers storage scans so an older, slower scan cannot replace a newer value.
+    @State private var storageScanID = 0
     @State private var activeSheet: SettingsSheet?
     @AppStorage(AppPreferences.fullScreenEmulationKey) private var fullScreenEmulation = false
     @AppStorage(AppPreferences.soundEnabledKey) private var guestSound = true
@@ -334,12 +336,15 @@ struct SettingsView: View {
     }
 
     private func refreshStorage() {
+        storageScanID += 1
+        let scanID = storageScanID
         storage = StorageSummary(freeBytes: AppPaths.freeSpaceBytes(),
                                  totalBytes: AppPaths.totalSpaceBytes(),
                                  dataBytes: nil)
         DispatchQueue.global(qos: .utility).async {
             let used = SettingsView.phoneDataBytes()
             DispatchQueue.main.async {
+                guard scanID == storageScanID else { return }
                 storage.dataBytes = used
             }
         }

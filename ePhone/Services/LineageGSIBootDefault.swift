@@ -218,7 +218,11 @@ private final class Qcow2Disk {
             throw LineageGSIBootDefault.PatchError.invalidGPT
         }
         let tableBytes = entryCount * entrySize
-        let table = try readVirtual(at: entryLBA * 512, count: tableBytes)
+        let (tableOffset, tableOverflow) = entryLBA.multipliedReportingOverflow(by: 512)
+        guard !tableOverflow else {
+            throw LineageGSIBootDefault.PatchError.invalidGPT
+        }
+        let table = try readVirtual(at: tableOffset, count: tableBytes)
         guard table.count == tableBytes else {
             throw LineageGSIBootDefault.PatchError.invalidGPT
         }
@@ -238,9 +242,13 @@ private final class Qcow2Disk {
             }
             let partitionName = String(decoding: units, as: UTF16.self)
             guard partitionName.lowercased() == wanted else { continue }
-            let offset = firstLBA * 512
-            let size = (lastLBA - firstLBA + 1) * 512
-            guard offset <= virtualSize, size <= virtualSize - offset else {
+            // LBAs come from the disk image, so every multiply and add below
+            // must reject overflow instead of trapping on a damaged header.
+            let (offset, offsetOverflow) = firstLBA.multipliedReportingOverflow(by: 512)
+            let (sectors, sectorOverflow) = (lastLBA - firstLBA).addingReportingOverflow(1)
+            let (size, sizeOverflow) = sectors.multipliedReportingOverflow(by: 512)
+            guard !offsetOverflow, !sectorOverflow, !sizeOverflow,
+                  offset <= virtualSize, size <= virtualSize - offset else {
                 throw LineageGSIBootDefault.PatchError.invalidGPT
             }
             return Partition(offset: offset, size: size)
@@ -361,8 +369,14 @@ private final class Fat32Volume {
             throw LineageGSIBootDefault.PatchError.invalidFAT32("bad boot sector")
         }
         let cluster = UInt64(bytesPerSector) * UInt64(sectorsPerCluster)
-        let fat = offset + UInt64(reserved) * UInt64(bytesPerSector)
-        let data = fat + UInt64(fats) * UInt64(fatSize) * UInt64(bytesPerSector)
+        let (reservedBytes, reservedOverflow) = UInt64(reserved).multipliedReportingOverflow(by: UInt64(bytesPerSector))
+        let (fat, fatOverflow) = offset.addingReportingOverflow(reservedBytes)
+        let (fatBytes, fatBytesOverflow) = UInt64(fatSize).multipliedReportingOverflow(by: UInt64(bytesPerSector))
+        let (allFats, allFatsOverflow) = fatBytes.multipliedReportingOverflow(by: UInt64(fats))
+        let (data, dataOverflow) = fat.addingReportingOverflow(allFats)
+        guard !reservedOverflow, !fatOverflow, !fatBytesOverflow, !allFatsOverflow, !dataOverflow else {
+            throw LineageGSIBootDefault.PatchError.invalidFAT32("bad layout")
+        }
         guard cluster >= 512, cluster <= 65_536,
               fat > offset, data > fat, data <= offset + size else {
             throw LineageGSIBootDefault.PatchError.invalidFAT32("bad layout")
@@ -447,16 +461,24 @@ private final class Fat32Volume {
         guard cluster >= 2 else {
             throw LineageGSIBootDefault.PatchError.invalidFAT32("bad cluster number")
         }
-        let start = dataOffset + UInt64(cluster - 2) * clusterSize
-        guard start >= dataOffset, start <= partitionOffset + partitionSize,
-              clusterSize <= partitionOffset + partitionSize - start else {
+        let (relative, relativeOverflow) = UInt64(cluster - 2).multipliedReportingOverflow(by: clusterSize)
+        let (start, startOverflow) = dataOffset.addingReportingOverflow(relative)
+        let (partitionEnd, endOverflow) = partitionOffset.addingReportingOverflow(partitionSize)
+        guard !relativeOverflow, !startOverflow, !endOverflow,
+              start >= dataOffset, start <= partitionEnd,
+              clusterSize <= partitionEnd - start else {
             throw LineageGSIBootDefault.PatchError.invalidFAT32("cluster outside partition")
         }
         return start
     }
 
     private func nextCluster(after cluster: UInt32) throws -> UInt32 {
-        let entry = try disk.readVirtual(at: fatOffset + UInt64(cluster) * 4, count: 4)
+        let (relative, relativeOverflow) = UInt64(cluster).multipliedReportingOverflow(by: 4)
+        let (entryOffset, offsetOverflow) = fatOffset.addingReportingOverflow(relative)
+        guard !relativeOverflow, !offsetOverflow else {
+            throw LineageGSIBootDefault.PatchError.invalidFAT32("bad cluster in chain")
+        }
+        let entry = try disk.readVirtual(at: entryOffset, count: 4)
         guard entry.count == 4 else {
             throw LineageGSIBootDefault.PatchError.invalidFAT32("FAT entry missing")
         }

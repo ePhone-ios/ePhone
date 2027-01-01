@@ -124,13 +124,13 @@ struct DeviceProfile {
         return identifier.isEmpty ? "Unknown" : identifier
     }
 
-    /// Guest RAM that fits this iPhone for one profile. When a profile would
-    /// take the whole safe headroom, keep another 512 MB free for iOS.
+    /// Guest RAM that fits this iPhone for one profile. When the iPhone's
+    /// memory headroom set the maximum, keep another 512 MB free for iOS.
     /// Otherwise use the profile's own tested default. The result is always
     /// inside the profile limits.
     func recommendedRAM(for limits: GuestRAMLimits) -> Int {
         var value = limits.preferredMB
-        if value >= limits.maximumMB {
+        if limits.headroomLimited, value >= limits.maximumMB {
             value -= 512
         }
         return min(max(value, limits.minimumMB), limits.maximumMB)

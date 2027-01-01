@@ -45,6 +45,9 @@ enum { EPhoneJitTBSizeMB = 128 };
 static const size_t kEPhoneJitTBSizeBytes = (size_t)EPhoneJitTBSizeMB * 1024u * 1024u;
 static int gJITCoreChecked = 0;
 static int gJITCoreBundled = 0;
+/* Bumped by ephone_qemu_reset_jit_probe(). A scan that started before a reset
+   must not store its older answer over the cleared cache. */
+static uint64_t gJITCoreGeneration = 0;
 
 /* Prepared JIT region kept for the app session. StikDebug detaches after the
    first allocation; later JIT core copies receive these pointers instead of
@@ -248,6 +251,7 @@ static int ephoneBundledJITCoreExists(void) {
         pthread_mutex_unlock(&gLock);
         return bundled;
     }
+    uint64_t generation = gJITCoreGeneration;
     pthread_mutex_unlock(&gLock);
 
     int bundled = 0;
@@ -267,8 +271,12 @@ static int ephoneBundledJITCoreExists(void) {
     }
 
     pthread_mutex_lock(&gLock);
-    gJITCoreBundled = bundled;
-    gJITCoreChecked = 1;
+    /* A reset ran while this scan was in progress. Keep the cache clear so
+       the next check scans again instead of storing this older answer. */
+    if (gJITCoreGeneration == generation) {
+        gJITCoreBundled = bundled;
+        gJITCoreChecked = 1;
+    }
     pthread_mutex_unlock(&gLock);
     return bundled;
 }
@@ -278,6 +286,7 @@ static int ephoneBundledJITCoreExists(void) {
    or loaded, so a new JIT core works without an app restart. */
 void ephone_qemu_reset_jit_probe(void) {
     pthread_mutex_lock(&gLock);
+    gJITCoreGeneration += 1;
     gJITCoreChecked = 0;
     gJITCoreBundled = 0;
     pthread_mutex_unlock(&gLock);
@@ -1259,6 +1268,27 @@ int ephone_qemu_interpreter_core(void) {
     EPhoneInterpreterFn interp = gIsInterpreter;
     pthread_mutex_unlock(&gLock);
     return interp != NULL ? interp() : 0;
+}
+
+int ephone_qemu_loaded_core_jit_state(void) {
+    EPhoneInterpreterFn interp = NULL;
+    int state = -1;
+    pthread_mutex_lock(&gLock);
+    if (gLibraryHandle != NULL && gQemuMain != NULL) {
+        if (gLoadedCoreIsJIT != 0) {
+            state = 1;
+        } else {
+            interp = gIsInterpreter;
+        }
+    }
+    pthread_mutex_unlock(&gLock);
+    if (state == 1) {
+        return 1;
+    }
+    if (interp != NULL) {
+        return interp() != 0 ? 0 : -1;
+    }
+    return -1;
 }
 
 const char *ephone_qemu_last_error(void) {

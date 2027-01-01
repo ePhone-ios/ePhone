@@ -590,7 +590,7 @@ final class QEMUEngineManager: ObservableObject {
         let cpu = instance.brand == .windowsPhone && !isWindowsX86 ? "cortex-a15" : manifest.cpu
         arguments += ["-M", machine]
         arguments += ["-cpu", cpu]
-        let usesAndroidVM = instance.brand.isAndroidFamily && manifest.firmwareVars != nil
+        let usesAndroidVM = manifest.usesAndroidVM
         // One resolver gives the VM memory and cores, so the argument builder,
         // the bottom bar and the library card agree. A 32-bit Windows guest
         // cannot use more than 4 GB, and a GSI gets up to 4 GB and 8 cores

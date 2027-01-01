@@ -38,8 +38,20 @@ struct JITStatusSheet: View {
         }
         let path = String(cString: ephone_qemu_core_path())
         let name = path.isEmpty ? "QEMU core" : (path as NSString).lastPathComponent
-        let isJIT = ephone_qemu_interpreter_core() != 1
-        return ("Loaded: \(name) (\(isJIT ? "JIT build" : "interpreter build"))", isJIT)
+        let build: String
+        let isJIT: Bool
+        switch ephone_qemu_loaded_core_jit_state() {
+        case 1:
+            build = "JIT build"
+            isJIT = true
+        case 0:
+            build = "interpreter build"
+            isJIT = false
+        default:
+            build = "build not reported"
+            isJIT = false
+        }
+        return ("Loaded: \(name) (\(build))", isJIT)
     }
 
     var body: some View {

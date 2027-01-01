@@ -69,16 +69,20 @@ enum ScreenTextRecognizer {
     static func recognize(pixels: [UInt8], width: Int, height: Int,
                           bytesPerRow: Int, pixelFormat: Int32,
                           completion: @escaping (Result<String, Error>) -> Void) {
-        guard let image = makeImage(pixels: pixels, width: width, height: height,
-                                    bytesPerRow: bytesPerRow, pixelFormat: pixelFormat) else {
-            DispatchQueue.main.async { completion(.failure(ScreenClipboardError.noImage)) }
-            return
+        // Building the bitmap and CGImage handles several megabytes. Do it
+        // off the main thread so a tap never stalls the emulator screen.
+        DispatchQueue.global(qos: .userInitiated).async {
+            guard let image = makeImage(pixels: pixels, width: width, height: height,
+                                        bytesPerRow: bytesPerRow, pixelFormat: pixelFormat) else {
+                DispatchQueue.main.async { completion(.failure(ScreenClipboardError.noImage)) }
+                return
+            }
+            recognize(cgImage: image, completion: completion)
         }
-        recognize(cgImage: image, completion: completion)
     }
 
-    /// Builds an opaque CGImage from guest pixels. Returns nil when the buffer
-    /// is too small or the size is not valid.
+    /// Builds a CGImage from guest pixels without copying the frame. Returns
+    /// nil when the buffer is too small or the size is not valid.
     private static func makeImage(pixels: [UInt8], width: Int, height: Int,
                                   bytesPerRow: Int, pixelFormat: Int32) -> CGImage? {
         guard width > 0, height > 0, width <= 8192, height <= 8192,
@@ -86,21 +90,15 @@ enum ScreenTextRecognizer {
             return nil
         }
 
-        let alphaInfo: CGImageAlphaInfo = pixelFormat == 1 ? .premultipliedLast : .premultipliedFirst
+        // Skip the alpha byte instead of copying the frame to force it to 255.
+        // Guest frames can carry 0 there (XRGB/XBGR surfaces), which would make
+        // a prefixed-alpha picture fully transparent.
+        let alphaInfo: CGImageAlphaInfo = pixelFormat == 1 ? .noneSkipLast : .noneSkipFirst
         let byteOrder: CGBitmapInfo = pixelFormat == 1 ? CGBitmapInfo.byteOrder32Big : CGBitmapInfo.byteOrder32Little
         let bitmapInfo = CGBitmapInfo(rawValue: alphaInfo.rawValue).union(byteOrder)
 
-        // The alpha byte of a guest frame can be 0 (XRGB/XBGR surfaces), which
-        // would make the picture fully transparent. Force every pixel opaque.
-        var opaque = pixels
-        var alphaIndex = 3
-        while alphaIndex < opaque.count {
-            opaque[alphaIndex] = 255
-            alphaIndex += 4
-        }
-
         var image: CGImage?
-        opaque.withUnsafeBytes { raw in
+        pixels.withUnsafeBytes { raw in
             guard let base = raw.baseAddress,
                   let context = CGContext(data: UnsafeMutableRawPointer(mutating: base),
                                           width: width,

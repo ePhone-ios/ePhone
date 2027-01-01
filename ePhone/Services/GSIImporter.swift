@@ -80,7 +80,7 @@ enum GSIImporter {
             Self.activeLock.unlock()
         }
         guard var manifest = DeviceManifest.load(from: directory),
-              manifest.firmwareVars != nil else {
+              manifest.usesAndroidVM else {
             throw GSIImportError.notAndroidVM
         }
         try checkCancelled()
