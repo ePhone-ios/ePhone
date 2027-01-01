@@ -23,6 +23,16 @@
       "category": "utilities",
       "versions": [
         {
+          "version": "2.2.12",
+          "buildVersion": "79",
+          "date": "2027-01-01T15:53:02Z",
+          "localizedDescription": "Version 2.2.12 fixes the boot error `failed to find romfile \"efi-virtio.rom\"` that stopped Android phones, including ColorOS 16 GSIs, and imported ARM64 Linux disks with `QEMU exited with code 1`.\n\n- **Android and Linux boot fix.** The QEMU network card (`virtio-net-pci`) asked for an option ROM file called `efi-virtio.rom`. That file is only for x86 network boot, and the app does not include it. On iPhone, QEMU could not find the file and stopped before the guest started. The Android and Linux boot paths now turn that option ROM off with `romfile=`. The guest network still works.\n- **What to do.** Install 2.2.12 and tap Boot on the phone again. The fix is in the app, so the phone image does not change. If QEMU stops for another reason, the card shows its last error message and the full text is in `qemu-stderr.log` in the phone folder.\n\nSHA-256: `b1258dee1ad7dd8a80f84f7648879d14f93dca762e50a76b56e7e91a448ca094`",
+          "downloadURL": "https://github.com/ePhone-ios/ePhone/releases/download/v2.2.12-build.79/ePhone-2.2.12-adhoc.ipa",
+          "size": 89264986,
+          "sha256": "b1258dee1ad7dd8a80f84f7648879d14f93dca762e50a76b56e7e91a448ca094",
+          "minOSVersion": "15.0"
+        },
+        {
           "version": "2.2.11",
           "buildVersion": "78",
           "date": "2026-12-31T15:15:30Z",
