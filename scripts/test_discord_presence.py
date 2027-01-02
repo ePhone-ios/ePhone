@@ -483,7 +483,7 @@ def check_wiring() -> list[str]:
                 problems.append(f"{path.relative_to(ROOT)} must not include the Discord SDK headers")
     required_workflow = [
         'secrets.DISCORD_SDK_TOKEN',
-        'error9779/ephone-discord-sdk',
+        'error-9779/ephone-discord-sdk',
         'EPHONE_DISCORD_SDK: "1"',
         'ePhoneDiscord.framework',
         'discord_partner_sdk.framework',

@@ -77,7 +77,7 @@ jobs:
           SDK_REPO="$RUNNER_TEMP/ephone-discord-sdk"
           rm -rf "$SDK_REPO" DiscordSDK
           git -c advice.detachedHead=false clone --depth 1 \
-            "https://x-access-token:${DISCORD_SDK_TOKEN}@github.com/error9779/ephone-discord-sdk.git" \
+            "https://x-access-token:${DISCORD_SDK_TOKEN}@github.com/error-9779/ephone-discord-sdk.git" \
             "$SDK_REPO"
           find "$SDK_REPO" -type d -name discord_partner_sdk.xcframework > "$RUNNER_TEMP/sdk_dirs.txt"
           SDK_XC="$(head -n 1 "$RUNNER_TEMP/sdk_dirs.txt")"
