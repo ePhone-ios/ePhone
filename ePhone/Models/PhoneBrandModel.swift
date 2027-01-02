@@ -145,7 +145,7 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
         case .android: return "Pixel / LineageOS 24"
         case .windowsPhone: return "Windows 10 Mobile"
         case .sony: return "Xperia UI 13 GSI"
-        case .meta: return "Horizon OS · Guide"
+        case .meta: return "Horizon OS GSI"
         }
     }
 
@@ -163,7 +163,7 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
     /// The aarch64 core also runs 32-bit ARM guests, so Windows Phone is
     /// available. The iPhone row uses the bundled S5LBox engine.
     var hasShippedCore: Bool {
-        self != .meta && architecture != .armQemuIOS
+        architecture != .armQemuIOS
     }
 
     /// True for the iPhone tile. Its card opens the iPhone 3G setup screen,
@@ -172,17 +172,11 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
         self == .iphone
     }
 
-    /// True for the Meta tile. Its card opens a guide screen that explains why
-    /// Horizon OS has no phone image and links to the community builds and phone projects.
-    var opensMetaGuide: Bool {
-        self == .meta
-    }
-
     /// True for the brands that use an Android boot path.
     var isAndroidFamily: Bool {
         switch self {
-        case .android, .xiaomi, .samsung, .huawei, .oneplus, .oppo, .tecno, .infinix, .sony: return true
-        case .iphone, .linux, .quantumOS, .windowsPhone, .palm, .alcatel, .blackberry, .amazon, .meta: return false
+        case .android, .xiaomi, .samsung, .huawei, .oneplus, .oppo, .tecno, .infinix, .sony, .meta: return true
+        case .iphone, .linux, .quantumOS, .windowsPhone, .palm, .alcatel, .blackberry, .amazon: return false
         }
     }
 
@@ -350,10 +344,7 @@ enum PhoneBrand: String, Codable, CaseIterable, Identifiable {
 
     /// True for the Android-family launchers that show a navigation bar.
     var usesAndroidNavigationBar: Bool {
-        switch self {
-        case .android, .xiaomi, .samsung, .huawei, .oneplus, .oppo, .tecno, .infinix, .sony: return true
-        case .iphone, .linux, .quantumOS, .windowsPhone, .palm, .alcatel, .blackberry, .amazon, .meta: return false
-        }
+        isAndroidFamily
     }
 
     /// Target QEMU machine for this brand.
@@ -876,6 +867,37 @@ enum FirmwareCatalog {
         guestSystem: "Xperia UI 13"
     )
 
+    // Horizon OS (Android 14, ARM64) is an unofficial community GSI port
+    // from Meta Quest 3 (eureka) firmware build 50912730063100520 by Mystic
+    // GSI. The SourceForge ZIP holds one 3.01 GiB raw system image. One tap
+    // downloads the LineageOS 24 VM as the base and attaches Horizon OS as
+    // the third disk. ePhone links to it and does not host it.
+    static let metaHorizonGSIID = "meta-horizon-gsi"
+    static let metaHorizonGSIURL = "https://downloads.sourceforge.net/project/mystic-gsi-updates/Oculus/Oculus-eureka-14-50912730063100520-AB-20250411-MysticGSI.zip"
+    static let metaHorizonGSIMD5 = "dfe961c32816725e8b255df72bc01b4f"
+    static let metaHorizonGSISizeMB = 1387
+    /// The ZIP holds one 3.01 GiB raw system.img. The base VM is counted
+    /// separately by setupRequiredMB.
+    static let metaHorizonGSIExpandedMB = 3082
+
+    static let metaHorizonGSI = FirmwareCatalogItem(
+        id: metaHorizonGSIID,
+        brand: .meta,
+        title: "Meta / Horizon OS GSI (one tap setup)",
+        version: "Horizon OS (Quest 3) · Android 14 · ARM64",
+        downloadURL: metaHorizonGSIURL,
+        archiveType: .zip,
+        sizeMB: metaHorizonGSISizeMB,
+        qemuArgs: [],
+        availability: .outsideDownload,
+        availabilityNote: "An unofficial Horizon OS GSI port from Meta Quest 3 (eureka) firmware build 50912730063100520 (Android 14) by Mystic GSI, from the project's free SourceForge folder. ePhone checks the MD5 of the 1.45 GB ZIP (one 3.01 GiB raw system image inside). This is a community GSI for generic ARM64 Android, not an official Meta phone release, so Quest VR apps and hardware features are not expected to work. The image has not been boot-tested in ePhone yet. ePhone links to it and does not host it; Meta's firmware terms apply and no open licence is granted. One tap also downloads the free LineageOS 24 VM (1.07 GB) as the base and attaches the Horizon OS image as the third disk. Setup needs about 9 GB free. ePhone sets the boot menu to start the GSI with one tap; there are no boot-menu steps.",
+        shipsOwnDisks: true,
+        expandedSizeMB: metaHorizonGSIExpandedMB,
+        md5: metaHorizonGSIMD5,
+        basePresetID: "android-lineage-qemu-arm64",
+        guestSystem: "Horizon OS"
+    )
+
     // LuneOS is the community webOS build from webOS-ports. Its official
     // qemux86-64 emulator ZIP holds one VMware VMDK disk (1.6 GB) that the x86
     // core boots as an IDE disk with the virtio-gpu display so LuneOS starts
@@ -1055,6 +1077,7 @@ enum FirmwareCatalog {
         tecnoHiOSGSI,
         infinixXOSGSI,
         sonyXperiaUIGSI,
+        metaHorizonGSI,
         palmLuneOS,
         alcatelFirefoxOS,
         blackberry10Simulator,

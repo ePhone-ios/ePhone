@@ -423,7 +423,7 @@ struct HomeLibraryView: View {
                 .foregroundColor(.secondary)
             Text("No ePhones yet")
                 .font(.headline)
-                Text("Create a phone in one tap. Xubit, Linux, Pixel, Galaxy, Redmi, OnePlus, OPPO, Tecno, Infinix, Sony, Mate, Palm, Alcatel, BlackBerry, Windows Phone, Amazon and iPhone each install from a preset and boot on their own engine. The Meta tile explains why Horizon OS has no phone image and links to the community PC builds and phone projects.")
+                Text("Create a phone in one tap. Xubit, Linux, Pixel, Galaxy, Redmi, OnePlus, OPPO, Tecno, Infinix, Sony, Meta, Mate, Palm, Alcatel, BlackBerry, Windows Phone, Amazon and iPhone each install from a preset and boot on their own engine. Meta installs an unofficial Horizon OS GSI (Android 14) ported from Quest 3 firmware on the LineageOS base.")
                 .font(.footnote)
                 .foregroundColor(.secondary)
                 .multilineTextAlignment(.center)

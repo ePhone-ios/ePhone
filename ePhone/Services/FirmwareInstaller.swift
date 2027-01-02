@@ -42,8 +42,6 @@ struct FirmwareInstaller {
         }
 
         switch instance.brand {
-        case .meta:
-            throw InstallerError.noPayloadFound("The Meta tile shows a guide and has no phone image.")
         case .iphone:
             throw InstallerError.noPayloadFound("The iPhone tile uses the S5LBox installer, not the QEMU installer.")
         case .windowsPhone:
@@ -139,7 +137,7 @@ struct FirmwareInstaller {
                                      log: log,
                                      progress: progress,
                                      isCancelled: isCancelled)
-        case .android, .xiaomi, .samsung, .oneplus, .oppo, .tecno, .infinix, .sony:
+        case .android, .xiaomi, .samsung, .oneplus, .oppo, .tecno, .infinix, .sony, .meta:
             return try installAndroid(instance: instance,
                                       catalogItem: catalogItem,
                                       directory: directory,

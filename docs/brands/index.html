@@ -67,7 +67,7 @@
   <main class="content" id="content">
 <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/ePhone/">Docs</a><span class="sep">/</span><span>Choose a phone</span></nav>
     <h1>Choose a phone</h1>
-    <p class="lead">ePhone has 18 tiles. Seventeen have their own phone frame and preset; the Meta tile is a guide to community projects for Horizon OS, because no phone image exists. Xubit is the quickest place to start: a 16 MB download that opens into its own small phone system. The rest cover Android, HyperOS, One UI, Xperia UI 13 on Sony, classic iPhone, Linux, Windows Phone and more, each with its own phone system. The table shows what every tile brings.</p>
+    <p class="lead">ePhone has 18 tiles. Every tile has its own phone frame and one-tap preset. Xubit is the quickest place to start: a 16 MB download that opens into its own small phone system. The rest cover Android, HyperOS, One UI, Xperia UI 13 on Sony, an unofficial Horizon OS GSI (Android 14) on Meta, classic iPhone, Linux, Windows Phone and more, each with its own phone system. The table shows what every tile brings.</p>
 
     <h2 id="matrix">All 18 brands at a glance</h2>
     <div class="table-wrap">
@@ -91,11 +91,11 @@
           <tr><td><strong>BlackBerry</strong></td><td>BlackBerry 10.3.1 Device Simulator (x86 VM)</td><td><span class="pill info">x86 engine</span></td></tr>
           <tr><td><strong>Amazon</strong></td><td>Fire OS 8 update (Fire HD 10, 13th Gen)</td><td><span class="pill info">ARM engine</span></td></tr>
           <tr><td><strong>Windows Phone</strong></td><td>Windows 10 Mobile 14393 (x86)</td><td><span class="pill info">x86 engine · Start screen</span></td></tr>
-          <tr><td><strong>Meta</strong></td><td>Horizon OS (Quest VR system; no phone image)</td><td><span class="pill info">Guide</span></td></tr>
+          <tr><td><strong>Meta</strong></td><td>Horizon OS GSI (Quest 3, Android 14; unofficial)</td><td><span class="pill info">GSI preset</span></td></tr>
         </tbody>
       </table>
     </div>
-    <p class="small">GSI means a vendor system image that runs on top of the LineageOS base. ePhone does not host vendor images; the app downloads them from the sources on the <a href="/ePhone/images/">images page</a>, where you also find the sizes.</p>
+    <p class="small">GSI means a system image that runs on top of the LineageOS base. ePhone does not host vendor images; the app downloads them from the sources on the <a href="/ePhone/images/">images page</a>, where you also find the sizes.</p>
 
     <h2 id="images">Add a system from a file</h2>
     <p>Every tile downloads its own preset, and most tiles also accept a file you already have. Every tile uses the same setup screen, with the model and system facts, a name, a Guest RAM slider and two firmware buttons:</p>
@@ -150,7 +150,7 @@
     </ol>
     <p>With a GSI attached, the phone can use up to 8 CPU cores, never more than your iPhone has, and 1–4 GB of RAM capped by iOS memory headroom.</p>
 
-    <h2 id="gsis">The seven GSI tiles</h2>
+    <h2 id="gsis">The eight GSI tiles</h2>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Tile</th><th>Preset</th><th>Vendor image</th><th>Total free space</th></tr></thead>
@@ -162,20 +162,20 @@
           <tr><td><strong>Tecno</strong></td><td>HiOS 15 GSI</td><td>HiOS 15, 6.7 GB ZIP, NOPSGSI on SourceForge</td><td>About 22.3 GB</td></tr>
           <tr><td><strong>Infinix</strong></td><td>XOS 14 GSI</td><td>XOS 14, 5.4 GB ZIP, NOPSGSI on SourceForge</td><td>About 19.2 GB</td></tr>
           <tr><td><strong>Sony</strong></td><td>Xperia UI 13 GSI</td><td>Xperia UI 13 (ARM64), raw 3.0 GB, community Internet Archive item</td><td>About 7.3 GB</td></tr>
+          <tr><td><strong>Meta</strong></td><td>Horizon OS GSI</td><td>Horizon OS (Quest 3, Android 14, ARM64), 3.01 GiB raw image in a 1.45 GB ZIP, Mystic GSI on SourceForge</td><td>About 8.8 GB</td></tr>
         </tbody>
       </table>
     </div>
-    <p class="small">The free-space column is the total with the ePhone app installed (about 520 MB), rounded to one decimal place. The <a href="/ePhone/data/#space">space table</a> also lists what stays on the iPhone for every phone. Each preset downloads the LineageOS 24 base (1.12 GB) too and attaches the vendor image as the third disk for the steps above. These are community builds, and ePhone does not host them. The four SourceForge presets stream straight from SourceForge's download host and check the MD5 shown on the project's page. The Sony preset comes from an Internet Archive item. Sources and checksums: <a href="/ePhone/images/#catalogue">images page</a>.</p>
+    <p class="small">The free-space column is the total with the ePhone app installed (about 520 MB), rounded to one decimal place. The <a href="/ePhone/data/#space">space table</a> also lists what stays on the iPhone for every phone. Each preset downloads the LineageOS 24 base (1.12 GB) too and attaches the vendor image as the third disk for the steps above. These are community builds, and ePhone does not host them. The five SourceForge presets stream straight from SourceForge's download host and check the MD5 shown on the project's page. The Sony preset comes from an Internet Archive item. Sources and checksums: <a href="/ePhone/images/#catalogue">images page</a>.</p>
 
     <h2 id="sony">Sony · Xperia UI 13</h2>
     <p><span class="pill info">GSI preset</span></p>
     <p>One preset: <strong>Sony / Xperia UI 13 GSI</strong>. One tap downloads the free LineageOS 24 VM (1.12 GB) as the base disk and a 3.0 GB raw Xperia UI 13 GSI (ARM64) ported from Sony Xperia firmware by NipponGSI, from a community Internet Archive item made for the AEmulator Plus phone emulator. ePhone checks the MD5 and attaches the image as the third disk. Setup needs about 7.3 GB free in total with the app. ePhone boots into the GSI with one tap; there are no boot-menu steps. ePhone does not host the image and no licence is granted.</p>
 
-    <h2 id="meta">Meta · Horizon OS (guide)</h2>
-    <p><span class="pill info">No phone image</span></p>
-    <p>Meta Horizon OS is Android-based, but Meta makes it only for Quest VR headsets. It needs Quest hardware (the VR compositor, head tracking and Quest kernel drivers), and no community build or GSI boots Horizon OS itself on a phone. The Meta tile therefore has no download: it explains this and links to the community projects.</p>
-    <p><strong>On a phone:</strong> <strong>Metaport</strong> is an unfinished compatibility layer that aims to run Horizon OS apps on an Android phone inside Cardboard goggles, from your own Quest OTA and bought apps. It has no releases yet. <strong>RVR</strong> runs four supported Quest VR games on an ARM64 phone or BlueStacks and streams them to SteamVR. It is a game runtime, not Horizon OS, and needs your own game files, a Windows PC and a SteamVR headset.</p>
-    <p><strong>On a computer:</strong> <strong>Prism</strong> runs real Horizon OS in a window or a SteamVR headset on a Windows 10/11 PC. <strong>EmuXR2</strong> runs Quest 2 Horizon OS (v54 or v64) inside the Android Emulator on an Apple silicon Mac. <strong>OcuBox</strong> is an early Windows research emulator for the Quest 2 kernel. None of the five publishes a ready image, and none runs on iPhone. ePhone hosts no Meta firmware; Meta's terms apply.</p>
+    <h2 id="meta">Meta · Horizon OS (Quest 3, Android 14)</h2>
+    <p><span class="pill info">GSI preset</span></p>
+    <p>One preset: <strong>Meta / Horizon OS GSI</strong>. It downloads the free LineageOS 24 VM (1.12 GB) as the base disk and a 1.45 GB ZIP from Mystic GSI's SourceForge folder that holds one 3.01 GiB raw Horizon OS (Android 14, ARM64) system image (MD5 dfe961c32816725e8b255df72bc01b4f). The image is an unofficial port from Meta Quest 3 (eureka) firmware build 50912730063100520 by Mystic GSI. ePhone checks the MD5 and attaches the image as the third disk. Setup needs about 8.8 GB free in total with the app. ePhone sets the boot menu to start the system image on Boot with one tap; there are no boot-menu steps. This is a community GSI for generic ARM64 Android, not an official Meta phone release, so Quest VR apps and hardware features (the VR compositor and head tracking) are not expected to work. The image has not been boot-tested in ePhone yet. The same folder has older Android 12 Quest 3 builds and a Quest Pro build you can save and attach with Add System Image (GSI). ePhone does not host the image and no licence is granted; Meta's terms apply.</p>
+    <p><strong>Other Horizon OS projects.</strong> MetaPort's v2.7.0-cardboard-port release publishes a 103 MB Android ARM64 APK that bundles the original Quest 3 VrShell.apk and 77 native libs for Cardboard. It is an app, not a phone system, and its build report says it was never tested on a physical device. Metaport22 is a newer source-only layer that aims to load Horizon services from your own Quest OTA; it has no releases yet. RVR runs four supported Quest VR games on an ARM64 phone or BlueStacks and streams them to SteamVR; it is a game runtime, not Horizon OS, and needs your own game files, a Windows PC and a SteamVR headset. HorizonOSV2 (HZOS) is a clean-room custom Android OS for Quest 2 that boots Meta's v71 panels through DSU, and a research port runs Quest 2 Horizon OS userspace on PICO 4 with a 1.16 GB v49g firmware archive for PICO 4 only. On a computer, <strong>Prism</strong> runs real Horizon OS on a Windows 10/11 PC, <strong>EmuXR2</strong> runs Quest 2 Horizon OS (v54 or v64) inside the Android Emulator on an Apple silicon Mac, and <strong>OcuBox</strong> is an early Windows research emulator for the Quest 2 kernel. The Real systems sheet links all of these.</p>
 
     <h2 id="quantumos">Xubit · QuantumOS</h2>
     <p><span class="pill info">Boots · apps open</span></p>

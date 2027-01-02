@@ -58,8 +58,9 @@ APP_DESCRIPTION = (
     "phone body.\n\n"
     "The 18 tiles include iPhone OS 3.1.3 on a virtual iPhone 3G, Android "
     "(LineageOS 24), Xubit with QuantumOS, Linux, Windows Phone, Palm webOS, "
-    "BlackBerry 10 and Xperia UI 13 on Sony. The Meta tile explains that "
-    "Horizon OS has no phone image and links to the community builds and phone projects.\n\n"
+    "BlackBerry 10 and Xperia UI 13 on Sony. The Meta tile runs an unofficial "
+    "Horizon OS GSI (Android 14) ported from Quest 3 firmware on the "
+    "LineageOS base.\n\n"
     "ePhone's own code is free software under GPL-3.0-or-later. It needs iOS "
     "15.0 or later. Docs and help: https://ephone-ios.github.io/ePhone/"
 )

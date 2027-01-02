@@ -89,7 +89,7 @@ struct FirmwareRulesView: View {
             ruleCard(icon: "globe",
                      color: .orange,
                      title: "Outside copies are linked, not hosted",
-                     text: "Some files live on a community archive, not on the owner's server. The Windows 10 Mobile x86 disk, the HyperOS 2 GSI and the One UI 8 GSI are three: the app downloads them from the Internet Archive and ePhone does not mirror them. The OxygenOS 16 GSI comes from Mystic GSI's SourceForge folder. Microsoft's, Xiaomi's, Samsung's or OnePlus's terms still apply.")
+                     text: "Some files live on a community archive, not on the owner's server. The Windows 10 Mobile x86 disk, the HyperOS 2 GSI and the One UI 8 GSI are three: the app downloads them from the Internet Archive and ePhone does not mirror them. The OxygenOS 16, ColorOS 16 and Horizon OS images come from Mystic GSI's SourceForge folder, and the HiOS 15 and XOS 14 GSIs come from the NOPSGSI SourceForge folder. Microsoft's, Xiaomi's, Samsung's, OnePlus's, Meta's and the other vendors' terms still apply.")
 
             ruleCard(icon: "lock.shield.fill",
                      color: .cyan,

@@ -90,12 +90,13 @@
 
     <p>Using AltStore or SideStore? Add the <a href="/ePhone/installation/#source">ePhone source</a> in your tool to install ePhone and get new builds without the manual download.</p>
 
-        <h2 id="new">What is new in 2.2.19</h2>
-    <p>ePhone 2.2.19 fixes Discord Rich Presence in the IPA from this page.</p>
+        <h2 id="new">What is new in 2.2.20</h2>
+    <p>ePhone 2.2.20 adds a one-tap Meta Horizon OS preset. It is an unofficial Android 14 GSI ported from Meta Quest 3 (eureka) firmware by Mystic GSI, build 50912730063100520.</p>
     <ul>
-      <li><strong>Discord helper fix.</strong> If 2.2.18 showed “Not in this build” or “Discord helper did not load”, install 2.2.19. The Discord helper and SDK files are now set up so iOS can load them.</li>
-      <li><strong>Clear error if it fails.</strong> If the helper still cannot load, Settings → Error log shows the reason. Open Discord Rich Presence and check the error log if the switch is not available.</li>
-      <li><strong>What stays the same.</strong> Discord Rich Presence is still off by default. It needs iOS 15.1 or later, and the rest of ePhone still works on iOS 15.0. Install 2.2.19 as usual; your phones and settings stay as they are.</li>
+      <li><strong>Horizon OS preset.</strong> Tap Meta, then Download Horizon OS. Setup downloads the free LineageOS 24 VM (1.07 GB) as the base disk and the 1.45 GB Horizon OS ZIP (one 3.01 GiB raw system image inside) from Mystic GSI's SourceForge folder, checks the MD5 and attaches the image as the third disk. ePhone sets the boot menu to start the system image on Boot with one tap. Setup needs about 9 GB free.</li>
+      <li><strong>Unofficial port.</strong> This is a community GSI for generic ARM64 Android, not an official Meta phone release, so Quest VR apps and hardware features are not expected to work. The image has not been boot-tested in ePhone yet. ePhone links to the file and does not host it; Meta's firmware terms apply and no open licence is granted.</li>
+      <li><strong>Older builds.</strong> The same SourceForge folder also has older Android 12 Quest 3 Horizon OS GSIs and a Quest Pro build. You can save one and use Add System Image (GSI) if you want to try another.</li>
+      <li><strong>Real systems sheet.</strong> The sheet now lists the Horizon OS GSI first and keeps the other community projects (MetaPort, Metaport22, RVR, HorizonOSV2, the PICO 4 port, Prism, EmuXR2 and OcuBox) as extra reading. ePhone and all other phones are unchanged.</li>
     </ul>
 
     <h2 id="inside">What is in this download</h2>

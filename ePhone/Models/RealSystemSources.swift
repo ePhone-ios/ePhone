@@ -4,7 +4,7 @@
 //
 //  Where the real system of each brand lives, and what a phone virtual
 //  machine can do with it. Links point at the page that publishes it.
-//  Checked on 29 December 2026.
+//  Checked on 2 January 2027.
 //
 
 import Foundation
@@ -99,7 +99,11 @@ enum RealSystemsCatalog {
     static let metaEmuXR2Page = "https://github.com/shlingusjambo-glitch/EmuXR2"
     static let metaOcuBoxPage = "https://github.com/drycheetah84/OcuBox"
     static let metaMetaportPage = "https://github.com/AkunDiscoRemake/Metaport22"
+    static let metaMetaportReleasePage = "https://github.com/AkunDiscoRemake/MetaPort-HorizonOSPort/releases/tag/v2.7.0-cardboard-port"
+    static let metaHorizonOSV2Page = "https://github.com/crimsonlmaoo/HorizonOSV2"
+    static let metaPico4PortPage = "https://github.com/hhhbwc/pico4-run-horizonos/releases/tag/v49g"
     static let metaRVRPage = "https://github.com/alferiko/rvr-emulator-release"
+    static let metaHorizonGSIPage = "https://sourceforge.net/projects/mystic-gsi-updates/files/Oculus/"
 
     /// The brands this sheet covers, with the selected brand first.
     static func orderedBrands(selected: PhoneBrand) -> [PhoneBrand] {
@@ -189,8 +193,8 @@ enum RealSystemsCatalog {
         ),
         RealSystemBrandNote(
             brand: .meta,
-            headline: "Horizon OS has no phone image. It runs on Quest headsets and a PC only.",
-            note: "Meta Horizon OS is Android-based, but Meta makes it only for Quest VR headsets. It expects Quest hardware (the VR compositor, head tracking and Quest kernel drivers), and no community build or GSI boots Horizon OS itself on a phone or in ePhone. Phone projects: Metaport is an unfinished compatibility layer that aims to run Horizon OS apps on an Android phone inside Cardboard, from your own Quest OTA and bought apps; RVR runs four supported Quest VR games on an ARM64 phone or BlueStacks and streams them to SteamVR, but it is not Horizon OS and needs your own game files, a Windows PC and a SteamVR headset. Three PC projects run real Horizon OS from your own Quest OTA: Prism (Windows PC), EmuXR2 (Apple silicon Mac, inside the Android Emulator) and OcuBox (an early Windows research emulator for the Quest 2 kernel). None publishes a ready image, and none runs on iPhone. ePhone hosts no Meta firmware; Meta's terms apply."
+            headline: "Horizon OS has a one-tap GSI preset.",
+            note: "Meta Horizon OS is Android-based and Meta ships it only for Quest headsets. The Meta tile has one preset: it downloads the free LineageOS 24 VM (1.07 GB) as the base disk and a 3.01 GiB Horizon OS (Quest 3, Android 14) GSI (an unofficial Mystic GSI port from Quest 3 eureka firmware, build 50912730063100520, from the project's SourceForge folder), checks the MD5 and attaches the image as the third disk. ePhone sets the boot menu to start the GSI on Boot with one tap; there are no boot-menu steps. This is a community port for generic ARM64 Android, so Quest VR apps and hardware features are not expected to work, and the image has not been boot-tested in ePhone yet. The Real systems sheet also links the earlier phone, Quest, PICO 4 and PC projects. ePhone does not host Meta firmware; Meta's terms apply and no open licence is granted."
         )
     ]
 
@@ -464,14 +468,54 @@ enum RealSystemsCatalog {
             detail: "Xperia UI 10 (ARM64), a 2.5 GB raw system image (MD5 85199e8304b149a3562810df51ff4ba7) in the same archive item. It is older than the one-tap Xperia UI 13 preset. ePhone links to the item and does not host it."
         ),
         RealSystemSource(
+            id: "meta-horizon-gsi",
+            brand: .meta,
+            system: "Horizon OS GSI (Quest 3, Android 14; one tap preset)",
+            sourceName: "Mystic GSI Oculus folder on SourceForge",
+            urlString: metaHorizonGSIPage,
+            license: "Meta firmware port, no open licence",
+            status: .gsi,
+            detail: "Horizon OS (Quest 3, Android 14, ARM64), a 3.01 GiB raw system image in a 1.45 GB ZIP (MD5 dfe961c32816725e8b255df72bc01b4f) ported from Meta Quest 3 (eureka) firmware build 50912730063100520 by Mystic GSI. The Meta tile preset downloads the free LineageOS 24 VM as the base and this ZIP, checks the MD5 and attaches the image as the third disk. Older Android 12 Quest 3 builds and a Quest Pro build are in the same folder. ePhone links to the folder and does not host it. The image has not been boot-tested in ePhone yet."
+        ),
+        RealSystemSource(
+            id: "meta-horizon-metaport-apk",
+            brand: .meta,
+            system: "MetaPort Horizon OS VrShell APK (Android phone, untested)",
+            sourceName: "AkunDiscoRemake/MetaPort-HorizonOSPort release on GitHub",
+            urlString: metaMetaportReleasePage,
+            license: "Bundles Meta Quest 3 VrShell; no open licence; not a boot image",
+            status: .phoneProject,
+            detail: "MetaPort's v2.7.0-cardboard-port release (October 2026) publishes a 103 MB Android ARM64 APK that bundles the original Quest 3 VrShell.apk (version 204.0.0.704.431) and 77 native libraries for Cardboard. It is an Android app, not a phone system image, and its build report says it was never tested on a physical device. ePhone cannot boot it and does not host it."
+        ),
+        RealSystemSource(
             id: "meta-horizon-metaport",
             brand: .meta,
-            system: "Metaport on an Android phone (work in progress)",
+            system: "Metaport22 on an Android phone (work in progress)",
             sourceName: "AkunDiscoRemake/Metaport22 on GitHub",
             urlString: metaMetaportPage,
             license: "Source in repo; needs your own Quest OTA and apps",
             status: .phoneProject,
-            detail: "A community compatibility layer (work in progress) that aims to run Meta Horizon OS apps on an Android phone inside Cardboard goggles, using your own Quest OTA and bought apps. It publishes no releases, no APK and no image; the Android app is still to be built and the Horizon OS service shims are unfinished. It is not a phone system and ePhone cannot boot it."
+            detail: "A newer source-only compatibility layer (work in progress) that aims to load Horizon services from your own Quest OTA on an Android phone inside Cardboard goggles. It publishes no releases, no APK and no image; the Android app is still to be built and the Horizon OS service shims are unfinished. It is not a phone system and ePhone cannot boot it."
+        ),
+        RealSystemSource(
+            id: "meta-horizon-horizonosv2",
+            brand: .meta,
+            system: "Horizon-aware Quest 2 OS (HorizonOSV2 / HZOS)",
+            sourceName: "crimsonlmaoo/HorizonOSV2 on GitHub",
+            urlString: metaHorizonOSV2Page,
+            license: "Source in repo; needs an unlocked Quest 2 and your own firmware",
+            status: .deviceOnly,
+            detail: "A clean-room AOSP/LineageOS 21-based custom operating system for Quest 2 (hollywood, Snapdragon XR2). It boots on a real Quest 2 through DSU and a temporary fastboot boot and runs Meta's v71 Library, Navigator and Settings panels in an OpenXR shell. It is not Meta's Horizon OS, needs Quest 2 hardware and your own firmware, and has no phone or QEMU image."
+        ),
+        RealSystemSource(
+            id: "meta-horizon-pico4",
+            brand: .meta,
+            system: "Quest 2 Horizon OS on PICO 4 (research port)",
+            sourceName: "hhhbwc/pico4-run-horizonos release v49g on GitHub",
+            urlString: metaPico4PortPage,
+            license: "Research port; PICO 4 only; firmware archive for your own device",
+            status: .deviceOnly,
+            detail: "A research port of Quest 2 Android 14 / Horizon OS userspace to PICO 4 (same Snapdragon XR2 family). The v49g release (January 2027) publishes a 1.16 GB archive with a boot image and super partition to flash by EDL on PICO 4 only. 3DOF works; controllers and 6DOF are unfinished. It does not boot on a phone or in ePhone."
         ),
         RealSystemSource(
             id: "meta-horizon-rvr",

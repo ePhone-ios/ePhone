@@ -80,9 +80,7 @@ struct CreatePhoneSheetView: View {
             closeAfterSetup = false
         }) { brand in
             Group {
-                if brand.opensMetaGuide {
-                    MetaSetupView()
-                } else if brand.opensIPhoneSetup {
+                if brand.opensIPhoneSetup {
                     IPhoneSetupView(store: store) { finishSetup() }
                 } else {
                     BrandSetupView(store: store, brand: brand) { finishSetup() }

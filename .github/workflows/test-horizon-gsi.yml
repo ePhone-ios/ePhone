@@ -1,0 +1,79 @@
+name: Test Horizon OS GSI
+
+# Downloads the real Horizon OS GSI preset, inspects its raw system image,
+# patches the LineageOS GRUB default with the app's own Swift helper, and
+# boots it in QEMU with the same disks and devices the app uses.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "freebuff/**"
+    paths:
+      - ".github/workflows/test-horizon-gsi.yml"
+      - "scripts/test-horizon-gsi.sh"
+      - "ePhone/Services/LineageGSIBootDefault.swift"
+      - "ePhone/Models/PhoneBrandModel.swift"
+
+concurrency:
+  group: horizon-gsi-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  horizon-gsi:
+    name: Download, inspect and boot Horizon OS GSI
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install test tools
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq \
+            qemu-system-arm qemu-utils e2fsprogs \
+            android-sdk-libsparse-utils unzip curl imagemagick
+          qemu-system-aarch64 --version
+          swiftc --version
+
+      - name: Download, inspect and boot the Horizon OS GSI
+        run: bash scripts/test-horizon-gsi.sh "$PWD/horizon-ci"
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: horizon-gsi-report
+          path: horizon-ci/report
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Job summary
+        if: always()
+        run: |
+          {
+            echo "### Horizon OS GSI CI test"
+            echo ""
+            if [ -f horizon-ci/report/gsi-size.txt ]; then
+              echo "- Raw image bytes: \`$(cat horizon-ci/report/gsi-size.txt)\`"
+            fi
+            if [ -f horizon-ci/report/horizon-props.txt ]; then
+              echo ""
+              echo "\`\`\`"
+              cat horizon-ci/report/horizon-props.txt
+              echo "\`\`\`"
+            fi
+            if [ -d horizon-ci/report/screens ]; then
+              echo ""
+              echo "- Screenshots: \`$(ls horizon-ci/report/screens | wc -l)\`"
+            fi
+            if [ -f horizon-ci/report/serial-key-lines.txt ]; then
+              echo ""
+              echo "Serial key lines (tail):"
+              echo "\`\`\`"
+              tail -30 horizon-ci/report/serial-key-lines.txt
+              echo "\`\`\`"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
