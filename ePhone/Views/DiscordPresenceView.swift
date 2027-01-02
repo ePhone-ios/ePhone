@@ -7,6 +7,7 @@
 //
 
 import SwiftUI
+import Foundation
 
 struct DiscordPresenceView: View {
     @AppStorage(AppPreferences.discordPresenceEnabledKey) private var enabled = false

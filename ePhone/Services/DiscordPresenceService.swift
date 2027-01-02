@@ -8,6 +8,9 @@
 //
 
 import Foundation
+#if canImport(UIKit)
+import UIKit
+#endif
 
 extension Notification.Name {
     /// Posted on the main thread when the link state, account, notice or active phone changes.

@@ -210,7 +210,15 @@ jobs:
         run: |
           echo "### Compiler errors" >> "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
-          grep -E "error:" build/xcodebuild.log | sort -u | head -80 | tee -a "$GITHUB_STEP_SUMMARY" || true
+          if [ -f build/xcodebuild.log ]; then
+            grep -E "error:" build/xcodebuild.log | sort -u | head -80 > build/compiler-errors.txt || true
+          else
+            : > build/compiler-errors.txt
+          fi
+          cat build/compiler-errors.txt | tee -a "$GITHUB_STEP_SUMMARY" || true
+          while IFS= read -r line; do
+            [ -n "$line" ] && echo "::error title=Compiler error::$line"
+          done < build/compiler-errors.txt
           echo '```' >> "$GITHUB_STEP_SUMMARY"
 
       - name: Embed the QEMU cores
