@@ -433,20 +433,44 @@ jobs:
           mkdir -p build
           cp dist/ePhone-adhoc.ipa "build/$ASSET"
           printf '%s  %s\n' "$DIGEST" "$ASSET" > build/SHA256.txt
+          retry_release() {
+            local try
+            for try in 1 2 3 4 5; do
+              if "$@"; then
+                return 0
+              fi
+              echo "Release API call failed (attempt $try); retrying." >&2
+              sleep $((try * 5))
+            done
+            return 1
+          }
           if gh release view "$TAG" >/dev/null 2>&1; then
             echo "Release $TAG already exists. Updating it."
-            gh release edit "$TAG" --title "$TITLE" --notes-file build/release-notes.md
+            retry_release gh release edit "$TAG" --title "$TITLE" --notes-file build/release-notes.md
           else
             echo "Creating draft release $TAG."
-            gh release create "$TAG" --draft --target "$GITHUB_SHA" \
-              --title "$TITLE" --notes-file build/release-notes.md
+            for try in 1 2 3 4 5; do
+              if gh release create "$TAG" --draft --target "$GITHUB_SHA" \
+                --title "$TITLE" --notes-file build/release-notes.md; then
+                break
+              fi
+              if gh release view "$TAG" >/dev/null 2>&1; then
+                echo "Draft release $TAG exists after a failed call."
+                break
+              fi
+              if [ "$try" = 5 ]; then
+                exit 1
+              fi
+              echo "Draft creation failed (attempt $try); retrying." >&2
+              sleep $((try * 5))
+            done
           fi
           # Upload the files while a new release is a draft, so a cancelled
           # run never publishes a release with no IPA.
-          gh release upload "$TAG" "build/$ASSET" build/SHA256.txt --clobber
-          gh release edit "$TAG" --draft=false --latest
+          retry_release gh release upload "$TAG" "build/$ASSET" build/SHA256.txt --clobber
+          retry_release gh release edit "$TAG" --draft=false --latest
           gh release view "$TAG" --json tagName,name,isDraft,isPrerelease,url,assets \
-            --jq '{tag: .tagName, name: .name, draft: .isDraft, prerelease: .isPrerelease, url: .url, assets: [.assets[] | {name, size}]}'
+            --jq '{tag: .tagName, name: .name, draft: .isDraft, prerelease: .prerelease, url: .url, assets: [.assets[] | {name, size}]}'
 
       - name: Update the app source JSON
         env:
