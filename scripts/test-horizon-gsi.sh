@@ -18,7 +18,7 @@ REPORT="$WORK/report"
 SCREENS="$WORK/screens"
 BASE_URL="https://github.com/jqssun/android-lineage-qemu/releases/download/v2026.11.29/UTM-VM-lineage-24.0-20261129-jqssun-virtio_arm64only.zip"
 BASE_SHA256="a3f70a6fb2b354fe15a18daeaaeae55617d0436c5e4a1e40b710adf51fcc2480"
-GSI_URL="https://downloads.sourceforge.net/project/mystic-gsi-updates/Oculus/Oculus-eureka-14-50912730063100520-AB-20250411-MysticGSI.zip"
+GSI_URL="https://downloads.sourceforge.net/project/mystic-gsi-updates/Oculus/Oculus-eureka-14-50912730063100520-AB-20250411-MysticGSI.zip?viasf=1"
 GSI_MD5="dfe961c32816725e8b255df72bc01b4f"
 FW_URL="https://deb.debian.org/debian/pool/main/e/edk2/qemu-efi-aarch64_2022.11-6+deb12u2_all.deb"
 
@@ -43,9 +43,9 @@ echo "== 2. Download the Horizon OS GSI ZIP =="
 download_gsi() {
   local urls=(
     "$GSI_URL"
-    "https://master.dl.sourceforge.net/project/mystic-gsi-updates/Oculus/Oculus-eureka-14-50912730063100520-AB-20250411-MysticGSI.zip"
-    "https://phoenixnap.dl.sourceforge.net/project/mystic-gsi-updates/Oculus/Oculus-eureka-14-50912730063100520-AB-20250411-MysticGSI.zip"
-    "https://sourceforge.net/projects/mystic-gsi-updates/files/Oculus/Oculus-eureka-14-50912730063100520-AB-20250411-MysticGSI.zip/download?use_mirror=autoselect"
+    "https://gigenet.dl.sourceforge.net/project/mystic-gsi-updates/Oculus/Oculus-eureka-14-50912730063100520-AB-20250411-MysticGSI.zip?viasf=1"
+    "https://gigenet.dl.sourceforge.net/project/mystic-gsi-updates/Oculus/Oculus-eureka-14-50912730063100520-AB-20250411-MysticGSI.zip"
+    "https://sourceforge.net/projects/mystic-gsi-updates/files/Oculus/Oculus-eureka-14-50912730063100520-AB-20250411-MysticGSI.zip/download?use_mirror=gigenet"
   )
   local url
   for url in "${urls[@]}"; do

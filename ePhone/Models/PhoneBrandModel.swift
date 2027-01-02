@@ -873,7 +873,7 @@ enum FirmwareCatalog {
     // downloads the LineageOS 24 VM as the base and attaches Horizon OS as
     // the third disk. ePhone links to it and does not host it.
     static let metaHorizonGSIID = "meta-horizon-gsi"
-    static let metaHorizonGSIURL = "https://downloads.sourceforge.net/project/mystic-gsi-updates/Oculus/Oculus-eureka-14-50912730063100520-AB-20250411-MysticGSI.zip"
+    static let metaHorizonGSIURL = "https://downloads.sourceforge.net/project/mystic-gsi-updates/Oculus/Oculus-eureka-14-50912730063100520-AB-20250411-MysticGSI.zip?viasf=1"
     static let metaHorizonGSIMD5 = "dfe961c32816725e8b255df72bc01b4f"
     static let metaHorizonGSISizeMB = 1387
     /// The ZIP holds one 3.01 GiB raw system.img. The base VM is counted
