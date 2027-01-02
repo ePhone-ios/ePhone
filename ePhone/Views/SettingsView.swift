@@ -297,13 +297,16 @@ struct SettingsView: View {
             Link(destination: discordURL) {
                 Label("Join the Discord server", systemImage: "bubble.left.and.bubble.right")
             }
+            NavigationLink(destination: DiscordPresenceView()) {
+                Label("Discord Rich Presence", systemImage: "gamecontroller")
+            }
             NavigationLink(destination: ErrorLogView()) {
                 Label("Error log", systemImage: "exclamationmark.triangle")
             }
         } header: {
             Text("Community")
         } footer: {
-            Text("Get help, report bugs, ask for new features and hear about updates first on the ePhone Discord server. Error log shows saved errors from setup, downloads, boots, installs, system images, cores and library actions on this iPhone.")
+            Text("Get help, report bugs, ask for new features and hear about updates first on the ePhone Discord server. Discord Rich Presence can show the phone you run on your Discord profile when you turn it on. Error log shows saved errors from setup, downloads, boots, installs, system images, cores, backups, library actions and Discord on this iPhone.")
         }
     }
 
@@ -454,6 +457,8 @@ struct CreditsView: View {
                 creditRow("SeaBIOS and QEMU option ROMs", "The x86 BIOS, VGA and network ROMs in pcbios/.")
                 creditRow("SWCompression 4.8.6 and BitByteData 2.0.4", "ZIP and XZ extraction and bit-level reads. MIT, by Timofey Solomko.")
                 creditRow("StikDebug", "Optional helper that grants JIT memory on supported iOS versions.")
+                creditRow("Discord Social SDK", "Optional Discord Rich Presence library. Proprietary; not in the source tree. Its open-source notices ship in License-Notices.txt.")
+                creditRow("ARMSX3 Discord bridge", "The MIT-licensed C helper that ePhone's Discord helper adapts. By the ARMSX2 contributors. Its licence ships in Helper-License.txt.")
                 creditRow("Xubit / QuantumOS", "The project's own free phone system, GPL-3.0-or-later. It uses Debian's ARM64 kernel and BusyBox (GPL-2.0).")
             } header: {
                 Text("Firmware and tools")
@@ -469,7 +474,7 @@ struct CreditsView: View {
             } header: {
                 Text("Images and trademarks")
             } footer: {
-                Text("QEMU and the ePhone adapter are GPL-2.0-or-later. Keep the licence and source notices if you share the IPA.")
+                Text("QEMU and the ePhone adapter are GPL-2.0-or-later. The Discord helper is MIT. Keep the licence and source notices if you share the IPA.")
             }
         }
         .listStyle(.insetGrouped)

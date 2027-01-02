@@ -4,6 +4,9 @@
 ePhone/Support/Info.plist
 ePhone/Support/ePhone.entitlements
 
+# Discord's proprietary SDK, fetched by CI into this folder
+DiscordSDK/
+
 # Build output
 build/
 __pycache__/

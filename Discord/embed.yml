@@ -1,0 +1,49 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Included only when EPHONE_DISCORD_SDK is set by CI after it fetches Discord's SDK.
+targets:
+  # MIT sources only, because this target links the proprietary SDK.
+  # The app embeds both frameworks without linking them and loads the helper at run time.
+  ePhoneDiscord:
+    type: framework
+    platform: iOS
+    deploymentTarget: "15.1"
+    sources:
+      - path: discord_bridge.cpp
+      - path: discord_bridge.h
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ephone.app.Discord
+        GENERATE_INFOPLIST_FILE: YES
+        CLANG_CXX_LANGUAGE_STANDARD: gnu++20
+        IPHONEOS_DEPLOYMENT_TARGET: "15.1"
+        HEADER_SEARCH_PATHS:
+          - "$(inherited)"
+          # The headers ship inside the framework and are the same in every slice.
+          - "$(SRCROOT)/DiscordSDK/discord_partner_sdk.xcframework/ios-arm64/discord_partner_sdk.framework/Headers"
+        # The helper executable sits in Frameworks/, beside the SDK framework it links.
+        LD_RUNPATH_SEARCH_PATHS:
+          - "$(inherited)"
+          - "@loader_path/.."
+          - "@executable_path/Frameworks"
+        SKIP_INSTALL: YES
+        # A plain C ABI resolved with dlsym, so no module map.
+        DEFINES_MODULE: NO
+    dependencies:
+      - framework: ../DiscordSDK/discord_partner_sdk.xcframework
+        embed: false
+
+  ePhone:
+    # The helper's MIT licence and the open-source notices inside the SDK travel with the app.
+    sources:
+      - path: Helper-License.txt
+        buildPhase: resources
+      - path: ../DiscordSDK/License-Notices.txt
+        buildPhase: resources
+    dependencies:
+      - target: ePhoneDiscord
+        embed: true
+        link: false
+      - framework: ../DiscordSDK/discord_partner_sdk.xcframework
+        embed: true
+        codeSign: true
+        link: false

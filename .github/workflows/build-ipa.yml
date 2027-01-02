@@ -10,6 +10,7 @@ on:
       - "ePhone/**"
       - "Engine/**"
       - "Core/**"
+      - "Discord/**"
       - "scripts/**"
       - "project.yml"
       - ".github/workflows/build-ipa.yml"
@@ -61,6 +62,37 @@ jobs:
           xcodebuild -version
           xcrun --sdk iphoneos --show-sdk-version
 
+      - name: Run Discord presence host tests
+        run: python3 scripts/test_discord_presence.py
+
+      - name: Fetch Discord SDK from private repo
+        env:
+          DISCORD_SDK_TOKEN: ${{ secrets.DISCORD_SDK_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${DISCORD_SDK_TOKEN:-}" ]; then
+            echo "::error::DISCORD_SDK_TOKEN is not set. The release must include Discord Rich Presence."
+            exit 1
+          fi
+          SDK_REPO="$RUNNER_TEMP/ephone-discord-sdk"
+          rm -rf "$SDK_REPO" DiscordSDK
+          git -c advice.detachedHead=false clone --depth 1 \
+            "https://x-access-token:${DISCORD_SDK_TOKEN}@github.com/error9779/ephone-discord-sdk.git" \
+            "$SDK_REPO"
+          find "$SDK_REPO" -type d -name discord_partner_sdk.xcframework > "$RUNNER_TEMP/sdk_dirs.txt"
+          SDK_XC="$(head -n 1 "$RUNNER_TEMP/sdk_dirs.txt")"
+          find "$SDK_REPO" -type f -name License-Notices.txt > "$RUNNER_TEMP/notice_files.txt"
+          NOTICES="$(head -n 1 "$RUNNER_TEMP/notice_files.txt")"
+          test -n "$SDK_XC" && test -d "$SDK_XC"
+          test -n "$NOTICES" && test -f "$NOTICES"
+          mkdir -p DiscordSDK
+          cp -R "$SDK_XC" DiscordSDK/
+          cp "$NOTICES" DiscordSDK/License-Notices.txt
+          test -f DiscordSDK/discord_partner_sdk.xcframework/ios-arm64/discord_partner_sdk.framework/discord_partner_sdk
+          test -f DiscordSDK/discord_partner_sdk.xcframework/ios-arm64-simulator/discord_partner_sdk.framework/discord_partner_sdk
+          rm -rf "$SDK_REPO"
+          echo "Discord SDK fetched for the archive."
+
       - name: Install XcodeGen
         timeout-minutes: 10
         run: |
@@ -73,6 +105,8 @@ jobs:
           echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
 
       - name: Generate Xcode project
+        env:
+          EPHONE_DISCORD_SDK: "1"
         run: xcodegen generate
 
       - name: Resolve Swift packages
@@ -262,6 +296,20 @@ jobs:
           </plist>
           PLIST
           fi
+          # Sign the embedded Discord SDK first, then the helper that links it, then the app.
+          SDK_FRAMEWORK="$APP_PATH/Frameworks/discord_partner_sdk.framework"
+          HELPER_FRAMEWORK="$APP_PATH/Frameworks/ePhoneDiscord.framework"
+          test -d "$SDK_FRAMEWORK"
+          test -d "$HELPER_FRAMEWORK"
+          test -f "$SDK_FRAMEWORK/discord_partner_sdk"
+          test -f "$HELPER_FRAMEWORK/ePhoneDiscord"
+          /usr/bin/codesign --force --sign - --timestamp=none "$SDK_FRAMEWORK"
+          /usr/bin/codesign --force --sign - --timestamp=none "$HELPER_FRAMEWORK"
+          # The app loads the helper at run time; it must not link the helper or the SDK.
+          if /usr/bin/otool -L "$APP_PATH/ePhone" | grep -qE 'discord_partner_sdk|ePhoneDiscord'; then
+            echo "The app executable must not link the Discord helper or SDK." >&2
+            exit 1
+          fi
           /usr/bin/codesign --force --sign - --timestamp=none --entitlements "$ENTITLEMENTS" "$APP_PATH"
           /usr/bin/codesign -d --entitlements :- "$APP_PATH" > build/entitlements.plist 2>/dev/null
           echo "Entitlements in the signed app:"
@@ -304,7 +352,11 @@ jobs:
           unzip -l build/ePhone-adhoc.ipa | grep -q "Payload/ePhone.app/pcbios/bios-256k.bin"
           unzip -l build/ePhone-adhoc.ipa | grep -q "Payload/ePhone.app/pcbios/vgabios-stdvga.bin"
           unzip -l build/ePhone-adhoc.ipa | grep -q "Payload/ePhone.app/edk2-aarch64-code.fd"
-          echo "The IPA contains the interpreter and JIT QEMU cores for ARM64 and x86 with repeat-boot copies, pcbios and the AArch64 UEFI firmware."
+          unzip -l build/ePhone-adhoc.ipa | grep -q "Payload/ePhone.app/Frameworks/ePhoneDiscord.framework/ePhoneDiscord"
+          unzip -l build/ePhone-adhoc.ipa | grep -q "Payload/ePhone.app/Frameworks/discord_partner_sdk.framework/discord_partner_sdk"
+          unzip -l build/ePhone-adhoc.ipa | grep -q "Payload/ePhone.app/License-Notices.txt"
+          unzip -l build/ePhone-adhoc.ipa | grep -q "Payload/ePhone.app/Helper-License.txt"
+          echo "The IPA contains the interpreter and JIT QEMU cores for ARM64 and x86 with repeat-boot copies, pcbios, the AArch64 UEFI firmware, the Discord Rich Presence helper and SDK, License-Notices.txt and Helper-License.txt."
 
       - name: Upload IPA
         uses: actions/upload-artifact@v4
@@ -326,7 +378,7 @@ jobs:
             echo "- Artifact: \`ePhone-adhoc-ipa\`"
             echo "- The app is ad-hoc signed with \`get-task-allow\` and \`com.apple.developer.kernel.increased-memory-limit\`. The entitlements are printed in the signing step."
             echo "- Re-sign the IPA with AltStore, SideStore or Sideloadly using a development certificate. Distribution certificates do not include get-task-allow."
-            echo "- The IPA always includes the QEMU core and UEFI firmware; the build fails without them."
+            echo "- The IPA always includes the QEMU core, UEFI firmware and Discord Rich Presence helper with its license notices; the build fails without them."
           } >> "$GITHUB_STEP_SUMMARY"
 
   release:

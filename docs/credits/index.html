@@ -116,6 +116,31 @@
     </div>
     <p>Both are by Timofey Solomko and are pinned in <code>project.yml</code>.</p>
 
+    <h2 id="discord">Discord Rich Presence</h2>
+    <p>Discord Rich Presence uses Discord's Social SDK. The SDK is proprietary and is not in ePhone's source repository; official builds embed it as a separate framework that the app loads only at run time. The open-source notices for parts inside the SDK are included in the app as <code>License-Notices.txt</code>.</p>
+    <p>The small C helper that wraps the SDK is adapted from the MIT-licensed helper in <a href="https://github.com/ARMSX2/ARMSX3">ARMSX3</a> by the ARMSX2 contributors. The helper is also MIT-licensed, and its licence ships in the app as <code>Helper-License.txt</code>. It stays separate from the GPL app, which never links the SDK.</p>
+    <pre><code>ePhoneDiscord helper framework
+Copyright (c) 2026 ARMSX2 contributors
+Copyright (c) 2026 ePhone contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.</code></pre>
+
     <h2 id="trademarks">Trademarks</h2>
     <p>The app uses SwiftUI, UIKit, Metal, Foundation and URLSession from Apple's SDKs. ePhone is not affiliated with Apple. iPhone, iPad, iOS and App Store are trademarks of Apple Inc. The brand names in the catalogue, including Apple, Google, Xiaomi, Samsung, Huawei, Amazon and Microsoft, belong to their owners and describe the guest system you may install. ePhone is not affiliated with, endorsed by or sponsored by any of them, and it does not distribute their firmware.</p>
 
@@ -124,7 +149,7 @@
 
     <h2 id="app-license">The app's own license</h2>
     <p>ePhone's own code is free software under <strong>GPL-3.0-or-later</strong>: you can use, share and change it under the GNU General Public License, version 3 or any later version. The full text is in <a href="https://github.com/ePhone-ios/ePhone/blob/main/LICENSE">LICENSE</a> in the repository.</p>
-    <p>That covers the Swift app, the ARMv6 engine in <code>Engine/src/</code>, the build scripts and the docs. The QEMU engines and the ePhone adapter are GPL-2.0-or-later, and QuantumOS is GPL-3.0-or-later; GPL-2.0-or-later code can be used under GPL-3.0-or-later. Parts from other projects keep their own licenses: S5LBox, SWCompression and BitByteData are MIT, UTM is Apache-2.0, EDK2 is BSD-2-Clause-Patent, and SeaBIOS is LGPL-3.0-or-later.</p>
+    <p>That covers the Swift app, the ARMv6 engine in <code>Engine/src/</code>, the build scripts and the docs. The QEMU engines and the ePhone adapter are GPL-2.0-or-later, and QuantumOS is GPL-3.0-or-later; GPL-2.0-or-later code can be used under GPL-3.0-or-later. Parts from other projects keep their own licenses: S5LBox, SWCompression and BitByteData are MIT, UTM is Apache-2.0, EDK2 is BSD-2-Clause-Patent, and SeaBIOS is LGPL-3.0-or-later. The Discord Rich Presence helper is MIT, and Discord's Social SDK keeps its own terms.</p>
 
     <h2 id="thanks">Thanks</h2>
     <p>Thanks to the QEMU maintainers, the UTM team, the Husk authors, Debian's package maintainers, the UBports and Ubuntu Touch contributors, the EDK2 contributors, the LineageOS for QEMU and harmony-contrib projects, and everyone who tests emulators on real devices.</p>

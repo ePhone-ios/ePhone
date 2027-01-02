@@ -51,7 +51,12 @@ enum IPhoneEngineState: Equatable {
 final class IPhoneEngineManager: ObservableObject {
     let instance: VirtualPhoneInstance
 
-    @Published private(set) var state: IPhoneEngineState = .idle
+    @Published private(set) var state: IPhoneEngineState = .idle {
+        didSet {
+            guard state != oldValue else { return }
+            reportPresence(state)
+        }
+    }
     @Published private(set) var statusLine = "Ready"
     @Published private(set) var consoleText = ""
     @Published private(set) var instructionCount: UInt64 = 0
@@ -98,6 +103,18 @@ final class IPhoneEngineManager: ObservableObject {
         self.instance = instance
         self.firmwareDir = instance.directoryURL.appendingPathComponent("firmware", isDirectory: true)
         self.workDir = instance.directoryURL.appendingPathComponent("work", isDirectory: true)
+    }
+
+    // MARK: Discord Rich Presence hook
+
+    /// Forwards start and stop changes to the disabled Discord helper.
+    private func reportPresence(_ state: IPhoneEngineState) {
+        if state == .running {
+            DiscordPresenceService.shared.phoneDidStart(instanceID: instance.id,
+                                                        systemName: instance.brand.platformLine)
+        } else {
+            DiscordPresenceService.shared.phoneDidStop(instanceID: instance.id)
+        }
     }
 
     // MARK: Public controls

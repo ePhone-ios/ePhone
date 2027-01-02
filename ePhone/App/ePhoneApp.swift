@@ -19,6 +19,10 @@ struct EPhoneApp: App {
                 .appAppearance()
                 .onAppear {
                     store.reload()
+                    DiscordPresenceService.shared.appDidLaunch()
+                }
+                .onOpenURL { url in
+                    _ = DiscordPresenceService.shared.handleOpenURL(url)
                 }
         }
     }
@@ -56,6 +60,10 @@ struct RootTabView: View {
         }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
             updateChecker.checkForUpdates()
+            DiscordPresenceService.shared.appDidBecomeActive()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in
+            DiscordPresenceService.shared.appDidEnterBackground()
         }
         // The single new-build notice: a popup with Download and Later.
         .alert(item: $updateChecker.notice) { notice in

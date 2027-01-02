@@ -18,6 +18,12 @@ enum AppPreferences {
     /// UserDefaults key for the Settings appearance choice: light, dark or
     /// system.
     static let appearanceKey = "ephone.appearance"
+    /// UserDefaults key for the Settings toggle that shares a phone's Rich
+    /// Presence on Discord. Off by default.
+    static let discordPresenceEnabledKey = "ephone.discordRichPresence"
+    /// UserDefaults key that records the user's 13+ age confirmation for
+    /// Discord Rich Presence. Not set by default.
+    static let discordAgeConfirmedKey = "ephone.discordAgeConfirmed"
 }
 
 /// Appearance choices in Settings -> User customisation.

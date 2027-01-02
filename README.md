@@ -57,7 +57,8 @@ ePhone does not carry any phone system inside the app. When you create a phone, 
 - **Clipboard:** the emulator menu has two tools. Paste iPhone clipboard types your iPhone clipboard text into the phone as key presses (QEMU phones, US keyboard, with a text box open in the phone). Copy text from phone screen reads the text on the phone screen with on-device text recognition and copies it to the iPhone clipboard. The menu item is on every phone, including the iPhone tile.
 - **Backups and Shared folder:** long press a phone and choose Export backup to save the whole phone as a zip in the Shared folder. Shared shows in the Files app under On My iPhone → ePhone → Shared. Import phone backup… in the Library restores a phone from a zip as a new phone, so the original stays. The backup format uses ZIP64, so it can hold phones over 4 GB.
 - **New build notice:** ePhone checks the ePhone source file for a newer build and shows one popup for each new build, with Download and Later buttons. It stays quiet when you are offline.
-- **Error log:** Settings → Error log shows saved errors from setup, downloads, boots, installs, system images, cores, backups and library actions. Copy the list or clear it. The log stays on this iPhone and keeps the last 100 errors.
+- **Error log:** Settings → Error log shows saved errors from setup, downloads, boots, installs, system images, cores, backups, library actions and Discord. Copy the list or clear it. The log stays on this iPhone and keeps the last 100 errors.
+- **Discord Rich Presence:** Settings → Discord Rich Presence has an optional switch, off by default. It asks you to confirm that you are 13 or older, then links your Discord account to show “Playing ePhone”, the system you are running and how long it has run. ePhone clears the status when you leave ePhone or stop the phone, and you can turn it off or unlink at any time. It needs iOS 15.1 or later; ePhone still runs on iOS 15.0. The app loads Discord's helper at run time, so no SDK files are in the source.
 
 ## Get ePhone
 
@@ -97,11 +98,12 @@ xcodegen generate
 open ePhone.xcodeproj
 ```
 
-The engine and the archive reader also have small tests that run on any computer:
+The engine, the archive reader and the Discord helper also have small tests that run on any computer:
 
 ```sh
 bash scripts/test-engine.sh
 python3 scripts/test_tar_gz.py
+python3 scripts/test_discord_presence.py
 ```
 
 A build you make yourself has no QEMU engine inside until you add the engine files. The IPA from the download page already includes them, and GitHub Actions rebuilds it when the app changes and publishes it as a GitHub Release. To add the engines yourself, see [how the engine loads](https://ephone-ios.github.io/ePhone/core/#loader) and the [build guide](https://ephone-ios.github.io/ePhone/build/).

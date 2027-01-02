@@ -88,7 +88,12 @@ final class QEMUEngineManager: ObservableObject {
 
     // MARK: - Published state
 
-    @Published private(set) var state: EngineState = .idle
+    @Published private(set) var state: EngineState = .idle {
+        didSet {
+            guard state != oldValue else { return }
+            reportPresence(state)
+        }
+    }
     @Published private(set) var jitStatus: JITStatus = JITDetector.current()
     @Published private(set) var fps: Double = 0
     @Published private(set) var ramUsageMB: Int = SystemMetrics.residentMemoryMB()
@@ -213,6 +218,19 @@ final class QEMUEngineManager: ObservableObject {
         statsTimer?.invalidate()
         bootWatchdog?.cancel()
         audioStream.stop()
+    }
+
+    // MARK: - Discord Rich Presence hook
+
+    /// Forwards start and stop changes to the disabled Discord helper.
+    private func reportPresence(_ state: EngineState) {
+        switch state {
+        case .running:
+            DiscordPresenceService.shared.phoneDidStart(instanceID: instance.id,
+                                                        systemName: instance.brand.platformLine)
+        default:
+            DiscordPresenceService.shared.phoneDidStop(instanceID: instance.id)
+        }
     }
 
     // MARK: - Boot control
