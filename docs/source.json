@@ -23,6 +23,16 @@
       "category": "utilities",
       "versions": [
         {
+          "version": "2.2.19",
+          "buildVersion": "86",
+          "date": "2027-01-02T17:11:22Z",
+          "localizedDescription": "ePhone 2.2.19 fixes Discord Rich Presence in the IPA from this page.\n\n- **Discord helper fix.** If 2.2.18 showed “Not in this build” or “Discord helper did not load”, install 2.2.19. The Discord helper and SDK files are now set up so iOS can load them.\n- **Clear error if it fails.** If the helper still cannot load, Settings → Error log shows the reason. Open Discord Rich Presence and check the error log if the switch is not available.\n- **What stays the same.** Discord Rich Presence is still off by default. It needs iOS 15.1 or later, and the rest of ePhone still works on iOS 15.0. Install 2.2.19 as usual; your phones and settings stay as they are.\n\nSHA-256: `7862c731d55609cd4c0b3e9cfd709b471a0b411ed4d8a28c2e3b4b52431596ae`",
+          "downloadURL": "https://github.com/ePhone-ios/ePhone/releases/download/v2.2.19-build.86/ePhone-2.2.19-adhoc.ipa",
+          "size": 92584967,
+          "sha256": "7862c731d55609cd4c0b3e9cfd709b471a0b411ed4d8a28c2e3b4b52431596ae",
+          "minOSVersion": "15.0"
+        },
+        {
           "version": "2.2.18",
           "buildVersion": "85",
           "date": "2027-01-02T01:01:26Z",
