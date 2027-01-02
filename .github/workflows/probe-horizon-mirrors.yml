@@ -1,0 +1,31 @@
+name: Probe Horizon mirrors
+
+on:
+  push:
+    branches:
+      - freebuff/probe-mirrors
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Probe download sources
+        run: |
+          set -u
+          probe() {
+            local name="$1" url="$2" limit="$3"
+            echo "== $name"
+            rm -f /tmp/p.h /tmp/p.b
+            curl -sS -L --connect-timeout 15 --max-time "$limit" -r 0-63 \
+              -A 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36' \
+              -D /tmp/p.h -o /tmp/p.b -w "status=%{http_code} size=%{size_download} url=%{url_effective}\n" "$url" || echo "curl exit $?"
+            grep -Ei '^(HTTP/|location:|content-type:|content-length:|cf-mitigated:)' /tmp/p.h 2>/dev/null | tr -d '\r' | tail -8 || true
+            file /tmp/p.b 2>/dev/null || true
+            if [ -s /tmp/p.b ]; then od -An -tx1 -N4 /tmp/p.b; fi
+          }
+          probe signed-sf 'https://altushost-swe.dl.sourceforge.net/project/mystic-gsi-updates/Oculus/Oculus-eureka-14-50912730063100520-AB-20250411-MysticGSI.zip?viasf=1&fid=cef73a727653ef40&e=1799002952&st=bok_FudqpPPrIMzEk-7gwQ' 45
+          probe mysticte 'https://cloud.mysticte.ch/484dd003fa3c4f03f795cf7ec7c95df5a213f91f8f39ecf5/Oculus-eureka-14-50912730063100520-AB-20250411-MysticGSI.zip' 30
+          probe mysticte-root 'https://cloud.mysticte.ch/' 25
+          getent hosts cloud.mysticte.ch || true
