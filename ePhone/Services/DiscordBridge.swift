@@ -43,9 +43,16 @@ final class DiscordBridge: DiscordBridgeProtocol {
     private let stopFn: VoidFn
 
     private init?() {
-        guard let frameworks = Bundle.main.privateFrameworksPath,
-              let handle = dlopen(frameworks + "/ePhoneDiscord.framework/ePhoneDiscord",
-                                  RTLD_NOW | RTLD_LOCAL) else { return nil }
+        guard let frameworks = Bundle.main.privateFrameworksPath else {
+            ErrorLogStore.record(area: "Discord", context: "Load helper", message: "The Frameworks folder is missing.")
+            return nil
+        }
+        let path = frameworks + "/ePhoneDiscord.framework/ePhoneDiscord"
+        guard let handle = dlopen(path, RTLD_NOW | RTLD_LOCAL) else {
+            let reason = dlerror().map { String(cString: $0) } ?? "Unknown error"
+            ErrorLogStore.record(area: "Discord", context: "Load helper", message: reason)
+            return nil
+        }
         func symbol<T>(_ name: String, _: T.Type) -> T? {
             dlsym(handle, name).map { unsafeBitCast($0, to: T.self) }
         }
@@ -61,6 +68,8 @@ final class DiscordBridge: DiscordBridgeProtocol {
               let free = symbol("ephone_discord_free", FreeFn.self),
               let pump = symbol("ephone_discord_pump", VoidFn.self),
               let stop = symbol("ephone_discord_stop", VoidFn.self) else {
+            let reason = dlerror().map { String(cString: $0) } ?? "A required function is missing."
+            ErrorLogStore.record(area: "Discord", context: "Load helper", message: reason)
             dlclose(handle)
             return nil
         }

@@ -100,10 +100,10 @@ struct DiscordPresenceView: View {
             )
         case .notInBuild:
             unavailableSection(
-                title: "Not in this build",
-                message: "This copy of ePhone was built without the Discord helper.",
+                title: "Discord helper did not load",
+                message: "This copy of ePhone could not load its Discord helper. Check Settings → Error log for the reason.",
                 header: "Discord Rich Presence",
-                footer: "Official ePhone builds include the helper. A build you make from source needs the Discord SDK to add it."
+                footer: "Official ePhone builds include the helper. If you built ePhone from source, you need the Discord SDK to add it."
             )
         case .ready:
             EmptyView()

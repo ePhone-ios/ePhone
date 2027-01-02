@@ -436,8 +436,8 @@ def check_wiring() -> list[str]:
         'path: Discord/embed.yml',
         'enable: ${EPHONE_DISCORD_SDK}',
         'iOS: "15.0"',
-        'MARKETING_VERSION: "2.2.18"',
-        'CURRENT_PROJECT_VERSION: "85"',
+        'MARKETING_VERSION: "2.2.19"',
+        'CURRENT_PROJECT_VERSION: "86"',
         '- discord-1588691213157146686',
         '- discord',
         'CFBundleURLTypes:',
@@ -490,6 +490,8 @@ def check_wiring() -> list[str]:
         'License-Notices.txt',
         'Helper-License.txt',
         'otool -L',
+        'chmod 755',
+        'is not executable in the IPA',
     ]
     for text in required_workflow:
         if text not in workflow:

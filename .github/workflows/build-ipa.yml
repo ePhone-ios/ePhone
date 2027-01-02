@@ -90,6 +90,9 @@ jobs:
           cp "$NOTICES" DiscordSDK/License-Notices.txt
           test -f DiscordSDK/discord_partner_sdk.xcframework/ios-arm64/discord_partner_sdk.framework/discord_partner_sdk
           test -f DiscordSDK/discord_partner_sdk.xcframework/ios-arm64-simulator/discord_partner_sdk.framework/discord_partner_sdk
+          # The SDK is a framework binary. Make sure iOS can execute it.
+          chmod 755 DiscordSDK/discord_partner_sdk.xcframework/ios-arm64/discord_partner_sdk.framework/discord_partner_sdk
+          chmod 755 DiscordSDK/discord_partner_sdk.xcframework/ios-arm64-simulator/discord_partner_sdk.framework/discord_partner_sdk
           rm -rf "$SDK_REPO"
           echo "Discord SDK fetched for the archive."
 
@@ -311,6 +314,10 @@ jobs:
           test -d "$HELPER_FRAMEWORK"
           test -f "$SDK_FRAMEWORK/discord_partner_sdk"
           test -f "$HELPER_FRAMEWORK/ePhoneDiscord"
+          # dlopen needs both framework binaries to be executable.
+          chmod 755 "$SDK_FRAMEWORK/discord_partner_sdk" "$HELPER_FRAMEWORK/ePhoneDiscord"
+          test -x "$SDK_FRAMEWORK/discord_partner_sdk"
+          test -x "$HELPER_FRAMEWORK/ePhoneDiscord"
           /usr/bin/codesign --force --sign - --timestamp=none "$SDK_FRAMEWORK"
           /usr/bin/codesign --force --sign - --timestamp=none "$HELPER_FRAMEWORK"
           # The app loads the helper at run time; it must not link the helper or the SDK.
@@ -364,6 +371,19 @@ jobs:
           unzip -l build/ePhone-adhoc.ipa | grep -q "Payload/ePhone.app/Frameworks/discord_partner_sdk.framework/discord_partner_sdk"
           unzip -l build/ePhone-adhoc.ipa | grep -q "Payload/ePhone.app/License-Notices.txt"
           unzip -l build/ePhone-adhoc.ipa | grep -q "Payload/ePhone.app/Helper-License.txt"
+          python3 - <<'PY'
+          import sys, zipfile
+          ipa = zipfile.ZipFile("build/ePhone-adhoc.ipa")
+          for name in [
+              "Payload/ePhone.app/ePhone",
+              "Payload/ePhone.app/Frameworks/ePhoneDiscord.framework/ePhoneDiscord",
+              "Payload/ePhone.app/Frameworks/discord_partner_sdk.framework/discord_partner_sdk",
+          ]:
+              mode = ipa.getinfo(name).external_attr >> 16
+              if not mode & 0o111:
+                  sys.exit(f"{name} is not executable in the IPA")
+          print("Executable permissions verified for the app and Discord frameworks.")
+          PY
           echo "The IPA contains the interpreter and JIT QEMU cores for ARM64 and x86 with repeat-boot copies, pcbios, the AArch64 UEFI firmware, the Discord Rich Presence helper and SDK, License-Notices.txt and Helper-License.txt."
 
       - name: Upload IPA
